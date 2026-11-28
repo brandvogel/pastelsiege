@@ -1,9 +1,9 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js';
-import { makeBuilder } from './mapgen_v0.99.2.js';
-import { Nav } from './nav_v0.99.2.js';
-import { SND, ac, sfx } from './audio_v0.99.2.js';
-import { makeEnv } from './gunkit_v0.99.2.js';
-import { surfaces, ground, normalFrom, RELIEF } from './textures_v0.99.2.js';
+import { makeBuilder } from './mapgen_v0.99.3.js';
+import { Nav } from './nav_v0.99.3.js';
+import { SND, ac, sfx } from './audio_v0.99.3.js';
+import { makeEnv } from './gunkit_v0.99.3.js';
+import { surfaces, ground, normalFrom, RELIEF } from './textures_v0.99.3.js';
 export { THREE, SND, ac, sfx };
 
 export const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -147,14 +147,29 @@ function specs(def) {
   def.build(B);
   return B;
 }
-// Box UVs scaled to real size so texture detail is the same on a crate and a skyscraper (1 tile = 2m).
-function sizeUVs(geo, w, h, d) {
-  const uv = geo.attributes.uv, dims = [[d, h], [d, h], [w, d], [w, d], [w, h], [w, h]];
-  for (let f = 0; f < 6; f++) for (let k = 0; k < 4; k++) { const i = f * 4 + k; uv.setXY(i, uv.getX(i) * dims[f][0] / 2, uv.getY(i) * dims[f][1] / 2); }
+// Texture coordinates from the world position (1 tile = 2m), not from each box's own corner: walls built from several
+// boxes line up seamlessly (bricks, planks and grain carry straight across the joins) and brick rows start at the ground.
+function worldUVs(geo) {
+  const P = geo.attributes.position, N = geo.attributes.normal, uv = geo.attributes.uv;
+  for (let i = 0; i < P.count; i++) {
+    const x = P.getX(i), y = P.getY(i), z = P.getZ(i), nx = N.getX(i), nz = N.getZ(i);
+    if (Math.abs(nx) > .5) uv.setXY(i, (nx > 0 ? -z : z) / 2, y / 2);
+    else if (Math.abs(nz) > .5) uv.setXY(i, (nz > 0 ? x : -x) / 2, y / 2);
+    else uv.setXY(i, x / 2, z / 2);
+  }
+  uv.needsUpdate = true;
 }
 // Pick a surface from the box's shape: tall walls get bricks, low wide slabs concrete, crate-sized boxes planks.
+// Buildings are made of several boxes (wall pieces, the wall under a window, the band above it). They all take the
+// building's surface, picked once per colour from its walls, so one wall never turns from brick to planks to plaster.
+let wallKind = new Map();
+function planSurfaces(boxes, theme) {
+  wallKind = new Map();
+  for (const b of boxes) { const hh = b.h - (b.y0 || 0); if (hh > 2.4 && Math.min(b.w, b.d) < 1.2) wallKind.set(b.color, theme === 'garden' || theme === 'frost' ? 'plaster' : 'brick'); }
+}
 function surfaceFor(b, hh, theme) {
   const vol = b.w * b.d * hh;
+  if (wallKind.has(b.color) && !(theme === 'yard' && hh > 2 && hh < 3.2 && Math.max(b.w, b.d) > 5)) return hh < .5 && (b.y0 || 0) > 2 ? 'concrete' : wallKind.get(b.color);
   if (theme === 'yard' && hh > 2 && hh < 3.2 && Math.max(b.w, b.d) > 5) return 'metal';  // shipping containers
   if (hh > 2.4 && Math.min(b.w, b.d) < 1.2) return theme === 'garden' || theme === 'frost' ? 'plaster' : 'brick';
   if (hh < 1.4 && vol < 4) return 'planks';
@@ -337,8 +352,9 @@ export const onBreak = { fn: null }; // the game sends breaks to co-op friends
 export function breakIt(e, dir, remote) {
   if (!e?.alive) return; e.alive = false;
   extras.remove(e.g); e.g.traverse(o => o.geometry?.dispose());
-  const c = e.c, ci = world.colliders.indexOf(c); if (ci >= 0) world.colliders.splice(ci, 1);
-  for (const b of grid.values()) { const k = b.indexOf(c); if (k >= 0) b.splice(k, 1); }
+  const c = e.c;
+  if (e.glass) c.broken = true; // a broken window still blocks people (no jumping through), but shots and sight pass
+  else { const ci = world.colliders.indexOf(c); if (ci >= 0) world.colliders.splice(ci, 1); for (const b of grid.values()) { const k = b.indexOf(c); if (k >= 0) b.splice(k, 1); } }
   const d = (dir || new THREE.Vector3(0, 0, 1)).clone().setY(0).normalize();
   if (e.glass) { // a shower of glittering shards
     for (let i = 0; i < 26; i++) emit(P_DROP, { p: e.mid.clone().add(new V(rand(-.6, .6) * e.size * .5, rand(-.4, .4), rand(-.6, .6) * e.size * .5)), v: d.clone().multiplyScalar(rand(1, 4)).add(new V(rand(-1.5, 1.5), rand(-.5, 2), rand(-1.5, 1.5))), col: 0xd8f1fb, s: rand(.5, 1.2), life: 1.4, g: 16, kind: 'drop' });
@@ -384,11 +400,13 @@ export function loadMap(def) {
   const gTex = ground(THREE, themeId).clone(); gTex.needsUpdate = true; gTex.repeat.set((S * 2 + 10) / 8, (S * 2 + 10) / 8);
   const gN = normalFrom(THREE, ground(THREE, themeId), RELIEF.ground[themeId] ?? 2.5).clone(); gN.needsUpdate = true; gN.repeat.copy(gTex.repeat);
   const floor = world.floor = new THREE.Mesh(new THREE.PlaneGeometry(S * 2 + 10, S * 2 + 10), relief(new THREE.MeshStandardMaterial({ color: t.floor, map: gTex, roughness: .95 }), gN, .9));
+  floor.material.userData.mix = 1; // the ground texture never visibly repeats
   floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; mapGroup.add(floor);
   const B = specs(def), mats = {}, SURF = surfaces(THREE);
   const mat = (c, kind = 'plaster') => {
     const k = c + kind;
-    return mats[k] || (mats[k] = relief(new THREE.MeshStandardMaterial({ color: c, map: SURF[kind], roughness: kind === 'metal' ? .42 : kind === 'planks' ? .72 : .88, metalness: kind === 'metal' ? .35 : 0 }), normalFrom(THREE, SURF[kind], RELIEF[kind] ?? 2), 1));
+    if (mats[k]) return mats[k]; const m = new THREE.MeshStandardMaterial({ color: c, map: SURF[kind], roughness: kind === 'metal' ? .42 : kind === 'planks' ? .72 : .88, metalness: kind === 'metal' ? .35 : 0 }); m.userData.mix = kind === 'plaster' || kind === 'concrete' ? 1 : 0;
+    return (mats[k] = relief(m, normalFrom(THREE, SURF[kind], RELIEF[kind] ?? 2), 1));
   };
   const leaf = c => mats['leaf' + c] || (mats['leaf' + c] = new THREE.MeshStandardMaterial({ color: c, map: SURF.concrete, roughness: .9, flatShading: true }));
   const buckets = new Map(), edges = new Map();
@@ -397,9 +415,10 @@ export function loadMap(def) {
   // through each other. Each block is drawn a few millimetres bigger by a different amount, so one face always wins.
   // Only the look changes: collisions use the real size.
   let zi = 0; const zpad = () => .002 + (zi++ * 7) % 6 * .0018;
+  planSurfaces(B.boxes, themeId);
   for (const b of B.boxes) {
     const y0 = b.y0 || 0, hh = b.h - y0;
-    const e = zpad(), geo = new THREE.BoxGeometry(b.w + e * 2, hh + e, b.d + e * 2); sizeUVs(geo, b.w, hh, b.d); geo.translate(b.x, y0 + hh / 2 + e / 2, b.z);
+    const e = zpad(), geo = new THREE.BoxGeometry(b.w + e * 2, hh + e, b.d + e * 2); geo.translate(b.x, y0 + hh / 2 + e / 2, b.z); worldUVs(geo);
     put(mat(b.color, surfaceFor(b, hh, themeId)), geo, b.x, b.z);
     if (b.w * b.d > 1.5 || hh > 1.5) { const k = Math.floor(b.x / CHUNK) + ',' + Math.floor(b.z / CHUNK); let e = edges.get(k); if (!e) edges.set(k, e = []); boxEdges(e, b.x - b.w / 2, y0, b.z - b.d / 2, b.x + b.w / 2, b.h, b.z + b.d / 2); }
     const c = { minX: b.x - b.w / 2, maxX: b.x + b.w / 2, minZ: b.z - b.d / 2, maxZ: b.z + b.d / 2, h: b.h, y0, _s: 0,
@@ -408,7 +427,7 @@ export function loadMap(def) {
   }
   for (const d of B.decorList) {
     const geo = d.kind === 'ball' ? new THREE.IcosahedronGeometry(.5, 2) : d.kind === 'cyl' ? new THREE.CylinderGeometry(.5, .5, 1, 28) : new THREE.BoxGeometry(1, 1, 1);
-    const e = zpad(); geo.scale(d.w + e * 2, d.h + e * 2, d.d + e * 2); geo.translate(d.x, d.y, d.z);
+    const e = zpad(); geo.scale(d.w + e * 2, d.h + e * 2, d.d + e * 2); geo.translate(d.x, d.y, d.z); if (d.kind !== 'ball' && d.kind !== 'cyl') worldUVs(geo);
     put(d.kind === 'ball' ? leaf(d.color) : mat(d.color, d.kind === 'cyl' ? 'metal' : 'plaster'), geo, d.x, d.z, d.shadow);
   }
   buildExtras(B, mat, themeId);
@@ -439,9 +458,9 @@ export function loadMap(def) {
 // everything that faces up. The amounts are uniforms, so they fade in and out over time without rebuilding shaders.
 export const WXU = { wxWet: { value: 0 }, wxPud: { value: 0 }, wxSnow: { value: 0 }, wxRain: { value: 0 }, wxTime: { value: 0 }, wxDetail: { value: 1 }, wxSky: { value: new THREE.Color(0xc8d2e0) }, wxZen: { value: new THREE.Color(0x8d9bb3) } };
 function weatherSurface(m) {
-  m.customProgramCacheKey = () => 'wx2';
+  m.customProgramCacheKey = () => 'wx3';
   m.onBeforeCompile = sh => {
-    Object.assign(sh.uniforms, WXU);
+    Object.assign(sh.uniforms, WXU); sh.uniforms.wxMix = { value: m.userData.mix ?? 0 };
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWxPos;')
       .replace('#include <project_vertex>', `#include <project_vertex>
   { vec4 wxp = vec4(transformed, 1.0);
@@ -450,7 +469,7 @@ function weatherSurface(m) {
   #endif
     vWxPos = (modelMatrix * wxp).xyz; }`);
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
-varying vec3 vWxPos; uniform float wxWet, wxPud, wxSnow, wxRain, wxTime, wxDetail; uniform vec3 wxSky, wxZen;
+varying vec3 vWxPos; uniform float wxWet, wxPud, wxSnow, wxRain, wxTime, wxDetail, wxMix; uniform vec3 wxSky, wxZen;
 float wxH(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float wxN(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
   return mix(mix(wxH(i), wxH(i + vec2(1, 0)), f.x), mix(wxH(i + vec2(0, 1)), wxH(i + vec2(1, 1)), f.x), f.y); }
@@ -469,7 +488,20 @@ vec2 wxRipple(vec2 p, float t) {
   }
   return g;
 }`)
+      // No two tiles look the same: on grainy surfaces (plaster, concrete, ground) a second copy of the texture, shifted,
+      // fades in and out in patches; on every surface large soft patches of weathering and grime near the ground.
+      .replace('#include <map_fragment>', `#ifdef USE_MAP
+  vec4 sampledDiffuseColor = texture2D(map, vMapUv);
+  if (wxMix > 0.) { vec2 wc = vWxPos.xz + vWxPos.yy * .7; float b = smoothstep(.3, .7, wxN(wc * .23 + 4.1));
+    sampledDiffuseColor = mix(sampledDiffuseColor, texture2D(map, vMapUv * vec2(-1., 1.) + vec2(.43, .71)), b * wxMix); }
+  diffuseColor *= sampledDiffuseColor;
+#endif`)
       .replace('#include <color_fragment>', `#include <color_fragment>
+  { vec3 q = vWxPos; float big = wxN(q.xz * .045 + q.y * .03) * .6 + wxN(q.xz * .17 + q.yy * .21 + 2.3) * .4;
+    float streak = wxN(vec2((q.x + q.z) * 1.7, q.y * .12)) ; // rain streaks run down walls
+    float grime = (1. - smoothstep(0., .9, q.y)) * .09;   // darker near the ground
+    diffuseColor.rgb *= (.9 + .2 * big) * (1. - grime) * (1. - .05 * smoothstep(.55, .9, streak));
+    diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.03, 1., .95), smoothstep(.45, .8, big) * .6); } // sun-faded warm patches
   float wxPm = 0., wxSn = 0., wxWt = 0.;
   if (wxWet + wxSnow > .001) {
     vec3 fN = normalize(cross(dFdx(vWxPos), dFdy(vWxPos)));
@@ -607,7 +639,7 @@ function march(a, dir, maxD, stopEarly, seeThrough) {
     for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) {
       const bk = grid.get(gkey(i, j)); if (!bk) continue;
       for (const c of bk) {
-        if (c._s === s) continue; c._s = s; if (seeThrough && c.glass) continue; // you can see through windows
+        if (c._s === s) continue; c._s = s; if (c.broken || (seeThrough && c.glass)) continue; // you can see through windows
         if (_ray.intersectBox(c.box, _hit)) { const d = a.distanceTo(_hit); if (d < bd && d > .01) { bd = d; best = c; if (stopEarly) return { c, d }; } }
       }
     }
@@ -631,11 +663,12 @@ export function rayWall(a, dir, maxD) {
   else if (Math.abs(p.y - c.h) < e) n.set(0, 1, 0); else n.set(0, -1, 0);
   return { point: p, normal: n, d: r.d, c };
 }
-export function boxAt(p, m = 0) {
-  for (const c of near(p.x - m, p.z - m, p.x + m, p.z + m, _nb)) if (p.x > c.minX - m && p.x < c.maxX + m && p.z > c.minZ - m && p.z < c.maxZ + m && p.y < c.h && p.y >= c.y0) return c;
+// people = true counts broken windows too (they still block bodies, not shots or grenades)
+export function boxAt(p, m = 0, people = false) {
+  for (const c of near(p.x - m, p.z - m, p.x + m, p.z + m, _nb)) if ((people || !c.broken) && p.x > c.minX - m && p.x < c.maxX + m && p.z > c.minZ - m && p.z < c.maxZ + m && p.y < c.h && p.y >= c.y0) return c;
   return undefined;
 }
-export function insideSolid(p, m = 0) { return !!boxAt(p, m); }
+export function insideSolid(p, m = 0, people = false) { return !!boxAt(p, m, people); }
 export function openPoint() {
   const nav = world.nav, n = nav.n;
   for (let i = 0; i < 400; i++) { const k = Math.floor(Math.random() * n * n); if (!nav.blocked[k]) { const c = nav.centre(k); return new THREE.Vector3(c.x, 0, c.z); } }

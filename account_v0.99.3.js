@@ -114,6 +114,7 @@ function nice(e, signup) {
   if (e.code === 'email_address_invalid') return 'That email address was refused. Check it, or use a different one.';
   if (e.code === 'email_address_not_authorized' || m.includes('error sending')) return 'The game could not send the email. Try again later.';
   if (signup && (e.code === 'user_already_exists' || m.includes('already registered') || m.includes('database error'))) return 'That username is taken.';
+  if (!signup && (m.includes('violates not-null') || m.includes('database error saving new user'))) return 'New Google / Discord accounts aren\'t switched on yet (the server needs its setup script). Try again later, or use email.';
   if (m.includes('invalid login') || e.code === 'invalid_credentials') return 'Wrong email or password.';
   if (m.includes('password')) return 'Passwords need at least 6 characters.';
   return e.message || 'Something went wrong.';
@@ -134,15 +135,21 @@ export async function finishLink() {
   const q = new URLSearchParams(location.hash.slice(1)), token = q.get('access_token'), error = q.get('error_description') || q.get('error'), message = q.get('message');
   if (!token && !error && !message) return null;
   history.replaceState(null, '', location.pathname + location.search); // keep the tokens out of the address bar and history
-  if (error) return { error };
+  if (error) return { error: /expired|invalid|otp/i.test(error + (q.get('error_code') || '')) ? 'That link has expired or was already used. Links work once, for a short time.' : error, expired: /expired|invalid|otp/i.test(error + (q.get('error_code') || '')) };
   if (!token) return { message };
   try {
     const u = await call('/auth/v1/user', { token });
     const p = pending(), oauth = p.startsWith('oauth:'); // Google / Discord: this browser started the sign-in, whatever the email
-    if (u.id !== sess?.uid && !(p && (u.email === p || oauth))) return { signedIn: false, email: u.email };
-    keep(session({ access_token: token, refresh_token: q.get('refresh_token'), expires_at: +q.get('expires_at') || 0, expires_in: +q.get('expires_in') || 0, user: u }, u.id === sess?.uid ? sess : {}));
-    setPending(''); await loadProfile().catch(() => { });
-    return { signedIn: true, email: u.email, type: q.get('type') || (oauth ? 'oauth' : '') };
+    const type = q.get('type') || (oauth ? 'oauth' : '');
+    const take = async () => {
+      keep(session({ access_token: token, refresh_token: q.get('refresh_token'), expires_at: +q.get('expires_at') || 0, expires_in: +q.get('expires_in') || 0, user: u }, u.id === sess?.uid ? sess : {}));
+      setPending(''); await loadProfile().catch(() => { });
+      return { signedIn: true, email: u.email, type };
+    };
+    // Opened in another browser (the email app's own browser, another device): a reset or sign-in link still works, but
+    // the game asks first ("this signs you in as ..."), so a link someone else sends can't quietly swap your account.
+    if (u.id !== sess?.uid && !(p && (u.email === p || oauth))) return { signedIn: false, email: u.email, type, accept: (type === 'recovery' || type === 'magiclink') ? take : null };
+    return await take();
   } catch (e) { return { error: nice(e) }; }
 }
 
@@ -242,7 +249,7 @@ export async function googleButton(el, done, fail, up) {
       } catch (e) { keep(null); clear(); fail(/provider.*(not enabled|disabled)|unsupported/i.test(e.message || '') ? 'Google sign-in isn\'t switched on yet.' : nice(e)); }
     },
   });
-  window.google.accounts.id.renderButton(el, { theme: 'filled_blue', size: 'large', shape: 'rectangular', text: up ? 'signup_with' : 'signin_with', logo_alignment: 'left', width: Math.min(400, el.clientWidth || 240) });
+  window.google.accounts.id.renderButton(el, { theme: 'filled_blue', size: 'large', shape: 'rectangular', text: up ? 'signup_with' : 'signin_with', logo_alignment: 'left', width: Math.max(200, Math.min(400, Math.floor(el.getBoundingClientRect().width) || 240)) });
 }
 // New Google / Discord players choose their username once (the database checks it's free and allowed)
 export async function pickName(name) {

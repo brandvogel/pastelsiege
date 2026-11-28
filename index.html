@@ -327,8 +327,11 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) addEve
   .seg.low i b{background:var(--red)} .seg.mid i b{background:var(--mustard)}
   .arm{margin-top:5px;height:8px;border:2.5px solid var(--ink);border-radius:999px;overflow:hidden;background:#efe4cf}
   .arm b{display:block;height:100%;background:var(--sky);transition:width .2s}
+  .sta{margin-top:4px;height:10px;border:2.5px solid var(--ink);border-radius:999px;overflow:hidden;background:#efe4cf}
+  .sta b{display:block;height:100%;background:var(--mustard);transition:width .1s}
+  .sta.tired b{background:var(--red);animation:tired .5s steps(2) infinite} @keyframes tired{50%{opacity:.45}}
   .vlbl{display:flex;justify-content:space-between;margin-bottom:3px}
-  #abilities{position:absolute;left:18px;bottom:122px;display:flex;gap:8px}
+  #abilities{position:absolute;left:18px;bottom:138px;display:flex;gap:8px}
   .ab{position:relative;width:52px;height:52px;border-radius:12px;background:var(--glass);border:2.5px solid var(--ink);box-shadow:3px 3px 0 var(--ink);display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:900;overflow:hidden}
   .ab kbd{position:absolute;left:3px;top:3px;font-size:10px;padding:0 3px;border-width:1.5px;border-bottom-width:2.5px}
   .ab kbd{max-width:46px;overflow:hidden;text-overflow:ellipsis}
@@ -1268,7 +1271,7 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) addEve
   <div id="abilities"></div>
   <div class="panel" id="vitals">
     <div class="vlbl"><span class="lbl">Health</span><span class="lbl" id="anum">Armour 0</span></div>
-    <div class="hprow"><div id="hnum" class="num">100</div><div class="hpbars"><div class="seg" id="hseg"></div><div class="arm"><b id="afill" style="width:0"></b></div></div></div>
+    <div class="hprow"><div id="hnum" class="num">100</div><div class="hpbars"><div class="seg" id="hseg"></div><div class="arm"><b id="afill" style="width:0"></b></div><div class="sta" id="stabar" title="Stamina"><b id="sfill" style="width:100%"></b></div></div></div>
   </div>
 
   <div id="slots"></div>
@@ -1389,7 +1392,7 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) addEve
           <div class="lookwrap"><div class="lookview"><canvas id="lookView" width="260" height="320"></canvas><small>Drag to spin</small></div><div id="lookOpts"></div></div>
         </section>
         <section class="block">
-          <div class="bhead"><div><h3>Upgrades</h3><p>1 point per player level. Spend them on health or speed, and refund them any time.</p></div></div>
+          <div class="bhead"><div><h3>Upgrades</h3><p>1 point per player level. Spend them on health, speed or stamina, and refund them any time.</p></div></div>
           <div class="chars" id="charList"></div>
         </section>
       </section>
@@ -1552,7 +1555,7 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) addEve
   // Search engines, link previews and site checkers (Google's included) get the page above instead of the 3D game, and so
   // do browsers without working 3D graphics, where it would freeze: they see what the game is and a PLAY button.
   (function () {
-    const GAME = 'game_v0.99.2.js', q = new URLSearchParams(location.search);
+    const GAME = 'game_v0.99.3.js', q = new URLSearchParams(location.search);
     let why = '';
     try { if (!q.has('play') && !localStorage.getItem('psForcePlay')) {
       if (/bot|crawl|spider|slurp|google-|googleother|lighthouse|preview|facebookexternalhit|embedly|headless/i.test(navigator.userAgent)) why = 'bot';

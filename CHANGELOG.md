@@ -1,5 +1,29 @@
 # Changelog
 
+## v0.99.3
+
+- **Stamina**: a new bar under your health. Sprinting, sliding, dashing, double jumps, wall runs and wall kicks use it,
+  and it refills a moment after you stop (half as fast in the air). Run it dry and you're winded until it's back to a
+  quarter: no sprinting or moves, and hops don't gain speed. A third upgrade track, **Stamina**, sits next to Health
+  and Speed: each level adds 15 stamina and refills it faster (100 at the start, 250 maxed).
+- **Every building has windows**: rows of windows spaced along every wall, and a second row upstairs on tall
+  buildings. Before, short walls and some long ones were blank.
+- **Movement reworked**: quick, even starts and stops (full speed in about 0.15 s, stopped in about 0.2 s) instead of a
+  floaty blend; backpedalling and strafing a little slower than running forward; you keep your speed in the air when you
+  let go of the keys, and air steering turns you without speeding you up.
+- **No more jumping or vaulting through windows**, even broken ones. Shots, sight and grenades still pass through a
+  broken window.
+- **Buildings**: textures line up across the joins between wall pieces and start at the ground, a whole building uses
+  one surface (no more brick turning into planks or plaster partway along a wall), and large soft patches of weathering
+  and grime break up the repeating tiles.
+- The Google and Discord sign-in buttons are exactly the same size.
+- **Pick your username box can't vanish**: Esc no longer closes it, and it comes back on the menu until a new Google /
+  Discord player has chosen a name.
+- **Password reset fixed**: the reset link now always ends at a "Choose a new password" box with **New password** and
+  **Confirm new password**. A reset or sign-in link opened in a different browser (or from another copy of the site) asks
+  "This link signs you in as … Continue?" instead of being ignored, and an expired or used link says so and explains how
+  to get a new one.
+
 ## v0.99.2
 
 ### More ways to sign in

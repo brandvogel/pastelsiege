@@ -30,7 +30,7 @@ export function doorOffers(rng = Math.random) {
 // ---------- the character ----------
 // There's one climber. You make them stronger with upgrade points: one for every player level you reach.
 export const CHARS = [
-  { id: 'rookie', name: 'Rookie', col: '#e07a5f', perk: 'Upgrade max health and speed with points from player levels.', unlock: null },
+  { id: 'rookie', name: 'Rookie', col: '#e07a5f', perk: 'Upgrade max health, speed and stamina with points from player levels.', unlock: null },
 ];
 export const charById = () => CHARS[0];
 export const charUnlocked = () => true;
@@ -39,6 +39,7 @@ export const PERK = { rookie: {} };
 export const UPGRADES = [
   { id: 'hp', name: 'Max Health', icon: '♥', col: '#e07a5f', max: 10, per: 10, text: l => `${100 + l * 10} max HP` },
   { id: 'spd', name: 'Speed', icon: '»', col: '#4fd1c5', max: 10, per: .03, text: l => `+${l * 3}% move speed` },
+  { id: 'sta', name: 'Stamina', icon: 'ϟ', col: '#f2cc8f', max: 10, per: 15, text: l => `${100 + l * 15} stamina, refills ${22 + l * 2}/s` },
 ];
 export const upgCost = lvl => Math.ceil((lvl + 1) / 2);            // points to go from lvl to lvl + 1
 export const upgSpent = u => UPGRADES.reduce((s, U) => { let t = 0; for (let l = 0; l < (u[U.id] || 0); l++) t += upgCost(l); return s + t; }, 0);

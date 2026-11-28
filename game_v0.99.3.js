@@ -1,28 +1,28 @@
 import { uiFont, THREE, renderer, scene, camera, world, loadMap, resolveCircle, groundAt, ceilingAt, lineOfSight, boxAt, insideSolid, openPoint, clamp, rand,
-  tracer, beam, sparks, shell, decal, smoke, explosionFx, flashLight, updateFx, updateAtmos, fxSettings, SND, ac, setQuality, SUN_DIR, setWeather, lightningBolt, skyFlash, WEATHER, underCover, rayWall, collidersNear, followShadow, updatePads, updateEdges, setNight, followGlow, setResScale, getResScale, setResPct, renderPct, QUALITY, quality, IS_MAC, RETINA, DEV, liteMats, WXU, WX_OPT, refreshWeather, arc, hitBreakable, blastBreakables, breakByIndex, onBreak, updateExtras, stepSplash, footprint, slideMark, APPLE_SI, CHIP, goreBurst, gibs, splat, bloodColor } from './world_v0.99.2.js';
-import { setVolume, musicStart, musicLevel, musicSong, setMusicVolume, at3, setListener, audioSettings, setAmbience, ambienceLevel, ambienceTick, ambienceCover, setStepSurface, audioClock } from './audio_v0.99.2.js';
-import { makePost } from './post_v0.99.2.js';
-import { XH_STYLES, XH_COLORS, XH_DEFAULT, XH_PRESETS, mountCrosshair, spreadCrosshair, crosshairSVG, crosshairCode, parseCrosshair } from './crosshair_v0.99.2.js';
-import { generateMap } from './mapgen_v0.99.2.js';
-import { byId, WEAPONS, drawSilhouette, PIP_TIERS, applyPipTier } from './weapons_v0.99.2.js';
-import { buildGun, addArms, decorateGun, makeEnv } from './models_v0.99.2.js';
-import { muzzleFlash, mergeChildren } from './gunkit_v0.99.2.js';
-import { prepare as vmPrepare, reloadPose, flourishPose, FLOURISH, dropMag, updateMags, clearMags, makeHandShell, reloadTier, RELOAD_SPEED } from './vmanim_v0.99.2.js';
-import { Bot, bots, ctx, guardProps, updateShots, clearBots, updateDebris, updateLOD, TYPES, SPAWN_EXTRA, mates, botByNid, ghostBolt, puppetStep, laserOf as botLaser } from './bots_v0.99.2.js';
-import { Shop, compareBars, fineStats, ttk } from './shop_v0.99.2.js';
-import { computeWeapon, attById, SLOT_NAMES, LASER_COLS, LASER_LV, laserCol } from './attachments_v0.99.2.js';
-import { SKINS, skinById, prog, saveProg, sealSave, openSave, dropSave, tamper, levelOf, gunLevel, applyLevel, xpForLevel, MAX_LEVEL, TIER_COL } from './skins_v0.99.2.js';
-import { CHARMS, charmById, buildCharm, updateCharm } from './charms_v0.99.2.js';
+  tracer, beam, sparks, shell, decal, smoke, explosionFx, flashLight, updateFx, updateAtmos, fxSettings, SND, ac, setQuality, SUN_DIR, setWeather, lightningBolt, skyFlash, WEATHER, underCover, rayWall, collidersNear, followShadow, updatePads, updateEdges, setNight, followGlow, setResScale, getResScale, setResPct, renderPct, QUALITY, quality, IS_MAC, RETINA, DEV, liteMats, WXU, WX_OPT, refreshWeather, arc, hitBreakable, blastBreakables, breakByIndex, onBreak, updateExtras, stepSplash, footprint, slideMark, APPLE_SI, CHIP, goreBurst, gibs, splat, bloodColor } from './world_v0.99.3.js';
+import { setVolume, musicStart, musicLevel, musicSong, setMusicVolume, at3, setListener, audioSettings, setAmbience, ambienceLevel, ambienceTick, ambienceCover, setStepSurface, audioClock } from './audio_v0.99.3.js';
+import { makePost } from './post_v0.99.3.js';
+import { XH_STYLES, XH_COLORS, XH_DEFAULT, XH_PRESETS, mountCrosshair, spreadCrosshair, crosshairSVG, crosshairCode, parseCrosshair } from './crosshair_v0.99.3.js';
+import { generateMap } from './mapgen_v0.99.3.js';
+import { byId, WEAPONS, drawSilhouette, PIP_TIERS, applyPipTier } from './weapons_v0.99.3.js';
+import { buildGun, addArms, decorateGun, makeEnv } from './models_v0.99.3.js';
+import { muzzleFlash, mergeChildren } from './gunkit_v0.99.3.js';
+import { prepare as vmPrepare, reloadPose, flourishPose, FLOURISH, dropMag, updateMags, clearMags, makeHandShell, reloadTier, RELOAD_SPEED } from './vmanim_v0.99.3.js';
+import { Bot, bots, ctx, guardProps, updateShots, clearBots, updateDebris, updateLOD, TYPES, SPAWN_EXTRA, mates, botByNid, ghostBolt, puppetStep, laserOf as botLaser } from './bots_v0.99.3.js';
+import { Shop, compareBars, fineStats, ttk } from './shop_v0.99.3.js';
+import { computeWeapon, attById, SLOT_NAMES, LASER_COLS, LASER_LV, laserCol } from './attachments_v0.99.3.js';
+import { SKINS, skinById, prog, saveProg, sealSave, openSave, dropSave, tamper, levelOf, gunLevel, applyLevel, xpForLevel, MAX_LEVEL, TIER_COL } from './skins_v0.99.3.js';
+import { CHARMS, charmById, buildCharm, updateCharm } from './charms_v0.99.3.js';
 prog.charms = prog.charms || ['none']; prog.charmOf = prog.charmOf || {};
-import { SUPPORT, support, hctx, buySupport, buyCharge, setSupport, useScan, slv, supById, supNextPrice, owned, deployTurret, launchStriker, updateSupport, floorChange, clearSupport } from './helpers_v0.99.2.js';
-import { ABILITIES, abById, abNextPrice, abMax, AB } from './abilities_v0.99.2.js';
-import { MUTATIONS, mutById, MUT_STEPS, nextStep, applyMuts, offers, MV, mutDesc, ROMAN, MAX_MLV } from './mutations_v0.99.2.js';
-import { levelInfo, levelPerks, LEVEL_REWARDS, nextReward, XP_FOR, xpForFloor, ensureDaily, questById, markPlayed, streakXp, questTick, recordRun } from './meta_v0.99.2.js';
-import { ACTIONS, NOBIND, setBinds, bindIn, rebind, keyLabel } from './controls_v0.99.2.js';
-import { PLATFORM, allowed, enforce, sdkInit, sdkLoaded, playState, midAd, happy, audioGate, adBusy } from './platform_v0.99.2.js';
-import * as NET from './net_v0.99.2.js';
-import { account, staff, saveSig, progressSig, signIn, signUp, resendSignUp, sendMagicLink, sendReset, setPassword, signInWith, pickName, PROVIDERS, GOOGLE_CLIENT_ID, googleButton, changeEmail, refreshUser, confirmsEmail, finishLink, signOut, resume as resumeAccount, cloudGet, cloudPut, syncInfo, setSync, friendList, ping, addFriend, acceptFriend, removeFriend, testerList, setTester, playerList, giveRole, kick as kickPlayer, mute as mutePlayer, muteInfo, submitScore, topScores, clearScores, rank, ROLE_NAME, roleOf } from './account_v0.99.2.js';
-import { MODS, modById, doorOffers, CHARS, charById, charUnlocked, PERK, UPGRADES, upgCost, upgPoints, ACH, todayKey, dailySeed, mulberry, paintGoal } from './run_v0.99.2.js';
+import { SUPPORT, support, hctx, buySupport, buyCharge, setSupport, useScan, slv, supById, supNextPrice, owned, deployTurret, launchStriker, updateSupport, floorChange, clearSupport } from './helpers_v0.99.3.js';
+import { ABILITIES, abById, abNextPrice, abMax, AB } from './abilities_v0.99.3.js';
+import { MUTATIONS, mutById, MUT_STEPS, nextStep, applyMuts, offers, MV, mutDesc, ROMAN, MAX_MLV } from './mutations_v0.99.3.js';
+import { levelInfo, levelPerks, LEVEL_REWARDS, nextReward, XP_FOR, xpForFloor, ensureDaily, questById, markPlayed, streakXp, questTick, recordRun } from './meta_v0.99.3.js';
+import { ACTIONS, NOBIND, setBinds, bindIn, rebind, keyLabel } from './controls_v0.99.3.js';
+import { PLATFORM, allowed, enforce, sdkInit, sdkLoaded, playState, midAd, happy, audioGate, adBusy } from './platform_v0.99.3.js';
+import * as NET from './net_v0.99.3.js';
+import { account, staff, saveSig, progressSig, signIn, signUp, resendSignUp, sendMagicLink, sendReset, setPassword, signInWith, pickName, PROVIDERS, GOOGLE_CLIENT_ID, googleButton, changeEmail, refreshUser, confirmsEmail, finishLink, signOut, resume as resumeAccount, cloudGet, cloudPut, syncInfo, setSync, friendList, ping, addFriend, acceptFriend, removeFriend, testerList, setTester, playerList, giveRole, kick as kickPlayer, mute as mutePlayer, muteInfo, submitScore, topScores, clearScores, rank, ROLE_NAME, roleOf } from './account_v0.99.3.js';
+import { MODS, modById, doorOffers, CHARS, charById, charUnlocked, PERK, UPGRADES, upgCost, upgPoints, ACH, todayKey, dailySeed, mulberry, paintGoal } from './run_v0.99.3.js';
 
 const $ = id => document.getElementById(id);
 const V3 = THREE.Vector3, lerp = THREE.MathUtils.lerp;
@@ -40,7 +40,7 @@ let frozenDrawn = false; // solo menus show one still frame (see the end of fram
 const stats = { kills: 0, fired: 0, hit: 0, heads: 0, earned: 0, bestStreak: 0 };
 const runXP = {};
 
-// version shown at the bottom of Settings, taken from this file's name (game_v0.99.2.js -> v0.97.0) so it can't go out of date
+// version shown at the bottom of Settings, taken from this file's name (game_v0.99.3.js -> v0.97.0) so it can't go out of date
 const GAME_VERSION = (import.meta.url.match(/_(v\d+\.\d+\.\d+)\.js/) || [, 'dev'])[1];
 // ---------- settings (saved) ----------
 const SET_KEY = 'pastelSiegeSettings12';
@@ -55,7 +55,7 @@ const settings = (() => {
   // first launch on a low-memory machine: start on Potato (or Low) so it runs; it can be changed in Settings
   // "Uncapped" used to be the default but it draws frames out of step with the screen; move old saves to Monitor once
   if (s && !s.fpsMig && s.fpsCap === 'uncapped') out.fpsCap = '0'; out.fpsMig = 1;
-  if (s && !s.oilMig && s.blood === 'red') out.blood = 'oil'; out.oilMig = 1; // v0.99.2: robots bleed oil and spark by default (Red is still in Settings)
+  if (s && !s.oilMig && s.blood === 'red') out.blood = 'oil'; out.oilMig = 1; // v0.99.3: robots bleed oil and spark by default (Red is still in Settings)
   // first launch on a Mac (Safari doesn't report memory): M-chip Macs start on High, Intel Macs on Medium
   if (!s && IS_MAC) out.quality = APPLE_SI ? 'high' : 'medium';
   else if (!s && navigator.deviceMemory) out.quality = navigator.deviceMemory <= 2 ? 'potato' : navigator.deviceMemory <= 4 ? 'low' : out.quality; out.xh = Object.assign({}, XH_DEFAULT, (s && s.xh) || {}); return out;
@@ -128,7 +128,7 @@ const player = { pos: new V3(), vel: new V3(), yaw: 0, pitch: 0, hp: 100, maxHp:
   recoilDebt: 0, yawDebt: 0, bloom: 0, sinceShot: 9, sprayN: 0, burstLeft: 0, semiReady: true, spin: 0, kick: 0, shake: 0, sprinting: false, sprintRecover: 0,
   lagX: 0, lagY: 0, bob: 0, cooking: false, cookT: 0, lean: 0, slideT: 0, slideCd: 0, slideQ: false,
   dashT: 0, dashCd: 0, dashQ: false, jumpQ: false, wallT: 0, wallSide: 0, lastWall: 0, wallBudget: 1.4, mantle: null, roll: 0, fovKick: 0,
-  ab: { dash: 1, slam: 1, djump: 1 }, dashCh: 1, grap: null, grapCd: 0, grapQ: false, slamCd: 0, slamming: false, jumpsLeft: 0, airPress: false, gliding: false,
+  ab: { dash: 1, slam: 1, djump: 1 }, dashCh: 1, grap: null, grapCd: 0, grapQ: false, slamCd: 0, slamming: false, jumpsLeft: 0, airPress: false, gliding: false, sta: 100, maxSta: 100, staT: 9, tired: false,
   streak: 0, inspectT: 0, stepT: 0, landDip: 0 };
 // cash, health, armour and grenades can only be changed by the game itself (see "memory editing" in the bots file)
 guardProps(player, ["cash", "hp", "maxHp", "armor", "nades"], () => cheatFlag("memory editing"));
@@ -733,12 +733,27 @@ function clearSpellFx() { for (const f of spellFx) if (f.mesh) scene.remove(f.me
 let shotHits = null;      // while firing: groups every pellet of one shot into one damage number per bot
 let chainN = 0, lastKillT = -9, slamKills = 0;
 // ---------- run modifiers, characters, achievements, paint ----------
-Object.assign(prog, { life: { ...(prog.life || {}) }, ach: { ...(prog.ach || {}) }, best: { ...(prog.best || {}) }, char: 'rookie', upg: { hp: 0, spd: 0, ...(prog.upg || {}) }, daily: { ...(prog.daily || {}) } });
+Object.assign(prog, { life: { ...(prog.life || {}) }, ach: { ...(prog.ach || {}) }, best: { ...(prog.best || {}) }, char: 'rookie', upg: { hp: 0, spd: 0, sta: 0, ...(prog.upg || {}) }, daily: { ...(prog.daily || {}) } });
 prog.look = NET.cleanLook(prog.look); NET.net.look = prog.look; // your character look (Character screen)
 guardProps(prog, ["pxp"], () => cheatFlag("memory editing")); // player XP
 ctx.onCheat = what => cheatFlag(what);
-// max health and speed from the character upgrades (set at the start of each run)
-const upgHp = () => 100 + 10 * (prog.upg.hp || 0), upgSpd = () => 1 + .03 * (prog.upg.spd || 0);
+// max health, speed and stamina from the character upgrades (set at the start of each run)
+const upgHp = () => 100 + 10 * (prog.upg.hp || 0), upgSpd = () => 1 + .03 * (prog.upg.spd || 0), upgSta = () => 100 + 15 * (prog.upg.sta || 0), upgStaRegen = () => 22 + 2 * (prog.upg.sta || 0);
+// STAMINA: sprinting, sliding, dashing, double jumps, wall runs and wall kicks use it; it refills a moment after you stop.
+// Run it dry and you're winded: no sprint and no moves until it's back to a quarter. The Stamina upgrade makes the tank
+// bigger and refill faster, so chaining moves is something you earn with player levels.
+const STA = { sprint: 13, wallrun: 16, slide: 18, dash: 25, djump: 18, wallkick: 10, jump: 5 };
+function useSta(n) { // false (and nothing spent) if you haven't got n; jumping just takes what's left
+  if (player.tired || player.sta < n) return false;
+  player.sta -= n; player.staT = 0; if (player.sta <= .01) { player.sta = 0; player.tired = true; } return true;
+}
+function staTick(dt, moving) {
+  if (player.sprinting && moving) { player.sta -= STA.sprint * dt; player.staT = 0; if (player.sta <= 0) { player.sta = 0; player.tired = true; } }
+  if (player.wallT > 0) { player.sta -= STA.wallrun * dt; player.staT = 0; if (player.sta <= 0) { player.sta = 0; player.tired = true; } }
+  player.staT += dt;
+  if (player.staT > .8) player.sta = Math.min(player.maxSta, player.sta + upgStaRegen() * (player.onGround ? 1 : .5) * dt);
+  if (player.tired && player.sta >= player.maxSta * .25) player.tired = false;
+}
 let floorMod = MODS[0], paint = 0, paintFills = 0, frenzyT = 0, dailyRun = false, training = null, runChar = 'rookie';
 const perk = () => PERK[runChar] || {};
 const isTitanFloor = fl => fl % 10 === 0;
@@ -769,7 +784,7 @@ function addPXP(n) {
   const before = levelInfo(prog.pxp).lvl; prog.pxp = (prog.pxp || 0) + n; runPXP += n;
   const after = levelInfo(prog.pxp).lvl;
   if (after > before) life('plevel', after, true);
-  if (after > before) { const r = LEVEL_REWARDS.find(([at]) => at === after); toast('LEVEL UP', `Player level ${after} · +1 upgrade point`, r ? r[1] : 'Spend it on health or speed in Character', '★'); saveProg(); }
+  if (after > before) { const r = LEVEL_REWARDS.find(([at]) => at === after); toast('LEVEL UP', `Player level ${after} · +1 upgrade point`, r ? r[1] : 'Spend it on health, speed or stamina in Character', '★'); saveProg(); }
 }
 function metaStat(k, v, max) {
   if (XP_FOR[k] && !max) addPXP(XP_FOR[k] * v);
@@ -1312,7 +1327,7 @@ function ledgeAhead(p, fwd, minRise) {
   if (top < 0 || ceilingAt(p.x, p.z, .3, p.y) < top + 1.6) return null;
   for (const d of [.95, 1.3]) {
     const lx = p.x + fwd.x * d, lz = p.z + fwd.z * d;
-    if (insideSolid(new V3(lx, top + .3, lz)) || insideSolid(new V3(lx, top + 1.5, lz))) continue;
+    if (insideSolid(new V3(lx, top + .3, lz), .3, true) || insideSolid(new V3(lx, top + 1.5, lz), .3, true) || insideSolid(new V3((p.x + lx) / 2, top + .9, (p.z + lz) / 2), 0, true)) continue; // never through a window, even a broken one
     if (ceilingAt(lx, lz, .3, top) < top + 1.3) continue;
     return new V3(lx, top, lz);
   }
@@ -1367,6 +1382,22 @@ function landSlam(p) {
 
 // ---------- player update ----------
 let mouseDX = 0, mouseDY = 0, swayClock = 0;
+// Ground: friction first (a firm stop under ~3 m/s), then speed up along the way you want to go, capped at the target
+// speed. Air: no friction, and steering can turn you but never speed you up past how fast you were already going.
+function groundAir(dt, want, wl, hs, carry) {
+  const v = player.vel, ice = slippery();
+  if (player.onGround) {
+    const fr = ice ? 1.6 : carry ? 1.3 : 10, drop = Math.max(hs, 3) * fr * dt, k = hs > 0 ? Math.max(0, hs - drop) / hs : 0;
+    v.x *= k; v.z *= k;
+    if (wl > 0) { const dx = want.x / wl, dz = want.z / wl, add = wl - (v.x * dx + v.z * dz); if (add > 0) { const a = Math.min(add, (ice ? 2.5 : 14) * wl * dt); v.x += dx * a; v.z += dz * a; } }
+  } else if (wl > 0) {
+    const before = Math.max(hs, wl * (player.gliding ? 1.2 : .85)), dx = want.x / wl, dz = want.z / wl, steer = player.gliding ? 3 * AB(player.ab, 'glide', 'steer') : 2.2;
+    const add = wl - (v.x * dx + v.z * dz); if (add > 0) { const a = Math.min(add, steer * wl * dt); v.x += dx * a; v.z += dz * a; }
+    const now = Math.hypot(v.x, v.z); if (now > before) { v.x *= before / now; v.z *= before / now; }
+    // a touch of air control to turn without losing speed
+    if (now > .5) { const t = Math.min(1, dt * (player.gliding ? 2 : 1.2)), cur = Math.hypot(v.x, v.z), nx = v.x + (dx * cur - v.x) * t * Math.max(0, (v.x * dx + v.z * dz) / cur), nz = v.z + (dz * cur - v.z) * t * Math.max(0, (v.x * dx + v.z * dz) / cur), nl = Math.hypot(nx, nz) || 1; v.x = nx / nl * cur; v.z = nz / nl * cur; }
+  }
+}
 function updatePlayer(dt) {
   const it = cur(), w = it.w, p = player.pos;
   const fwd = new V3(-Math.sin(player.yaw), 0, -Math.cos(player.yaw)), right = new V3(Math.cos(player.yaw), 0, -Math.sin(player.yaw)), want = new V3();
@@ -1387,7 +1418,7 @@ function updatePlayer(dt) {
     // Sliding straight out of a dash is a POWER SLIDE: longer and faster.
     const hs0 = Math.hypot(player.vel.x, player.vel.z), dashed = player.dashT > 0 || (player.sinceDash || 9) < .3;
     comboTick(dt, hs0);
-    if (player.slideQ && (player.sprinting || hs0 > 7.5 || dashed) && player.onGround && player.slideCd <= 0 && hs0 > 2) {
+    if (player.slideQ && (player.sprinting || hs0 > 7.5 || dashed) && player.onGround && player.slideCd <= 0 && hs0 > 2 && (useSta(STA.slide) || (SND.deny(), false))) {
       const power = dashed, snowy = slippery(); player.slideT = (power ? 1.15 : .85) * (snowy ? 1.8 : 1); player.slideCd = power ? .6 : 1.1; player.crouchOn = true; // snow: slides last almost twice as long
       const sp = Math.max(hs0, 7); player.slideDir = new V3(player.vel.x, 0, player.vel.z).normalize();
       const k = power ? 1.3 : 1.45, top = Math.min(70, power ? Math.max(sp * k, 17 * comboMul()) : sp * k);
@@ -1398,14 +1429,15 @@ function updatePlayer(dt) {
     if (player.slamBounce > 0) player.slamBounce -= dt; if (player.slideBuf > 0) player.slideBuf -= dt;
     player.groundT = player.onGround ? (player.groundT || 0) + dt : 0;
     sliding = player.slideT > 0; if (sliding) { player.slideT -= dt; if ((slideMarkT -= dt) <= 0) { slideMarkT = .06; slideMark(player.pos, player.yaw); stepSplash(player.pos, .6); } }
-    if (keys.KeyW) want.add(fwd); if (keys.KeyS) want.sub(fwd); if (keys.KeyD) want.add(right); if (keys.KeyA) want.sub(right);
+    // backpedalling and strafing are a little slower than running forward, like a real body
+    if (keys.KeyW) want.add(fwd); if (keys.KeyS) want.addScaledVector(fwd, -.78); if (keys.KeyD) want.addScaledVector(right, .9); if (keys.KeyA) want.addScaledVector(right, -.9);
     const wasSprint = player.sprinting;
-    player.sprinting = !sliding && shift && keys.KeyW && !adsHeld && player.crouch < .3 && !(w.spin && trigger);
+    player.sprinting = !sliding && shift && keys.KeyW && !adsHeld && player.crouch < .3 && !(w.spin && trigger) && !player.tired && player.sta > 0;
     if (wasSprint && !player.sprinting && !sliding) player.sprintRecover = .2;
     player.sprintRecover -= dt;
     // dash: a quick burst in the direction you're moving, also mid-air. Charges refill one at a time.
     const dashMax = AB(player.ab, 'dash', 'charges') || 0, dashCd = (AB(player.ab, 'dash', 'cd') || 5) * (perk().dashCd || 1);
-    if (player.dashQ && player.dashCh > 0) {
+    if (player.dashQ && player.dashCh > 0 && useSta(STA.dash)) {
       // a dash never slows you down: it goes at least dash speed (more with a combo), or a bit faster than you already are
       const d = want.lengthSq() ? want.clone().normalize() : fwd.clone(), sp = Math.max(AB(player.ab, "dash", "speed") * comboMul(), hs0 + 3);
       player.vel.x = d.x * sp; player.vel.z = d.z * sp; if (!player.onGround) player.vel.y = Math.max(player.vel.y, 2);
@@ -1418,13 +1450,15 @@ function updatePlayer(dt) {
     if (player.grapQ) { player.grapQ = false; if (player.grap) endGrapple(); else fireGrapple(); }
     if (player.grapCd > 0) player.grapCd -= dt;
     if (player.slamCd > 0) player.slamCd -= dt;
-    if (want.lengthSq()) want.normalize().multiplyScalar(7.2 * moveMul() * w.mobility * (player.sprinting ? 1.5 : 1) * (1 - .45 * player.adsT) * (1 - .45 * player.crouch) * (1 - .35 * Math.abs(player.lean)));
-    // momentum: going faster than you'd run (out of a slide, dash or hop) and still heading the same way, the extra speed
-    // bleeds off gently instead of stopping dead. More steering in the air too.
+    if (want.lengthSq()) { const dirK = Math.min(1, want.length()); want.normalize().multiplyScalar(dirK * 6.6 * moveMul() * w.mobility * (player.sprinting ? 1.5 : 1) * (1 - .45 * player.adsT) * (1 - .45 * player.crouch) * (1 - .35 * Math.abs(player.lean))); }
+    // Movement: friction and acceleration in m/s, not a blend toward a target speed, so starting and stopping are quick and
+    // even, nothing feels floaty, and you keep your momentum in the air instead of being braked when you let go of the keys.
     const hsNow = Math.hypot(player.vel.x, player.vel.z), wl = want.length();
+    // momentum: faster than you'd run (out of a slide, dash or hop) and still heading the same way, the extra speed bleeds off gently
     const carry = player.onGround && !sliding && wl > 0 && hsNow > wl + .5 && (player.vel.x * want.x + player.vel.z * want.z) > .7 * hsNow * wl;
-    const accel = player.dashT > 0 || player.wallT > 0 || player.grap || player.slamming ? 0 : sliding ? (slippery() ? .3 : .9) : player.onGround ? (slippery() ? (carry ? 2.2 : 6) : carry ? 4.5 : 13) : player.gliding ? 3 * AB(player.ab, 'glide', 'steer') : 4.5;
-    player.vel.x += (want.x - player.vel.x) * Math.min(1, accel * dt); player.vel.z += (want.z - player.vel.z) * Math.min(1, accel * dt);
+    if (player.dashT > 0 || player.wallT > 0 || player.grap || player.slamming) { }
+    else if (sliding) { const a = Math.min(1, (slippery() ? .3 : .9) * dt); player.vel.x += (want.x - player.vel.x) * a; player.vel.z += (want.z - player.vel.z) * a; }
+    else groundAir(dt, want, wl, hsNow, carry);
     // jump, wall-jump or climb
     // coyote time: you can still jump a moment after running off an edge. Jump buffer: press jump just before you land and
     // it jumps the moment you touch down (that's how bunny hops chain).
@@ -1458,15 +1492,16 @@ function updatePlayer(dt) {
         player.fovKick = Math.max(player.fovKick, 8); sparks(new V3(p.x, p.y + .1, p.z), 0xfffaf0, 14, 5); moveCombo('SLAM BOUNCE');
       } else if (groundJump) {
         player.vel.y = 8.4 * (adm.jump ? 2.6 : 1); player.onGround = false; player.coyote = player.jumpBuf = 0; SND.jump();
-        const hs = Math.hypot(player.vel.x, player.vel.z);
-        if (sliding) { player.vel.x *= 1.15; player.vel.z *= 1.15; moveCombo('SLIDE HOP'); } // slide-hop keeps your speed
-        else if ((player.groundT || 0) < .14 && hs > 6.5) {
+        const hs = Math.hypot(player.vel.x, player.vel.z), fresh = !player.tired; // winded: you can still jump, but hops don't gain speed
+        if (!useSta(STA.jump) && !player.tired) { player.sta = 0; player.staT = 0; player.tired = true; }
+        if (fresh && sliding) { player.vel.x *= 1.15; player.vel.z *= 1.15; moveCombo('SLIDE HOP'); } // slide-hop keeps your speed
+        else if (fresh && (player.groundT || 0) < .14 && hs > 6.5) {
           // BUNNY HOP: jump the moment you land and you keep your speed, plus a little more each hop (up to 15 m/s, more with
           // a combo). It keeps a combo alive but doesn't add to it: it's just jumping while you run
           const k = Math.min(15 * comboMul(), hs * 1.05) / hs; player.vel.x *= k; player.vel.z *= k; player.mcT = runTime;
         }
         player.slideT = 0; player.crouchOn = false;
-      } else if (jp && player.wallT > 0) {
+      } else if (jp && player.wallT > 0 && useSta(STA.wallkick)) {
         // WALL KICK: off the wall, a shove forward, and it gives back one dash charge
         const s = player.wallSide; player.vel.addScaledVector(right, -s * 7.5).addScaledVector(fwd, 2.5); player.vel.y = 8.5; player.lastWall = s; player.wallT = 0; player.wallBudget = Math.max(player.wallBudget, .8); SND.jump();
         if (player.dashCh < dashMax) player.dashCh++; moveCombo('WALL KICK');
@@ -1475,7 +1510,7 @@ function updatePlayer(dt) {
         player.vel.y = Math.max(player.vel.y, 0) + 7; player.vel.x *= 1.15; player.vel.z *= 1.15; endGrapple(); SND.jump(); player.airPress = true; moveCombo('GRAPPLE FLING');
       } else if (jp && !player.onGround) {
         player.airPress = true;
-        if (player.jumpsLeft > 0 && !player.slamming) {
+        if (player.jumpsLeft > 0 && !player.slamming && useSta(STA.djump)) {
           player.jumpsLeft--; player.vel.y = AB(player.ab, 'djump', 'power') * (adm.jump ? 2 : 1); SND.jump(); SND.whoosh(); moveCombo('DOUBLE JUMP');
           if (want.lengthSq()) { const hs = Math.max(Math.hypot(player.vel.x, player.vel.z), 6); player.vel.x = want.x / want.length() * hs; player.vel.z = want.z / want.length() * hs; }
           sparks(new V3(p.x, p.y + .1, p.z), 0xfffaf0, 8, 2.5); smoke(new V3(p.x, p.y + .1, p.z), 3, .3, .5);
@@ -1485,12 +1520,13 @@ function updatePlayer(dt) {
     // wall-run: airborne, holding forward and sprint, next to a wall
     const gBelow = groundAt(p.x, p.z, .42, p.y, .5);
     const side = !player.onGround && keys.KeyW && player.wallBudget > 0 && p.y > gBelow + .5 ? wallSide(p, right) : 0;
-    if (side && (player.wallT > 0 || (shift && player.vel.y < 5 && side !== player.lastWall))) {
+    if (side && !player.tired && player.sta > 0 && (player.wallT > 0 || (shift && player.vel.y < 5 && side !== player.lastWall))) {
       if (player.wallT <= 0) { SND.wallrun(); player.vel.y = Math.max(player.vel.y, 2.5); moveCombo('WALL RUN'); }
       player.wallT = .2; player.wallSide = side; player.wallBudget -= dt;
       const hs = Math.max(Math.hypot(player.vel.x, player.vel.z), 8.5); player.vel.x = fwd.x * hs; player.vel.z = fwd.z * hs;
       player.stepT -= dt; if (player.stepT <= 0) { player.stepT = .22; SND.step(.6); }
     } else if (player.wallT > 0) { player.wallT = 0; player.lastWall = player.wallSide; }
+    staTick(dt, want.lengthSq() > 0);
     if (player.grap) updateGrapple(dt);
     else player.vel.y -= (player.wallT > 0 ? 5 : player.slamming ? 60 : floorMod.id === 'moon' || cheats.bouncy ? 11 : 25) * dt;
     if (player.wallT > 0) player.vel.y = Math.max(player.vel.y, -1.5);
@@ -2411,6 +2447,7 @@ function updateHUD(dt) {
   segs.forEach((b, i) => b.style.width = clamp((hp - i * seg) / seg, 0, 1) * 100 + '%');
   $('hseg').className = 'seg' + (hpF <= .3 ? ' low' : hpF <= .6 ? ' mid' : '');
   $('anum').textContent = `Armour ${Math.ceil(player.armor)}`; $('afill').style.width = player.armor + '%';
+  $('sfill').style.width = clamp(player.sta / (player.maxSta || 100), 0, 1) * 100 + '%'; $('stabar').classList.toggle('tired', !!player.tired);
   $('lowhp').classList.toggle('on', hp > 0 && hp <= 30);
   if (hp > 0 && hp <= 30) { lowBeatT -= dt; if (lowBeatT <= 0) { lowBeatT = 1.1; SND.heartbeat(); } }
   // weapon
@@ -3098,10 +3135,10 @@ function openAccount(note = '', who = '') {
       });
       box.querySelector('#acGo').onclick = go;
       const gEl = box.querySelector('#acGsi');
-      if (gEl) googleButton(gEl, () => signedIn(), m => { box.querySelector('#acErr').textContent = m; SND.deny(); }, up).catch(e => { // Google unreachable: fall back to the redirect
+      if (gEl) requestAnimationFrame(() => gEl.isConnected && googleButton(gEl, () => signedIn(), m => { box.querySelector('#acErr').textContent = m; SND.deny(); }, up).catch(e => { // Google unreachable: fall back to the redirect
         gEl.outerHTML = oauthBtn('google', up);
         const b = box.querySelector('[data-oauth="google"]'); b.onclick = () => { SND.ui(); b.querySelector('span').textContent = 'One moment...'; signInWith('google'); };
-      });
+      }));
       box.querySelectorAll('[data-oauth]').forEach(b => b.onclick = () => { SND.ui(); b.querySelector('span').textContent = 'One moment...'; signInWith(b.dataset.oauth); });
       const mail = (id, reset) => { const b = box.querySelector(id); if (b) b.onclick = () => run(b, async () => { const e = box.querySelector('#acEmail').value; if (!e.includes('@')) throw new Error('Type your email address first.'); mailed = { email: await (reset ? sendReset : sendMagicLink)(e), reset }; SND.code(); draw(); }); };
       mail('#acForgot', true); mail('#acMagic', false);
@@ -3127,10 +3164,13 @@ async function leaveAccount() {
   await cloudPush(); await signOut(); syncedFor = null; Object.assign(adm, ADM_OFF); admApply(); renderAccount(); loadPals(); toast('SIGNED OUT', 'Your progress stays on this computer too', 'Sign in again any time', '👤');
 }
 function startAccount() { cloudSync(); pingNow(); loadPals(); checkEmailGate(); if (account.needsName) openNameGate(); }
+// a new Google / Discord player keeps getting the username box (on the menu) until they've picked one
+setInterval(() => { if (account.user && account.needsName && state === 'menu' && !emailBox && !document.querySelector('#ngName')) openNameGate(); }, 1500);
 // ---------- small account boxes: a new password (after a reset link) and a username (new Google / Discord players) ----------
-function smallBox(title, html, onGo, { closable = true } = {}) {
+function smallBox(title, html, onGo, { closable = true, go: goLabel = 'SAVE', cancel = 'LATER' } = {}) {
   const box = document.createElement('div'); box.className = 'savebox'; let busy = false;
-  box.innerHTML = `<div class="savecard acctcard"><h3>${title}</h3>${html}<div class="savebtns"><button class="go" id="sbGo">${ic('check')}SAVE</button>${closable ? `<button class="go ghost" id="sbX">${ic('close')}LATER</button>` : ''}</div><p class="saveerr" id="sbErr"></p></div>`;
+  if (!closable) box.dataset.locked = '1'; // has to be answered: Esc doesn't close it
+  box.innerHTML = `<div class="savecard acctcard"><h3>${title}</h3>${html}<div class="savebtns"><button class="go" id="sbGo">${ic('check')}${goLabel}</button>${closable ? `<button class="go ghost" id="sbX">${ic('close')}${cancel}</button>` : ''}</div><p class="saveerr" id="sbErr"></p></div>`;
   const go = async () => { if (busy) return; busy = true; const b = box.querySelector('#sbGo'), l = b.innerHTML; b.textContent = 'ONE MOMENT...'; box.querySelector('#sbErr').textContent = '';
     try { await onGo(box); box.remove(); SND.code(); } catch (e) { box.querySelector('#sbErr').textContent = e.message; SND.deny(); b.innerHTML = l; } busy = false; };
   box.querySelector('#sbGo').onclick = go; box.querySelector('#sbX')?.addEventListener('click', () => { SND.ui(); box.remove(); });
@@ -3139,8 +3179,15 @@ function smallBox(title, html, onGo, { closable = true } = {}) {
   document.body.appendChild(box); setTimeout(() => box.querySelector('input')?.focus(), 50);
 }
 function openNewPassword() {
-  smallBox('Set a new password', `<p>You're signed in as <b>${escH(account.name)}</b>. Pick a new password for next time.</p><label class="acf">New password<input id="npPass" type="password" autocomplete="new-password" placeholder="at least 6 characters"></label>`,
-    async box => { await setPassword(box.querySelector('#npPass').value); toast('PASSWORD CHANGED', 'All set', 'Use your new password next time', '🔑'); });
+  smallBox('Choose a new password', `<p>You're signed in as <b>${escH(account.name)}</b>. Choose a new password for next time.</p>
+    <label class="acf">New password<input id="npPass" type="password" autocomplete="new-password" placeholder="at least 6 characters"></label>
+    <label class="acf">Confirm new password<input id="npPass2" type="password" autocomplete="new-password" placeholder="type it again"></label>`,
+    async box => {
+      const a = box.querySelector('#npPass').value, b = box.querySelector('#npPass2').value;
+      if (a.length < 6) throw new Error('Passwords need at least 6 characters.');
+      if (a !== b) throw new Error('The two passwords don\'t match.');
+      await setPassword(a); toast('PASSWORD CHANGED', 'All set', 'Use your new password next time', '🔑');
+    }, { go: 'SAVE PASSWORD', cancel: 'LATER' });
 }
 function openNameGate() {
   if (document.querySelector('#ngName')) return;
@@ -3215,9 +3262,21 @@ setInterval(() => { if (account.needsEmail || emailBox) checkEmailGate(); }, 500
 addEventListener('online', () => { if (account.user) resumeAccount().then(() => { renderAccount(); checkEmailGate(); }); });
 renderAccount(); setInterval(renderAccount, 30000);
 // opening a link from one of our emails: say how it went
+// A reset or sign-in link opened in a different browser from the one that asked for it: check before signing in.
+function openLinkConfirm(link) {
+  const reset = link.type === 'recovery';
+  smallBox(reset ? 'Reset your password' : 'Sign in', `<p>This link signs you in as <b>${escH(link.email)}</b>${reset ? ', then you choose a new password' : ''}.</p><p class="acnote">Didn't ask for it? Press Cancel and nothing happens.</p>`,
+    async () => { const r = await link.accept(); renderAccount(); startAccount(); if (reset) setTimeout(openNewPassword, 50); else toast('SIGNED IN', `Hi, ${escH(account.name)}!`, 'Your progress now saves online', '👤'); return r; },
+    { closable: true, go: reset ? 'CONTINUE' : 'SIGN ME IN', cancel: 'CANCEL' });
+}
+function openLinkExpired() {
+  openAccount('That email link has expired or was already used (links work once, for a short time). Type your email and press "Forgot password?" or "Email me a sign-in link" to get a new one.');
+}
 finishLink().then(async link => {
   const ok = await resumeAccount(); renderAccount(); if (ok) startAccount();
   if (!link) return;
+  if (link.accept) return openLinkConfirm(link);
+  if (link.expired) return openLinkExpired();
   if (link.error && !ok) openAccount(`That email link didn't work: ${link.error}`);
   else if (link.error) toast('EMAIL LINK', 'That link didn\'t work', escH(link.error), '✉');
   else if (link.message) toast('EMAIL LINK', 'Link accepted', escH(link.message), '✉');
@@ -3717,7 +3776,7 @@ function renderMeta() {
   checkAch();
   prog.char = 'rookie';
   const c = charById(), U = prog.upg, plv = levelInfo(prog.pxp).lvl, pts = upgPoints(plv, U);
-  $('charPick').innerHTML = `<button class="charchip" id="charChip" style="--c:${c.col}"><i>${c.name[0]}</i><div><small>PLAYING AS</small><b>${c.name}</b><span>${upgHp()} max HP · +${Math.round((upgSpd() - 1) * 100)}% speed${pts ? ` · <b style="color:var(--coral)">${pts} point${pts > 1 ? 's' : ''} to spend</b>` : ''}</span></div><em>UPGRADE ${ic('next')}</em></button>`;
+  $('charPick').innerHTML = `<button class="charchip" id="charChip" style="--c:${c.col}"><i>${c.name[0]}</i><div><small>PLAYING AS</small><b>${c.name}</b><span>${upgHp()} max HP · +${Math.round((upgSpd() - 1) * 100)}% speed · ${upgSta()} stamina${pts ? ` · <b style="color:var(--coral)">${pts} point${pts > 1 ? 's' : ''} to spend</b>` : ''}</span></div><em>UPGRADE ${ic('next')}</em></button>`;
   $('charChip').onclick = () => document.querySelector('#mnav [data-panel="chars"]').click();
   // upgrade tracks: 10 pips each, the next level's cost on the button
   $('charList').innerHTML = `<div class="upgpts"><b>${pts}</b><span>upgrade point${pts === 1 ? '' : 's'} to spend<small>You get 1 for every player level (you're level ${plv}). Upgrades start working on your next run.</small></span></div>`
@@ -3725,13 +3784,13 @@ function renderMeta() {
       return `<div class="upgrow" style="--c:${T.col}"><i>${T.icon}</i><div class="ut"><b>${T.name}</b><span>${T.text(l)}${maxed ? ' · MAX' : ` → ${T.text(l + 1)}`}</span>
         <div class="upips">${Array.from({ length: T.max }, (_, i) => `<s class="${i < l ? 'on' : ''}"></s>`).join('')}</div></div>
         <button class="buy" data-upg="${T.id}" ${maxed || pts < cost ? 'disabled' : ''}>${maxed ? 'MAXED' : `UPGRADE · ${cost} PT${cost > 1 ? 'S' : ''}`}</button></div>`; }).join('')
-    + `<div style="text-align:right;margin-top:8px"><button class="x" data-upgreset ${U.hp || U.spd ? '' : 'disabled'}>REFUND ALL POINTS</button></div>`;
+    + `<div style="text-align:right;margin-top:8px"><button class="x" data-upgreset ${U.hp || U.spd || U.sta ? '' : 'disabled'}>REFUND ALL POINTS</button></div>`;
   $('charList').querySelectorAll('[data-upg]').forEach(b => b.onclick = () => {
     const T = UPGRADES.find(x => x.id === b.dataset.upg), l = U[T.id] || 0;
     if (l >= T.max || upgPoints(plv, U) < upgCost(l)) return SND.deny();
     U[T.id] = l + 1; saveProg(); SND.levelUp(); renderMeta();
   });
-  const ur = $('charList').querySelector('[data-upgreset]'); if (ur) ur.onclick = () => { U.hp = 0; U.spd = 0; saveProg(); SND.ui(); renderMeta(); };
+  const ur = $('charList').querySelector('[data-upgreset]'); if (ur) ur.onclick = () => { U.hp = 0; U.spd = 0; U.sta = 0; saveProg(); SND.ui(); renderMeta(); };
   const got = ACH.filter(a => prog.ach[a[0]]).length, LEG = ACH.filter(a => a[5] === 'L'), lgot = LEG.filter(a => prog.ach[a[0]]).length;
   $('achSum').textContent = `${got} of ${ACH.length} unlocked · ${lgot} of ${LEG.length} Legendary.`;
   const achRow = ([id, name, how, k, goal, tier]) => { const on = !!prog.ach[id], v = Math.min(L[k] || 0, goal);
@@ -3793,7 +3852,7 @@ addEventListener('keydown', e => {
   const boxes = [...document.querySelectorAll('.savebox')], top = boxes[boxes.length - 1];
   const stop = () => { e.preventDefault(); e.stopImmediatePropagation(); };
   if (top) {
-    if (top.querySelector('#useCloud')) return; // picking which save to keep has to be answered
+    if (top.querySelector('#useCloud') || top.dataset.locked) return; // picking a save or a username has to be answered
     const btn = [...top.querySelectorAll('button')].find(b => b.id === 'acX' || /^(CLOSE|CANCEL|NOT NOW|BACK|DONE|NO)\b/i.test(b.textContent.trim()));
     stop(); SND.ui(); if (btn) btn.click(); else top.remove(); return;
   }
@@ -4280,7 +4339,7 @@ function renderContinue() {
 function resetPlayer() {
   player.down = false; player.revT = 0; Object.assign(player, { mc: 0, mcT: -9, mcStill: 0, slamBounce: 0, slideBuf: 0, coyote: 0, jumpBuf: 0, sinceDash: 9, groundT: 0 }); cheatRun = acHit || admOn(); cheats.slow = cheats.bouncy = cheats.confetti = false;
   player.detail = false; player.jCharge = 0; $('hud').classList.remove('inspecting'); $('inspectDetail').classList.remove('on');
-  Object.assign(player, { maxHp: upgHp(), spdMul: upgSpd(), hp: upgHp(), armor: 0, cash: 800, nades: 1, nvg: false, nvgOn: true, yaw: 0, pitch: 0, adsT: 0, recoilDebt: 0, yawDebt: 0, bloom: 0, kick: 0, shake: 0, spin: 0, crouch: 0, crouchOn: false,
+  Object.assign(player, { maxHp: upgHp(), spdMul: upgSpd(), hp: upgHp(), maxSta: upgSta(), sta: upgSta(), staT: 9, tired: false, armor: 0, cash: 800, nades: 1, nvg: false, nvgOn: true, yaw: 0, pitch: 0, adsT: 0, recoilDebt: 0, yawDebt: 0, bloom: 0, kick: 0, shake: 0, spin: 0, crouch: 0, crouchOn: false,
     cur: 'secondary', prev: 'primary', switchT: 0, burstLeft: 0, semiReady: true, cooking: false, cookT: 0, breath: 4, exhale: 0, camOff: 0, lean: 0, slideT: 0, slideCd: 0, slideQ: false,
     dashT: 0, dashCd: 0, dashQ: false, jumpQ: false, wallT: 0, lastWall: 0, wallBudget: 1.4, mantle: null, roll: 0, fovKick: 0, streak: 0, inspectT: 0, landDip: 0,
     ab: { dash: 1, slam: 1, djump: 1 }, dashCh: 1, grap: null, grapCd: 0, grapQ: false, slamCd: 0, slamming: false, jumpsLeft: 0, airPress: false, gliding: false });

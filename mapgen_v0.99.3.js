@@ -162,7 +162,11 @@ function wall(B, axis, at, a, b, h, t, color, openings, band) {
     seg(cur, s, h);
     const m = (s + e) / 2;
     if (o.door) { seg(s, e, h, 2.6); if (B.r() < .75) B.door(axis === 'x' ? m : at, axis === 'x' ? at : m, axis, e - s, 2.6, t); }
-    else { seg(s, e, 1.1); seg(s, e, h, 2.1); if (B.r() < .8) axis === 'x' ? B.brk(m, at, e - s, t, 2.1, 0x9fd6ec, 'glass', 1.1) : B.brk(at, m, t, e - s, 2.1, 0x9fd6ec, 'glass', 1.1); }
+    else { // windows: one or more rows (sill, top), solid wall between them
+      let y = 0; for (const [lo, hi] of o.rows || [[1.1, 2.1]]) { seg(s, e, lo, y); y = hi;
+        if (B.r() < .85) axis === 'x' ? B.brk(m, at, e - s, t, hi, 0x9fd6ec, 'glass', lo) : B.brk(at, m, t, e - s, hi, 0x9fd6ec, 'glass', lo); }
+      seg(s, e, h, y);
+    }
     cur = e;
   });
   seg(cur, b, h);
@@ -254,13 +258,20 @@ const FEATS = {
   building(B, cx, cz, L, r, col, info) {
     const w = 8 + r() * (L - 8), d = 8 + r() * (L - 8), h = B.pick([4, 4, 4.5, 7]), c = col(), t = .45;
     const x0 = cx - w / 2, x1 = cx + w / 2, z0 = cz - d / 2, z1 = cz + d / 2;
-    const ops = len => { const o = [{ at: 0, w: 2.2, door: true }]; if (len > 9) o.push({ at: -len / 3, w: 1.8 }, { at: len / 3, w: 1.8 }); return o; };
+    // every wall gets windows, spaced along it (a row upstairs too on tall buildings); some walls also get the door
+    const rows = h > 6 ? [[1.1, 2.1], [4.1, 5.2]] : [[1.1, 2.1]];
+    const ops = (len, door = true) => {
+      const o = door ? [{ at: 0, w: 2.2, door: true }] : [], win = at => o.push({ at, w: 1.6, rows });
+      if (door) { const a = len / 2 - 2.1; for (const sd of [-1, 1]) { const k = Math.floor((a + 1) / 2.8); for (let i = 0; i < k; i++) win(sd * (1.6 + (i + .5) * a / k)); } }
+      else { const a = len - 1, k = Math.max(1, Math.floor((a + 1) / 2.8)); for (let i = 0; i < k; i++) win(-len / 2 + .5 + (i + .5) * a / k); }
+      return o;
+    };
     const shift = (o, base) => o.map(p => ({ ...p, at: p.at + base }));
     const ys = []; for (let y = 1.6; y < h - .6; y += 3) ys.push(y);
-    wall(B, 'x', z0 + t / 2, x0, x1, h, t, c, r() < .7 ? shift(ops(w), cx) : [], { ys, off: -t / 2 - .03 });
+    wall(B, 'x', z0 + t / 2, x0, x1, h, t, c, shift(ops(w, r() < .7), cx), { ys, off: -t / 2 - .03 });
     wall(B, 'x', z1 - t / 2, x0, x1, h, t, c, shift(ops(w), cx), { ys, off: t / 2 + .03 });
-    wall(B, 'z', x0 + t / 2, z0 + t, z1 - t, h, t, c, r() < .6 ? shift(ops(d), cz) : shift(ops(d), cz).slice(1));
-    wall(B, 'z', x1 - t / 2, z0 + t, z1 - t, h, t, c, r() < .6 ? shift(ops(d), cz) : []);
+    wall(B, 'z', x0 + t / 2, z0 + t, z1 - t, h, t, c, shift(ops(d - 2 * t, r() < .6), cz));
+    wall(B, 'z', x1 - t / 2, z0 + t, z1 - t, h, t, c, shift(ops(d - 2 * t, r() < .6), cz));
     B.slab(cx, cz, w, d, h, .3, 0x8d99a6);
     // roof parapet with a gap where the outside stairs arrive
     const ph = h + .9, sxp = cx + w / 4;
