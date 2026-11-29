@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.99.5
+
+- **Admins can drop into solo runs**: from the ADMIN page, an admin can now JOIN a signed-in player's solo run, not
+  just co-op games, to help out or check a bug report. You always see a message when an admin joins, and your run
+  becomes a co-op run from then on. Nothing changes for your friends: they still only see JOIN when you host co-op.
+
 ## v0.99.4
 
 - **What's new on the Play screen**: the latest update's highlights sit in their own card on the front page, and the

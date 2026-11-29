@@ -1,29 +1,29 @@
 import { uiFont, THREE, renderer, scene, camera, world, loadMap, resolveCircle, groundAt, ceilingAt, lineOfSight, boxAt, insideSolid, openPoint, clamp, rand,
-  tracer, beam, sparks, shell, decal, smoke, explosionFx, flashLight, updateFx, updateAtmos, fxSettings, SND, ac, setQuality, SUN_DIR, setWeather, lightningBolt, skyFlash, WEATHER, underCover, rayWall, collidersNear, followShadow, updatePads, updateEdges, setNight, followGlow, setResScale, getResScale, setResPct, renderPct, QUALITY, quality, IS_MAC, RETINA, DEV, liteMats, WXU, WX_OPT, refreshWeather, arc, hitBreakable, blastBreakables, breakByIndex, onBreak, updateExtras, stepSplash, footprint, slideMark, APPLE_SI, CHIP, goreBurst, gibs, splat, bloodColor } from './world_v0.99.4.js';
-import { setVolume, musicStart, musicLevel, musicSong, setMusicVolume, at3, setListener, audioSettings, setAmbience, ambienceLevel, ambienceTick, ambienceCover, setStepSurface, audioClock } from './audio_v0.99.4.js';
-import { makePost } from './post_v0.99.4.js';
-import { XH_STYLES, XH_COLORS, XH_DEFAULT, XH_PRESETS, mountCrosshair, spreadCrosshair, crosshairSVG, crosshairCode, parseCrosshair } from './crosshair_v0.99.4.js';
-import { generateMap } from './mapgen_v0.99.4.js';
-import { byId, WEAPONS, drawSilhouette, PIP_TIERS, applyPipTier } from './weapons_v0.99.4.js';
-import { buildGun, addArms, decorateGun, makeEnv } from './models_v0.99.4.js';
-import { muzzleFlash, mergeChildren } from './gunkit_v0.99.4.js';
-import { prepare as vmPrepare, reloadPose, flourishPose, FLOURISH, dropMag, updateMags, clearMags, makeHandShell, reloadTier, RELOAD_SPEED } from './vmanim_v0.99.4.js';
-import { Bot, bots, ctx, guardProps, updateShots, clearBots, updateDebris, updateLOD, TYPES, SPAWN_EXTRA, mates, botByNid, ghostBolt, puppetStep, laserOf as botLaser } from './bots_v0.99.4.js';
-import { Shop, compareBars, fineStats, ttk } from './shop_v0.99.4.js';
-import { computeWeapon, attById, SLOT_NAMES, LASER_COLS, LASER_LV, laserCol } from './attachments_v0.99.4.js';
-import { SKINS, skinById, prog, saveProg, sealSave, openSave, dropSave, tamper, levelOf, gunLevel, applyLevel, xpForLevel, MAX_LEVEL, TIER_COL } from './skins_v0.99.4.js';
-import { CHARMS, charmById, buildCharm, updateCharm } from './charms_v0.99.4.js';
+  tracer, beam, sparks, shell, decal, smoke, explosionFx, flashLight, updateFx, updateAtmos, fxSettings, SND, ac, setQuality, SUN_DIR, setWeather, lightningBolt, skyFlash, WEATHER, underCover, rayWall, collidersNear, followShadow, updatePads, updateEdges, setNight, followGlow, setResScale, getResScale, setResPct, renderPct, QUALITY, quality, IS_MAC, RETINA, DEV, liteMats, WXU, WX_OPT, refreshWeather, arc, hitBreakable, blastBreakables, breakByIndex, onBreak, updateExtras, stepSplash, footprint, slideMark, APPLE_SI, CHIP, goreBurst, gibs, splat, bloodColor } from './world_v0.99.5.js';
+import { setVolume, musicStart, musicLevel, musicSong, setMusicVolume, at3, setListener, audioSettings, setAmbience, ambienceLevel, ambienceTick, ambienceCover, setStepSurface, audioClock } from './audio_v0.99.5.js';
+import { makePost } from './post_v0.99.5.js';
+import { XH_STYLES, XH_COLORS, XH_DEFAULT, XH_PRESETS, mountCrosshair, spreadCrosshair, crosshairSVG, crosshairCode, parseCrosshair } from './crosshair_v0.99.5.js';
+import { generateMap } from './mapgen_v0.99.5.js';
+import { byId, WEAPONS, drawSilhouette, PIP_TIERS, applyPipTier } from './weapons_v0.99.5.js';
+import { buildGun, addArms, decorateGun, makeEnv } from './models_v0.99.5.js';
+import { muzzleFlash, mergeChildren } from './gunkit_v0.99.5.js';
+import { prepare as vmPrepare, reloadPose, flourishPose, FLOURISH, dropMag, updateMags, clearMags, makeHandShell, reloadTier, RELOAD_SPEED } from './vmanim_v0.99.5.js';
+import { Bot, bots, ctx, guardProps, updateShots, clearBots, updateDebris, updateLOD, TYPES, SPAWN_EXTRA, mates, botByNid, ghostBolt, puppetStep, laserOf as botLaser } from './bots_v0.99.5.js';
+import { Shop, compareBars, fineStats, ttk } from './shop_v0.99.5.js';
+import { computeWeapon, attById, SLOT_NAMES, LASER_COLS, LASER_LV, laserCol } from './attachments_v0.99.5.js';
+import { SKINS, skinById, prog, saveProg, sealSave, openSave, dropSave, tamper, levelOf, gunLevel, applyLevel, xpForLevel, MAX_LEVEL, TIER_COL } from './skins_v0.99.5.js';
+import { CHARMS, charmById, buildCharm, updateCharm } from './charms_v0.99.5.js';
 prog.charms = prog.charms || ['none']; prog.charmOf = prog.charmOf || {};
-import { SUPPORT, support, hctx, buySupport, buyCharge, setSupport, useScan, slv, supById, supNextPrice, owned, deployTurret, launchStriker, updateSupport, floorChange, clearSupport } from './helpers_v0.99.4.js';
-import { ABILITIES, abById, abNextPrice, abMax, AB } from './abilities_v0.99.4.js';
-import { MUTATIONS, mutById, MUT_STEPS, nextStep, applyMuts, offers, MV, mutDesc, ROMAN, MAX_MLV } from './mutations_v0.99.4.js';
-import { levelInfo, levelPerks, LEVEL_REWARDS, nextReward, XP_FOR, xpForFloor, ensureDaily, questById, markPlayed, streakXp, questTick, recordRun } from './meta_v0.99.4.js';
-import { ACTIONS, NOBIND, setBinds, bindIn, rebind, keyLabel } from './controls_v0.99.4.js';
-import { PLATFORM, allowed, enforce, sdkInit, sdkLoaded, playState, midAd, happy, audioGate, adBusy } from './platform_v0.99.4.js';
-import * as NET from './net_v0.99.4.js';
-import { account, staff, saveSig, progressSig, signIn, signUp, resendSignUp, sendMagicLink, sendReset, setPassword, signInWith, pickName, PROVIDERS, GOOGLE_CLIENT_ID, googleButton, changeEmail, refreshUser, confirmsEmail, finishLink, signOut, resume as resumeAccount, cloudGet, cloudPut, syncInfo, setSync, friendList, ping, addFriend, acceptFriend, removeFriend, testerList, setTester, playerList, giveRole, kick as kickPlayer, mute as mutePlayer, muteInfo, submitScore, topScores, clearScores, rank, ROLE_NAME, roleOf } from './account_v0.99.4.js';
-import { MODS, modById, doorOffers, CHARS, charById, charUnlocked, PERK, UPGRADES, upgCost, upgPoints, ACH, todayKey, dailySeed, mulberry, paintGoal } from './run_v0.99.4.js';
-import { parseChangelog, toHtml, highlights, newer, noteText } from './updates_v0.99.4.js';
+import { SUPPORT, support, hctx, buySupport, buyCharge, setSupport, useScan, slv, supById, supNextPrice, owned, deployTurret, launchStriker, updateSupport, floorChange, clearSupport } from './helpers_v0.99.5.js';
+import { ABILITIES, abById, abNextPrice, abMax, AB } from './abilities_v0.99.5.js';
+import { MUTATIONS, mutById, MUT_STEPS, nextStep, applyMuts, offers, MV, mutDesc, ROMAN, MAX_MLV } from './mutations_v0.99.5.js';
+import { levelInfo, levelPerks, LEVEL_REWARDS, nextReward, XP_FOR, xpForFloor, ensureDaily, questById, markPlayed, streakXp, questTick, recordRun } from './meta_v0.99.5.js';
+import { ACTIONS, NOBIND, setBinds, bindIn, rebind, keyLabel } from './controls_v0.99.5.js';
+import { PLATFORM, allowed, enforce, sdkInit, sdkLoaded, playState, midAd, happy, audioGate, adBusy } from './platform_v0.99.5.js';
+import * as NET from './net_v0.99.5.js';
+import { account, staff, saveSig, progressSig, signIn, signUp, resendSignUp, sendMagicLink, sendReset, setPassword, signInWith, pickName, PROVIDERS, GOOGLE_CLIENT_ID, googleButton, changeEmail, refreshUser, confirmsEmail, finishLink, signOut, resume as resumeAccount, cloudGet, cloudPut, syncInfo, setSync, friendList, ping, addFriend, acceptFriend, removeFriend, testerList, setTester, playerList, giveRole, kick as kickPlayer, mute as mutePlayer, muteInfo, submitScore, topScores, clearScores, rank, ROLE_NAME, roleOf } from './account_v0.99.5.js';
+import { MODS, modById, doorOffers, CHARS, charById, charUnlocked, PERK, UPGRADES, upgCost, upgPoints, ACH, todayKey, dailySeed, mulberry, paintGoal } from './run_v0.99.5.js';
+import { parseChangelog, toHtml, highlights, newer, noteText } from './updates_v0.99.5.js';
 
 const $ = id => document.getElementById(id);
 const V3 = THREE.Vector3, lerp = THREE.MathUtils.lerp;
@@ -41,7 +41,7 @@ let frozenDrawn = false; // solo menus show one still frame (see the end of fram
 const stats = { kills: 0, fired: 0, hit: 0, heads: 0, earned: 0, bestStreak: 0 };
 const runXP = {};
 
-// version shown at the bottom of Settings, taken from this file's name (game_v0.99.4.js -> v0.97.0) so it can't go out of date
+// version shown at the bottom of Settings, taken from this file's name (game_v0.99.5.js -> v0.97.0) so it can't go out of date
 const GAME_VERSION = (import.meta.url.match(/_(v\d+\.\d+\.\d+)\.js/) || [, 'dev'])[1];
 // ---------- settings (saved) ----------
 const SET_KEY = 'pastelSiegeSettings12';
@@ -3472,7 +3472,7 @@ function renderAdminPage() {
   const nOn = P.rows.filter(online).length, nStaff = P.rows.filter(r => roleOf(r)).length;
   const rows = P.rows.filter(r => !q || r.username.includes(q)).sort((a, b) => (online(b) - online(a)) || (!!(online(b) && b.room) - !!(online(a) && a.room)));
   const note = r => (muted(r) && !kicked(r) ? `🔇 Muted · ${leftTxt(r.muted_until)} left · ` : "") + note0(r), note0 = r => kicked(r) ? `Kicked · ${leftTxt(r.kicked_until)} left`
-    : !P.live ? `joined ${ago(new Date(r.created_at).getTime())}` : online(r) ? (r.room ? 'Online · hosting a co-op game' : 'Online · playing solo or in the menu') : r.last_seen ? `Last on ${ago(new Date(r.last_seen).getTime())}` : `joined ${ago(new Date(r.created_at).getTime())}`;
+    : !P.live ? `joined ${ago(new Date(r.created_at).getTime())}` : online(r) ? (r.room ? (r.room[0] === '~' ? 'Online · in a solo run' : 'Online · hosting a co-op game') : 'Online · in the menu or playing solo') : r.last_seen ? `Last on ${ago(new Date(r.last_seen).getTime())}` : `joined ${ago(new Date(r.created_at).getTime())}`;
   // the ranks you may give: anything below your own
   const gives = [['', 'Player'], ['tester', 'Tester'], ['mod', 'Moderator'], ['admin', 'Admin']].slice(0, P.setup ? 4 : 2).filter(([k]) => rank(k) < my);
   const below = r => r.username !== account.name && rank(roleOf(r)) < my;
@@ -3487,7 +3487,7 @@ function renderAdminPage() {
       ${account.admin && below(r) ? `<select data-rank="${escT(r.username)}" title="Rank">${gives.map(([k, t]) => `<option value="${k}"${(roleOf(r) || '') === k ? ' selected' : ''}>${t}</option>`).join('')}</select>` : ''}
       ${below(r) && !kicked(r) ? muted(r) ? `<button class="buy" data-mute="${escT(r.username)}" data-m="0">UNMUTE</button>` : `<button class="x" data-mute="${escT(r.username)}" ${P.setup ? "" : "disabled"}>MUTE</button>` : ""}
       ${below(r) ? kicked(r) ? `<button class="buy" data-kick="${escT(r.username)}" data-m="0">UNKICK</button>` : `<button class="x" data-kick="${escT(r.username)}" ${P.setup ? '' : 'disabled'}>KICK</button>` : ''}</div></div>`).join('') : '<p class="gnote">Nobody matches that.</p>'}</div>
-    <p class="gnote">KICK sends them back to the menu within a minute (out of any co-op game too) and stops them starting a run until the time is up. MUTE stops their co-op chat messages getting through.${account.admin ? ' JOIN only works on people hosting a co-op game.' : ''}</p>`;
+    <p class="gnote">KICK sends them back to the menu within a minute (out of any co-op game too) and stops them starting a run until the time is up. MUTE stops their co-op chat messages getting through.${account.admin ? ' JOIN drops you into their game: a co-op game, or a solo run (they see a message that an admin joined).' : ''}</p>`;
   const inp = $('admQ');
   for (const t of ['keydown', 'keyup', 'keypress', 'mousedown']) inp.addEventListener(t, e => e.stopPropagation());
   inp.addEventListener('input', () => { P.q = inp.value; renderAdminPage(); const i = $('admQ'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); });
@@ -3497,7 +3497,7 @@ function renderAdminPage() {
   el.querySelectorAll('[data-join]').forEach(b => b.onclick = () => {
     SND.ui(); document.querySelector('#mnav [data-panel="friends"]').click();
     if (NET.net.on) NET.leave(true);
-    $('mpJoinCode').value = b.dataset.join; NET.join(b.dataset.join, mpName());
+    $('mpJoinCode').value = b.dataset.join.replace('~', ''); NET.join(b.dataset.join, mpName(), true);
   });
   el.querySelectorAll('[data-rank]').forEach(s => s.onchange = async () => {
     const n = s.dataset.rank, to = s.value;
@@ -3527,7 +3527,7 @@ const ONLINE_MS = 120000, online = f => !!f.last_seen && Date.now() - new Date(f
 let kickedUntil = 0, kickBox = null;
 async function pingNow() {
   if (!account.user) return;
-  let k; try { k = await ping(NET.net.on && NET.net.host ? NET.net.code : null); } catch (e) { return; }
+  let k; try { k = await ping(myRoom() || null); } catch (e) { return; }
   const t = typeof k === 'string' ? new Date(k).getTime() : 0;
   if (t > Date.now()) beKicked(t); else if (kickedUntil) unKick();
 }
@@ -3566,8 +3566,8 @@ function renderPals() {
     <p class="palsmsg${palsErr ? ' err' : ''}">${escH(palsErr || palsMsg)}</p>
     ${req.length ? `<h3>Friend requests</h3><div class="palslist">${req.map(f => row(f, 'wants to be friends', `<button class="buy" data-acc="${escH(f.id)}">ACCEPT</button><button class="x" data-rm="${escH(f.id)}" title="Decline">${ic('close')}</button>`)).join('')}</div>` : ''}
     <h3>Friends${fr.length ? ` · ${fr.filter(online).length} online` : ''}</h3>
-    <div class="palslist">${fr.length ? fr.map(f => row(f, online(f) ? (f.room ? 'Online · hosting a co-op game' : 'Online') : f.last_seen ? `Last on ${ago(new Date(f.last_seen).getTime())}` : 'Not on yet',
-      `${online(f) && f.room ? `<button class="buy" data-join="${escH(f.room)}">JOIN</button>` : ''}<button class="x" data-rm="${escH(f.id)}" title="Remove friend">${ic('close')}</button>`)).join('') : '<p class="gnote">No friends yet. Add someone by their username above.</p>'}</div>
+    <div class="palslist">${fr.length ? fr.map(f => row(f, online(f) ? (f.room && f.room[0] !== '~' ? 'Online · hosting a co-op game' : 'Online') : f.last_seen ? `Last on ${ago(new Date(f.last_seen).getTime())}` : 'Not on yet',
+      `${online(f) && f.room && f.room[0] !== '~' ? `<button class="buy" data-join="${escH(f.room)}">JOIN</button>` : ''}<button class="x" data-rm="${escH(f.id)}" title="Remove friend">${ic('close')}</button>`)).join('') : '<p class="gnote">No friends yet. Add someone by their username above.</p>'}</div>
     ${sent.length ? `<h3>Waiting for them to accept</h3><div class="palslist">${sent.map(f => row(f, 'request sent', `<button class="x" data-rm="${escH(f.id)}" title="Cancel request">${ic('close')}</button>`)).join('')}</div>` : ''}`;
   const inp = $('palsName');
   for (const t of ['keydown', 'keyup', 'keypress', 'mousedown']) inp.addEventListener(t, e => e.stopPropagation());
@@ -3847,7 +3847,7 @@ document.addEventListener('fullscreenchange', fsLabel); document.addEventListene
 if (!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen)) { $('fsBtn').hidden = true; $('pauseFs').hidden = true; }
 fsLabel(); menuTitle();
 // ---------- update notes: What's new on Play, the Updates page, and a box after each update ----------
-// CHANGELOG.md is the one place update notes are written (updates_v0.99.4.js reads it). The game fetches it fresh when it
+// CHANGELOG.md is the one place update notes are written (updates_v0.99.5.js reads it). The game fetches it fresh when it
 // starts (the saved copy when offline), so a release shows its notes with no extra step. A problem with the notes can
 // only hide them: everything here is wrapped so it can never break the menu.
 const upd = { list: null, loading: false, seen: null, want: false, box: null, timer: 0 };
@@ -3941,11 +3941,17 @@ const MP_OK = PLATFORM === 'web' || PLATFORM === 'dev';
 if (!MP_OK) $('friendsNav').style.display = 'none';
 $('mpName').value = localStorage.getItem('psName') || '';
 const mpName = () => { const n = $('mpName').value.trim() || 'Player'; localStorage.setItem('psName', n); return n; };
+// A signed-in player's solo run hosts a hidden co-op room: only admins see it (on the ADMIN page, with a JOIN button),
+// and it stays invisible to the player until an admin joins. Its code goes to the database with a ~ in front, so the
+// Friends list never offers it.
+function quietHost() { try { if (MP_OK && account.user && !NET.net.on && !coop && !training && !isKicked()) NET.host(mpName(), true); } catch (e) { } }
+const coopLive = () => NET.net.on && !(NET.net.quiet && !NET.net.peers.size); // a real co-op game (not an empty hidden room)
+const myRoom = () => NET.net.on && NET.net.host ? (NET.net.quiet ? '~' : '') + NET.net.code : '';
 let lastRoom = '';
 function renderFriends() {
   const n = NET.net;
-  $('mpStatus').textContent = n.status; $('mpCode').textContent = n.on && n.host ? n.code : '';
-  const room = n.on && n.host ? n.code : ''; if (room !== lastRoom) { lastRoom = room; pingNow(); } // friends see your co-op code (and a JOIN button)
+  $('mpStatus').textContent = n.status; $('mpCode').textContent = n.on && n.host && !n.quiet ? n.code : '';
+  const room = myRoom(); if (room !== lastRoom) { lastRoom = room; pingNow(); } // friends see your co-op code (and a JOIN button)
   const L = NET.players();
   $("mpList").innerHTML = n.on ? L.map((p, i) => `<span><i style="background:#${p.col.toString(16).padStart(6, "0")}"></i>${p.name}${p.me ? " (you)" : ""}${(n.host ? p.me : i === 1) ? " · host" : ""}</span>`).join("") : "";
   $('mpHostGo').style.display = n.on && n.host ? '' : 'none'; $('mpGuest').style.display = n.on && !n.host ? '' : 'none';
@@ -3966,7 +3972,7 @@ function chatAdd(m) {
   renderChat();
 }
 function renderChat() {
-  const on = NET.net.on, inMenu = state === 'menu', vis = on && (inMenu || state === 'playing');
+  const on = coopLive(), inMenu = state === 'menu', vis = on && (inMenu || state === 'playing');
   if (!on && chat.was) { chat.log = []; chat.open = false; } // a new game starts with an empty chat
   if (on && !chat.was) chat.log.push({ sys: true, x: `Co-op chat: press ${keyLabel('chat')} in a game to talk.`, at: Date.now() });
   chat.was = on;
@@ -3977,7 +3983,7 @@ function renderChat() {
   if (html !== chat.html) chatEl.querySelector('.clog').innerHTML = chat.html = html;
 }
 function openChat() {
-  if (!NET.net.on) return;
+  if (!coopLive()) return;
   for (const k in keys) keys[k] = false; trigger = adsHeld = false; stopCooking(); // stop walking and shooting while you type
   chat.open = true; renderChat(); chatIn.focus();
 }
@@ -4064,12 +4070,13 @@ function coopHostBegin() {
   banner('CO-OP RUN', `${NET.players().length} PLAYERS · BOTS CHASE WHOEVER IS CLOSEST · STAND NEXT TO A DOWNED FRIEND TO REVIVE`);
 }
 // host: someone joined while you're mid-run, so bring them in (a solo run becomes co-op)
-NET.net.onJoin = (id, name) => {
+NET.net.onJoin = (id, name, admin) => {
   if (!inRun() || training || !mapDef) return;
   if (!coop) { coop = { role: 'host' }; mates.length = 0; mateObjs.clear(); }
   if (coop.role !== 'host') return;
   NET.toFriend(id, cstartMsg(true));
-  banner('FRIEND JOINED', `${name.toUpperCase()} IS DROPPING INTO FLOOR ${floorN}`);
+  if (admin || NET.net.quiet) banner('AN ADMIN JOINED', `${name.toUpperCase()} (STAFF) IS DROPPING INTO YOUR RUN ON FLOOR ${floorN}`);
+  else banner('FRIEND JOINED', `${name.toUpperCase()} IS DROPPING INTO FLOOR ${floorN}`);
 };
 // cash a late joiner gets, so they aren't stuck with a pistol on floor 6 (about what the wave bonuses would have paid)
 function lateCash(w) { let c = 0; for (let i = 1; i <= w; i++) c += 400 + i * 100 + (i % 5 === 0 ? 1500 * floorOf(i) : 0); return Math.round(c * 1.4); }
@@ -4460,7 +4467,7 @@ function continueRun() {
     breakT = d.bots.length ? 0 : Math.max(d.breakT || 0, 4);
     equipView(); renderPips(); updateHUD(0);
   } catch (e) { report('Loading saved run', e); return; }
-  state = 'playing'; ['menu', 'over', 'pause'].forEach(s => show(s, false)); $('hud').classList.add('on'); lock(); if (!coop && NET.isHost() && NET.net.peers.size) coopHostBegin(); // friends on the Friends screen come along
+  state = 'playing'; ['menu', 'over', 'pause'].forEach(s => show(s, false)); $('hud').classList.add('on'); lock(); quietHost(); if (!coop && NET.isHost() && NET.net.peers.size) coopHostBegin(); // friends on the Friends screen come along
   banner('RUN RESUMED', `FLOOR ${floorN} · WAVE ${wave - (floorN - 1) * 5}/5`);
 }
 addEventListener('beforeunload', () => saveRun());
@@ -4539,7 +4546,7 @@ function start(mode = 'run') {
   if (mode !== 'train' && !coopGuestStart) clearRun(); player.drawnGuns = new Set(); // every gun gets its first-draw flourish again
   try { reset(mode); } catch (e) { report("Starting game", e); return; }
   if (mode === 'daily') life('dailies');
-  state = 'playing'; ['menu', 'over', 'pause'].forEach(s => show(s, false)); $('hud').classList.add('on'); lock();  if (mode === 'run' && !coop && NET.isHost() && NET.net.peers.size) coopHostBegin(); // friends on the Friends screen come along
+  state = 'playing'; ['menu', 'over', 'pause'].forEach(s => show(s, false)); $('hud').classList.add('on'); lock(); if (mode === 'run') quietHost(); if (mode === 'run' && !coop && NET.isHost() && NET.net.peers.size) coopHostBegin(); // friends on the Friends screen come along
 }
 function pause() {
   if (state !== 'playing') return; endDetail(); stopCooking(); state = 'paused'; trigger = adsHeld = false; show('pause', true); saveRun();
@@ -4549,6 +4556,7 @@ function pause() {
 function resume() { state = 'playing'; show('pause', false); clock.getDelta(); lock(); }
 function toMenu() {
   if (coop) { if (coop.role === "host") NET.toFriends({ t: "over" }); coopEnd(false); } // quitting a co-op run ends it (for everyone, if you host)
+  if (NET.net.quiet) NET.leave(true); // the hidden room for admins closes with the run
   saveRun(); show('mutate', false); show('elevator', false); bigMap = false; $('minimap').classList.remove('big'); if (training) { training = null; renderTraining(); }
   applyWeather('clear', true);
   state = 'menu'; nightWave = false; ['pause', 'over'].forEach(s => show(s, false)); show('menu', true); $('hud').classList.remove('on');
@@ -4659,7 +4667,7 @@ setInterval(() => {
 // every key and mouse button goes through the player's bindings (Settings > Keybinds); c is the original code the game reacts to
 let rebinding = null; // set while Settings is waiting for "press a key"
 function pressBound(c, e) {
-  if (c === 'KeyT') { if (state === 'playing' && NET.net.on) { e?.preventDefault?.(); openChat(); } return; }
+  if (c === 'KeyT') { if (state === 'playing' && coopLive()) { e?.preventDefault?.(); openChat(); } return; }
   if (c === 'KeyM' && state === 'playing') { bigMap = !bigMap; $('minimap').classList.toggle('big', bigMap); SND.ui(); return; }
   if (c === 'KeyB') { if (state === 'playing') openShop(); else if (state === 'shop') closeShop(); return; }
   if (state === 'mutate' && c === 'KeyN') { closeMutate(); return; }

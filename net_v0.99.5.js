@@ -2,7 +2,7 @@
 // to each other; after that they talk directly. The host is the hub: friends send their position to the host, and the
 // host passes everyone's on to everyone else. Co-op runs (shared bots, waves and floors) are built on top in the game file.
 // Everyone's character look (shirt, pants, visor, hat, back item, name tag) travels with their name.
-import { THREE, scene, tracer, uiFont } from './world_v0.99.4.js';
+import { THREE, scene, tracer, uiFont } from './world_v0.99.5.js';
 
 const PEER_URL = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';
 const PREFIX = 'pastelsiege-p1-';            // keeps our codes apart from other games on the same free server
@@ -15,17 +15,19 @@ const RELAY_URL = 'wss://relay.pastelsiege.com';
 
 // ---------- character looks ----------
 // The looks and the character model live in avatar_v*.js; they are passed on from here for the game file.
-export { LOOK, DEFAULT_LOOK, cleanLook, tintRainbow, buildAvatar, lookColors } from './avatar_v0.99.4.js';
-import { cleanLook, tintRainbow, buildAvatar, pick, DEFAULT_LOOK } from './avatar_v0.99.4.js';
+export { LOOK, DEFAULT_LOOK, cleanLook, tintRainbow, buildAvatar, lookColors } from './avatar_v0.99.5.js';
+import { cleanLook, tintRainbow, buildAvatar, pick, DEFAULT_LOOK } from './avatar_v0.99.5.js';
 const lookKey = l => Object.values(cleanLook(l)).join('|');
 const disposeGroup = g => g.traverse(m => { if (m.isMesh) { m.geometry.dispose(); m.material.dispose?.(); } });
 
-export const net = { on: false, host: false, code: '', id: '', name: '', col: COLS[0], look: { ...DEFAULT_LOOK }, status: '', peers: new Map(), onGo: null, onChange: null, onMsg: null, onJoin: null };
+export const net = { on: false, host: false, code: '', id: '', name: '', col: COLS[0], look: { ...DEFAULT_LOOK }, status: '', peers: new Map(), quiet: false, onGo: null, onChange: null, onMsg: null, onJoin: null };
 let peer = null, hostConn = null, sendT = 0, attempt = 0; // attempt goes up every time a connection is dropped
 const V3 = THREE.Vector3;
 
 const changed = () => { try { net.onChange?.(); } catch (e) { } };
 const setStatus = s => { net.status = s; changed(); };
+// a quiet room (a solo run that admins may drop into) shows no status messages until someone joins
+const hostStatus = s => net.quiet && !net.peers.size ? changed() : setStatus(s);
 const clean = s => String(s || 'Player').replace(/[<>&"]/g, '').slice(0, 14) || 'Player';
 // your look changed: tell everyone (friends tell the host, and the host passes it on in the player list)
 export function setLook(l) { net.look = cleanLook(l); if (!net.on) return; if (net.host) roster(); else send(hostConn, { t: 'look', look: net.look }); }
@@ -69,8 +71,8 @@ function fakeConn(peerId, sendFn, closeFn) {
 async function relayHost(code, key, name) {
   try {
     relay = await relayOpen(m => {
-      if (m.r === 'ok') { if (!net.on) Object.assign(net, { on: true, host: true, code, col: COLS[0] }); setStatus(`Hosting. Tell your friends the code ${code}`); }
-      else if (m.r === 'taken' && !net.on) host(name);
+      if (m.r === 'ok') { if (!net.on) Object.assign(net, { on: true, host: true, code, col: COLS[0] }); hostStatus(`Hosting. Tell your friends the code ${code}`); }
+      else if (m.r === 'taken' && !net.on) host(name, net.quiet);
       else if (m.r === 'conn') {
         const c = fakeConn('r' + m.id, d => rsend({ r: 'to', id: m.id, d }), () => rsend({ r: 'kick', id: m.id }));
         rconns.set(m.id, c); if (net.peers.size >= MAX - 1) { c.send({ t: 'full' }); setTimeout(() => c.close(), 400); }
@@ -91,7 +93,7 @@ async function relayJoin(code, key) {
         if (m.r === 'ok') {
           try { peer?.destroy(); } catch (e) { } peer = null;
           const c = hostConn = fakeConn('host', d => rsend({ r: 'd', d }), () => { try { relay?.close(); } catch (e) { } });
-          Object.assign(net, { on: true, host: false, code: String(code).toUpperCase() }); send(c, { t: 'hello', name: net.name, look: net.look });
+          Object.assign(net, { on: true, host: false, code: String(code).toUpperCase() }); send(c, { t: 'hello', name: net.name, look: net.look, admin: net.asAdmin });
           setStatus(`Joined ${net.code} (through the relay). Waiting for the host to start…`); finish(true);
         }
         else if (m.r === 'none' || m.r === 'full') { try { relay?.close(); } catch (e) { } finish(m.r); }
@@ -106,22 +108,23 @@ async function relayJoin(code, key) {
 }
 
 // ---------- hosting ----------
-export async function host(name) {
-  leave(true); setStatus('Starting…');
+// quiet: a solo run hosts a hidden room, so an admin can join it from the ADMIN page (the player is told when they do)
+export async function host(name, quiet = false) {
+  leave(true); net.quiet = quiet; hostStatus('Starting…');
   const code = WORDS[Math.floor(Math.random() * WORDS.length)] + '-' + (10 + Math.floor(Math.random() * 90)), key = code.replace('-', '').toLowerCase();
   net.name = clean(name); net.id = PREFIX + key;
   relayHost(code, key, name); // the relay room opens alongside the direct one (if there is a relay)
   const mine = attempt;
-  try { await loadLib(); } catch (e) { if (mine === attempt && !RELAY_URL) setStatus(e.message); return; } // blocked library: the relay alone can still host
+  try { await loadLib(); } catch (e) { if (mine === attempt && !RELAY_URL) hostStatus(e.message); return; } // blocked library: the relay alone can still host
   if (mine !== attempt) return;
   peer = new window.Peer(PREFIX + key);
-  peer.on('open', id => { Object.assign(net, { on: true, host: true, code, id, col: COLS[0] }); setStatus(`Hosting. Tell your friends the code ${code}`); });
+  peer.on('open', id => { Object.assign(net, { on: true, host: true, code, id, col: COLS[0] }); hostStatus(`Hosting. Tell your friends the code ${code}`); });
   peer.on('connection', c => {
     c.on('open', () => { if (net.peers.size >= MAX - 1) { c.send({ t: 'full' }); setTimeout(() => c.close(), 400); } });
     c.on('data', d => onData(d, c));
     c.on('close', () => drop(c.peer)); c.on('error', () => drop(c.peer));
   });
-  peer.on('error', e => { if (e.type === 'unavailable-id') return host(name); if (relay && net.on) return; setStatus(errText(e)); if (!net.on && !relay) leave(true, true); }); // keep the message on screen
+  peer.on('error', e => { if (e.type === 'unavailable-id') return host(name, quiet); if (relay && net.on) return; hostStatus(errText(e)); if (!net.on && !relay) leave(true, true); }); // keep the message on screen
   peer.on('disconnected', () => { try { peer.reconnect(); } catch (e) { } });
 }
 function roster() {
@@ -132,13 +135,13 @@ function roster() {
 function drop(id) {
   const p = net.peers.get(id); if (!p) return;
   removeAvatar(p); net.peers.delete(id);
-  if (net.host) { roster(); setStatus(`${p.name} left. Code ${net.code}`); }
+  if (net.host) { roster(); hostStatus(`${p.name} left. Code ${net.code}`); }
 }
 
 // ---------- joining ----------
 // Try the direct connection first; if it fails or takes more than 6 seconds, try the relay.
-export async function join(code, name) {
-  leave(true);
+export async function join(code, name, admin = false) {
+  leave(true); net.asAdmin = !!admin;
   const key = String(code || '').replace(/[^a-z0-9]/gi, '').toLowerCase(); if (!key) return setStatus('Type the code your friend gave you.');
   setStatus('Connecting…'); net.name = clean(name);
   let fellBack = false; const mine = attempt;
@@ -157,7 +160,7 @@ export async function join(code, name) {
   peer.on('open', myId => {
     if (fellBack) return; net.id = myId;
     const c = hostConn = peer.connect(PREFIX + key);
-    c.on('open', () => { if (fellBack) return c.close(); clearTimeout(slow); Object.assign(net, { on: true, host: false, code: String(code).toUpperCase() }); send(c, { t: 'hello', name: net.name, look: net.look }); setStatus(`Joined ${net.code}. Waiting for the host to start…`); });
+    c.on('open', () => { if (fellBack) return c.close(); clearTimeout(slow); Object.assign(net, { on: true, host: false, code: String(code).toUpperCase() }); send(c, { t: 'hello', name: net.name, look: net.look, admin: net.asAdmin }); setStatus(`Joined ${net.code}. Waiting for the host to start…`); });
     c.on('data', d => onData(d, c));
     c.on('close', () => { if (net.on && hostConn === c) { leave(true, true); setStatus('The host left the game.'); } });
   });
@@ -177,7 +180,7 @@ function onData(d, c) {
       const used = new Set([net.col, ...[...net.peers.values()].map(p => p.col)]), col = COLS.find(x => !used.has(x)) ?? COLS[1];
       net.peers.set(id, { id, name: clean(d.name), col, look: cleanLook(d.look), conn: c, st: null });
       send(c, { t: 'welcome', col, id }); roster(); setStatus(`${clean(d.name)} joined! Code ${net.code}`);
-      try { net.onJoin?.(id, clean(d.name)); } catch (e) { console.warn('co-op join', e); }
+      try { net.onJoin?.(id, clean(d.name), !!d.admin); } catch (e) { console.warn('co-op join', e); }
       return;
     }
     const p = net.peers.get(id); if (!p) return;
@@ -240,7 +243,7 @@ export function chat(x) {
 export function leave(quiet = false, keepStatus = false) {
   attempt++;
   for (const p of net.peers.values()) removeAvatar(p);
-  net.peers.clear(); net.on = false; net.host = false; net.code = '';
+  net.peers.clear(); net.on = false; net.host = false; net.quiet = false; net.code = '';
   try { hostConn?.close(); } catch (e) { } try { peer?.destroy(); } catch (e) { } try { relay?.close(); } catch (e) { } relay = null; rconns.clear();
   peer = hostConn = null;
   if (!keepStatus) net.status = quiet ? '' : 'Left the game.';
