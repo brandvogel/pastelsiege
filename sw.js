@@ -1,19 +1,21 @@
 // Offline support: the first visit saves every game file, so after that the game also loads with no internet.
 // The page itself (index.html) is always fetched fresh when you're online, so a new upload shows up straight away.
-// Game files have the version in their name (game_v0.99.3.js), so a new version is a new file and never mixed up.
+// Game files have the version in their name (game_v0.99.4.js), so a new version is a new file and never mixed up.
 // Versions are MAJOR.MINOR.PATCH. For any change to a game file, raise the number and update the file names, the
-// imports, index.html, package.json and the two lines below (npm test checks that they all match).
-const VERSION = 'pastel-siege-v0.99.3';
-const FILES = ['./', './index.html', './manifest.webmanifest', './icon.svg', './logo.png', 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js', 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.core.js', './abilities_v0.99.3.js', './account_v0.99.3.js', './attachments_v0.99.3.js', './audio_v0.99.3.js', './avatar_v0.99.3.js', './bots_v0.99.3.js', './charms_v0.99.3.js', './controls_v0.99.3.js', './crosshair_v0.99.3.js', './game_v0.99.3.js', './gunkit_v0.99.3.js', './helpers_v0.99.3.js', './mapgen_v0.99.3.js', './meta_v0.99.3.js', './models2_v0.99.3.js', './models_v0.99.3.js', './mutations_v0.99.3.js', './nav_v0.99.3.js', './net_v0.99.3.js', './platform_v0.99.3.js', './post_v0.99.3.js', './run_v0.99.3.js', './shop_v0.99.3.js', './skins_v0.99.3.js', './textures_v0.99.3.js', './vmanim_v0.99.3.js', './weapons_v0.99.3.js', './world_v0.99.3.js'];
+// imports, index.html, changelog.html, package.json and the two lines below (npm test checks that they all match).
+// The update notes (CHANGELOG.md) are fetched fresh like the page, so writing them needs no other step.
+const VERSION = 'pastel-siege-v0.99.4';
+const FILES = ['./', './index.html', './manifest.webmanifest', './icon.svg', './logo.png', './CHANGELOG.md', 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js', 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.core.js', './abilities_v0.99.4.js', './account_v0.99.4.js', './attachments_v0.99.4.js', './audio_v0.99.4.js', './avatar_v0.99.4.js', './bots_v0.99.4.js', './charms_v0.99.4.js', './controls_v0.99.4.js', './crosshair_v0.99.4.js', './game_v0.99.4.js', './gunkit_v0.99.4.js', './helpers_v0.99.4.js', './mapgen_v0.99.4.js', './meta_v0.99.4.js', './models2_v0.99.4.js', './models_v0.99.4.js', './mutations_v0.99.4.js', './nav_v0.99.4.js', './net_v0.99.4.js', './platform_v0.99.4.js', './post_v0.99.4.js', './run_v0.99.4.js', './shop_v0.99.4.js', './skins_v0.99.4.js', './textures_v0.99.4.js', './updates_v0.99.4.js', './vmanim_v0.99.4.js', './weapons_v0.99.4.js', './world_v0.99.4.js'];
 self.addEventListener('install', e => e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 const save = (req, res) => { const o = new URL(req.url).origin; if (res.ok && (o === location.origin || o === 'https://cdn.jsdelivr.net')) { const copy = res.clone(); caches.open(VERSION).then(c => c.put(req, copy)); } return res; };
 self.addEventListener('fetch', e => {
   const req = e.request; if (req.method !== 'GET') return;
   const url = new URL(req.url), page = req.mode === 'navigate' || (url.origin === location.origin && /\/(index\.html)?$/.test(url.pathname));
-  if (page || url.pathname.endsWith('/sw.js')) {
-    // the page: network first (new uploads show at once), the saved copy only when offline
-    e.respondWith(fetch(req, { cache: 'no-store' }).then(res => save(req, res)).catch(() => caches.match(req, { ignoreSearch: true }).then(h => h || caches.match('./index.html'))));
+  const notes = url.origin === location.origin && url.pathname.endsWith('/CHANGELOG.md'); // the update notes the menu shows
+  if (page || notes || url.pathname.endsWith('/sw.js')) {
+    // the page and the update notes: network first (new uploads show at once), the saved copy only when offline
+    e.respondWith(fetch(req, { cache: 'no-store' }).then(res => save(req, res)).catch(() => caches.match(req, { ignoreSearch: true }).then(h => h || (notes ? Response.error() : caches.match('./index.html')))));
     return;
   }
   // game files and the 3D engine: saved copy first (fast, works offline), the network if it's not saved yet

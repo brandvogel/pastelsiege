@@ -20,6 +20,13 @@ test('every game file, the page and the offline cache use the package version', 
   assert.ok(read('index.html').includes(`const GAME = '${game}'`)); // the page loads the game through its small loader script
 });
 
+// other pages load game files by name too (the /changelog page reads the notes with updates_v….js)
+test('the other pages load game files of this version', () => {
+  const pages = readdirSync(new URL('..', import.meta.url)).filter(f => f.endsWith('.html'));
+  for (const p of pages) for (const [, used] of read(p).matchAll(/from '\.\/([^']+)'/g)) assert.ok(files.includes(used), `${p} imports ${used}`);
+  assert.ok(read('changelog.html').includes(`from './updates_v${version}.js'`), 'changelog.html loads the update notes code');
+});
+
 // two patterns read the version from file names: if they stop matching, the anti-cheat blocks the game's own changes
 test('the code that reads file names understands the version', () => {
   const ourFile = new RegExp(read(files.find(f => f.startsWith('bots_'))).match(/const OUR_FILE = \/(.+)\/;/)[1]);

@@ -1,0 +1,51 @@
+# Posts each new version's notes from CHANGELOG.md to the Pastel Siege Discord, once the update is live on the site.
+# One-time setup (a Discord webhook, saved as the DISCORD_WEBHOOK_URL secret): docs/discord-announcements.md
+name: Post changelog to Discord
+
+on:
+  push:
+    branches: [main]
+    paths: [package.json] # every release raises the version in package.json
+  workflow_dispatch: # Actions → Post changelog to Discord → Run workflow: post (or post again) by hand
+    inputs:
+      version:
+        description: Version to post, like 0.99.4 (leave empty for the newest)
+        type: string
+        required: false
+      dry_run:
+        description: Dry run (show the message without posting it)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+# one run at a time, so two runs can never post the same update side by side
+concurrency:
+  group: discord-changelog
+  cancel-in-progress: false
+
+jobs:
+  post:
+    name: Post to Discord
+    if: github.repository == 'brandvogel/pastelsiege' # not on forks
+    runs-on: ubuntu-latest
+    timeout-minutes: 20 # up to 15 of them waiting for the site to update
+    steps:
+      - uses: actions/checkout@v7 # v7 and setup-node v7 run on Node 24 (GitHub retired Node 20 for actions)
+        with:
+          fetch-depth: 0 # the whole history, to read the version from before the push
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Post the update's notes
+        # Everything goes in through env and never into the command line itself, so no value can run as code.
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          DISCORD_ROLE_ID: ${{ vars.DISCORD_ROLE_ID }}
+          EVENT_NAME: ${{ github.event_name }}
+          BEFORE_SHA: ${{ github.event.before }}
+          INPUT_VERSION: ${{ inputs.version }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: node scripts/announce-discord.mjs

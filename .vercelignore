@@ -3,3 +3,8 @@ relay/
 
 # private notes, not part of the website
 docs/
+
+# tests, the Discord announcer and its GitHub workflow run on your computer or on GitHub, not on the website
+tests/
+scripts/
+.github/

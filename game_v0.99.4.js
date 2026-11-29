@@ -1,28 +1,29 @@
 import { uiFont, THREE, renderer, scene, camera, world, loadMap, resolveCircle, groundAt, ceilingAt, lineOfSight, boxAt, insideSolid, openPoint, clamp, rand,
-  tracer, beam, sparks, shell, decal, smoke, explosionFx, flashLight, updateFx, updateAtmos, fxSettings, SND, ac, setQuality, SUN_DIR, setWeather, lightningBolt, skyFlash, WEATHER, underCover, rayWall, collidersNear, followShadow, updatePads, updateEdges, setNight, followGlow, setResScale, getResScale, setResPct, renderPct, QUALITY, quality, IS_MAC, RETINA, DEV, liteMats, WXU, WX_OPT, refreshWeather, arc, hitBreakable, blastBreakables, breakByIndex, onBreak, updateExtras, stepSplash, footprint, slideMark, APPLE_SI, CHIP, goreBurst, gibs, splat, bloodColor } from './world_v0.99.3.js';
-import { setVolume, musicStart, musicLevel, musicSong, setMusicVolume, at3, setListener, audioSettings, setAmbience, ambienceLevel, ambienceTick, ambienceCover, setStepSurface, audioClock } from './audio_v0.99.3.js';
-import { makePost } from './post_v0.99.3.js';
-import { XH_STYLES, XH_COLORS, XH_DEFAULT, XH_PRESETS, mountCrosshair, spreadCrosshair, crosshairSVG, crosshairCode, parseCrosshair } from './crosshair_v0.99.3.js';
-import { generateMap } from './mapgen_v0.99.3.js';
-import { byId, WEAPONS, drawSilhouette, PIP_TIERS, applyPipTier } from './weapons_v0.99.3.js';
-import { buildGun, addArms, decorateGun, makeEnv } from './models_v0.99.3.js';
-import { muzzleFlash, mergeChildren } from './gunkit_v0.99.3.js';
-import { prepare as vmPrepare, reloadPose, flourishPose, FLOURISH, dropMag, updateMags, clearMags, makeHandShell, reloadTier, RELOAD_SPEED } from './vmanim_v0.99.3.js';
-import { Bot, bots, ctx, guardProps, updateShots, clearBots, updateDebris, updateLOD, TYPES, SPAWN_EXTRA, mates, botByNid, ghostBolt, puppetStep, laserOf as botLaser } from './bots_v0.99.3.js';
-import { Shop, compareBars, fineStats, ttk } from './shop_v0.99.3.js';
-import { computeWeapon, attById, SLOT_NAMES, LASER_COLS, LASER_LV, laserCol } from './attachments_v0.99.3.js';
-import { SKINS, skinById, prog, saveProg, sealSave, openSave, dropSave, tamper, levelOf, gunLevel, applyLevel, xpForLevel, MAX_LEVEL, TIER_COL } from './skins_v0.99.3.js';
-import { CHARMS, charmById, buildCharm, updateCharm } from './charms_v0.99.3.js';
+  tracer, beam, sparks, shell, decal, smoke, explosionFx, flashLight, updateFx, updateAtmos, fxSettings, SND, ac, setQuality, SUN_DIR, setWeather, lightningBolt, skyFlash, WEATHER, underCover, rayWall, collidersNear, followShadow, updatePads, updateEdges, setNight, followGlow, setResScale, getResScale, setResPct, renderPct, QUALITY, quality, IS_MAC, RETINA, DEV, liteMats, WXU, WX_OPT, refreshWeather, arc, hitBreakable, blastBreakables, breakByIndex, onBreak, updateExtras, stepSplash, footprint, slideMark, APPLE_SI, CHIP, goreBurst, gibs, splat, bloodColor } from './world_v0.99.4.js';
+import { setVolume, musicStart, musicLevel, musicSong, setMusicVolume, at3, setListener, audioSettings, setAmbience, ambienceLevel, ambienceTick, ambienceCover, setStepSurface, audioClock } from './audio_v0.99.4.js';
+import { makePost } from './post_v0.99.4.js';
+import { XH_STYLES, XH_COLORS, XH_DEFAULT, XH_PRESETS, mountCrosshair, spreadCrosshair, crosshairSVG, crosshairCode, parseCrosshair } from './crosshair_v0.99.4.js';
+import { generateMap } from './mapgen_v0.99.4.js';
+import { byId, WEAPONS, drawSilhouette, PIP_TIERS, applyPipTier } from './weapons_v0.99.4.js';
+import { buildGun, addArms, decorateGun, makeEnv } from './models_v0.99.4.js';
+import { muzzleFlash, mergeChildren } from './gunkit_v0.99.4.js';
+import { prepare as vmPrepare, reloadPose, flourishPose, FLOURISH, dropMag, updateMags, clearMags, makeHandShell, reloadTier, RELOAD_SPEED } from './vmanim_v0.99.4.js';
+import { Bot, bots, ctx, guardProps, updateShots, clearBots, updateDebris, updateLOD, TYPES, SPAWN_EXTRA, mates, botByNid, ghostBolt, puppetStep, laserOf as botLaser } from './bots_v0.99.4.js';
+import { Shop, compareBars, fineStats, ttk } from './shop_v0.99.4.js';
+import { computeWeapon, attById, SLOT_NAMES, LASER_COLS, LASER_LV, laserCol } from './attachments_v0.99.4.js';
+import { SKINS, skinById, prog, saveProg, sealSave, openSave, dropSave, tamper, levelOf, gunLevel, applyLevel, xpForLevel, MAX_LEVEL, TIER_COL } from './skins_v0.99.4.js';
+import { CHARMS, charmById, buildCharm, updateCharm } from './charms_v0.99.4.js';
 prog.charms = prog.charms || ['none']; prog.charmOf = prog.charmOf || {};
-import { SUPPORT, support, hctx, buySupport, buyCharge, setSupport, useScan, slv, supById, supNextPrice, owned, deployTurret, launchStriker, updateSupport, floorChange, clearSupport } from './helpers_v0.99.3.js';
-import { ABILITIES, abById, abNextPrice, abMax, AB } from './abilities_v0.99.3.js';
-import { MUTATIONS, mutById, MUT_STEPS, nextStep, applyMuts, offers, MV, mutDesc, ROMAN, MAX_MLV } from './mutations_v0.99.3.js';
-import { levelInfo, levelPerks, LEVEL_REWARDS, nextReward, XP_FOR, xpForFloor, ensureDaily, questById, markPlayed, streakXp, questTick, recordRun } from './meta_v0.99.3.js';
-import { ACTIONS, NOBIND, setBinds, bindIn, rebind, keyLabel } from './controls_v0.99.3.js';
-import { PLATFORM, allowed, enforce, sdkInit, sdkLoaded, playState, midAd, happy, audioGate, adBusy } from './platform_v0.99.3.js';
-import * as NET from './net_v0.99.3.js';
-import { account, staff, saveSig, progressSig, signIn, signUp, resendSignUp, sendMagicLink, sendReset, setPassword, signInWith, pickName, PROVIDERS, GOOGLE_CLIENT_ID, googleButton, changeEmail, refreshUser, confirmsEmail, finishLink, signOut, resume as resumeAccount, cloudGet, cloudPut, syncInfo, setSync, friendList, ping, addFriend, acceptFriend, removeFriend, testerList, setTester, playerList, giveRole, kick as kickPlayer, mute as mutePlayer, muteInfo, submitScore, topScores, clearScores, rank, ROLE_NAME, roleOf } from './account_v0.99.3.js';
-import { MODS, modById, doorOffers, CHARS, charById, charUnlocked, PERK, UPGRADES, upgCost, upgPoints, ACH, todayKey, dailySeed, mulberry, paintGoal } from './run_v0.99.3.js';
+import { SUPPORT, support, hctx, buySupport, buyCharge, setSupport, useScan, slv, supById, supNextPrice, owned, deployTurret, launchStriker, updateSupport, floorChange, clearSupport } from './helpers_v0.99.4.js';
+import { ABILITIES, abById, abNextPrice, abMax, AB } from './abilities_v0.99.4.js';
+import { MUTATIONS, mutById, MUT_STEPS, nextStep, applyMuts, offers, MV, mutDesc, ROMAN, MAX_MLV } from './mutations_v0.99.4.js';
+import { levelInfo, levelPerks, LEVEL_REWARDS, nextReward, XP_FOR, xpForFloor, ensureDaily, questById, markPlayed, streakXp, questTick, recordRun } from './meta_v0.99.4.js';
+import { ACTIONS, NOBIND, setBinds, bindIn, rebind, keyLabel } from './controls_v0.99.4.js';
+import { PLATFORM, allowed, enforce, sdkInit, sdkLoaded, playState, midAd, happy, audioGate, adBusy } from './platform_v0.99.4.js';
+import * as NET from './net_v0.99.4.js';
+import { account, staff, saveSig, progressSig, signIn, signUp, resendSignUp, sendMagicLink, sendReset, setPassword, signInWith, pickName, PROVIDERS, GOOGLE_CLIENT_ID, googleButton, changeEmail, refreshUser, confirmsEmail, finishLink, signOut, resume as resumeAccount, cloudGet, cloudPut, syncInfo, setSync, friendList, ping, addFriend, acceptFriend, removeFriend, testerList, setTester, playerList, giveRole, kick as kickPlayer, mute as mutePlayer, muteInfo, submitScore, topScores, clearScores, rank, ROLE_NAME, roleOf } from './account_v0.99.4.js';
+import { MODS, modById, doorOffers, CHARS, charById, charUnlocked, PERK, UPGRADES, upgCost, upgPoints, ACH, todayKey, dailySeed, mulberry, paintGoal } from './run_v0.99.4.js';
+import { parseChangelog, toHtml, highlights, newer, noteText } from './updates_v0.99.4.js';
 
 const $ = id => document.getElementById(id);
 const V3 = THREE.Vector3, lerp = THREE.MathUtils.lerp;
@@ -40,7 +41,7 @@ let frozenDrawn = false; // solo menus show one still frame (see the end of fram
 const stats = { kills: 0, fired: 0, hit: 0, heads: 0, earned: 0, bestStreak: 0 };
 const runXP = {};
 
-// version shown at the bottom of Settings, taken from this file's name (game_v0.99.3.js -> v0.97.0) so it can't go out of date
+// version shown at the bottom of Settings, taken from this file's name (game_v0.99.4.js -> v0.97.0) so it can't go out of date
 const GAME_VERSION = (import.meta.url.match(/_(v\d+\.\d+\.\d+)\.js/) || [, 'dev'])[1];
 // ---------- settings (saved) ----------
 const SET_KEY = 'pastelSiegeSettings12';
@@ -3812,6 +3813,7 @@ document.querySelectorAll('#mnav button').forEach(b => b.onclick = () => {
   if (b.dataset.panel === 'pals') loadPals();
   if (b.dataset.panel === 'admin') loadAdminPage();
   if (b.dataset.panel === 'board') { if (lb.tab === 'all') loadBoard(); else renderGlobalBoard(); }
+  if (b.dataset.panel === 'updates' && !upd.list) loadUpdates(); // they didn't load at the start (offline?): try again
   openDrawer(false); menuTitle();
   SND.ui(); if (b.dataset.panel !== 'play') renderMenu();
 });
@@ -3844,6 +3846,77 @@ $('fsBtn').onclick = toggleFullscreen; $('pauseFs').onclick = toggleFullscreen;
 document.addEventListener('fullscreenchange', fsLabel); document.addEventListener('webkitfullscreenchange', fsLabel);
 if (!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen)) { $('fsBtn').hidden = true; $('pauseFs').hidden = true; }
 fsLabel(); menuTitle();
+// ---------- update notes: What's new on Play, the Updates page, and a box after each update ----------
+// CHANGELOG.md is the one place update notes are written (updates_v0.99.4.js reads it). The game fetches it fresh when it
+// starts (the saved copy when offline), so a release shows its notes with no extra step. A problem with the notes can
+// only hide them: everything here is wrapped so it can never break the menu.
+const upd = { list: null, loading: false, seen: null, want: false, box: null, timer: 0 };
+const updNow = () => upd.list.find(s => s.heading === GAME_VERSION) || upd.list[0]; // this version's notes (or the newest)
+function updSeen() { upd.want = false; try { if (!upd.seen || newer(GAME_VERSION, upd.seen)) localStorage.setItem('psSeenVersion', upd.seen = GAME_VERSION); } catch (e) { } }
+function renderUpdates() {
+  const card = $('wnCard'), page = $('panel-updates');
+  try {
+    if (!upd.list) throw new Error('no notes');
+    const cur = updNow(), lines = highlights(cur, 3);
+    $('wnVer').textContent = cur.heading; $('wnList').innerHTML = lines.map(h => `<li>${escH(h)}</li>`).join(''); card.hidden = !lines.length;
+    page.innerHTML = upd.list.map((s, i) => `<details class="block upd"${i ? '' : ' open'}><summary><b>${escH(s.heading)}</b>${i ? '' : '<em class="updtag new">LATEST</em>'}`
+      + `${s.note ? `<em class="updtag">${escH(noteText(s.note))}</em>` : ''}<span class="updsum">${escH(highlights(s, 4).join(' · '))}</span><i>${ic('next')}</i></summary>`
+      + `<div class="updmd">${toHtml(s.body)}</div></details>`).join('');
+  } catch (e) {
+    card.hidden = true;
+    page.innerHTML = `<section class="block"><p class="intro updmsg">Couldn't load the update notes. Check your internet connection and try again.</p><button class="x" id="updRetry">${ic('refresh')}TRY AGAIN</button></section>`;
+    $('updRetry').onclick = () => { SND.ui(); page.querySelector('.updmsg').textContent = 'Loading the update notes…'; loadUpdates(); };
+  }
+}
+function loadUpdates() {
+  if (upd.loading) return; upd.loading = true;
+  fetch('CHANGELOG.md', { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
+    .then(md => { const list = parseChangelog(md); if (list.length) upd.list = list; }).catch(() => { })
+    .finally(() => { upd.loading = false; try { renderUpdates(); } catch (e) { } });
+}
+// The first start on a new version: returning players get its notes in a box, once. Only on the menu, never over another
+// box (it waits and tries again), and not while a new offline helper may still take over: the page reloads once when
+// it does (index.html), which would pull the box away mid-read. So it waits for the page's check for a new helper (at
+// most half a minute for the page to load), then for any new one to finish installing and take over (a minute and a
+// half after the page opened it stops waiting, so a helper that gets stuck can't hold the box back for good).
+const updSettling = () => { try {
+  if (window.psReloading) return Promise.resolve(true);
+  const sw = navigator.serviceWorker; // (reading it throws in some browsers with storage blocked)
+  if (!sw?.controller || performance.now() > 90000) return Promise.resolve(false); // no helper running this page: no reload coming
+  if (!window.psSwCheck) return Promise.resolve(performance.now() < 30000);
+  return Promise.race([window.psSwCheck, new Promise(r => setTimeout(r, 8000))]).then(() => sw.getRegistration())
+    .then(r => !!r && !!(r.installing || r.waiting || (r.active && r.active !== sw.controller)), () => false);
+} catch (e) { return Promise.resolve(false); } };
+const updMine = () => upd.list?.find(s => s.heading === GAME_VERSION && s.body.trim()); // this version's notes, if written
+function updBox() {
+  if (!upd.want || upd.box?.isConnected) return;
+  const s = updMine();
+  if (!s || state !== 'menu' || window.psReloading || emailBox || admBox || bench || $('boot') || document.querySelector('.savebox, .emailbox, .kickbox, #useCloud, #ngName')
+    || document.activeElement?.matches?.('textarea, input:not([type=range], [type=checkbox], [type=radio], [type=color], [type=button])')) return; // not while they're typing: it tries again in 2 s
+  const box = upd.box = document.createElement('div'); box.className = 'savebox';
+  box.innerHTML = `<div class="savecard updcard" role="dialog" aria-modal="true" aria-labelledby="updTitle"><h3 id="updTitle">What's new in ${escH(s.heading)}</h3><div class="updmd" tabindex="0">${toHtml(s.body)}</div>
+    <div class="savebtns"><button class="go" id="updOk" data-esc>${ic('check')}GOT IT</button><button class="go ghost" id="updAll">${ic('news')}ALL UPDATES</button></div></div>`;
+  const close = () => { updSeen(); box.remove(); };
+  box.querySelector('#updOk').onclick = () => { SND.ui(); close(); };
+  box.querySelector('#updAll').onclick = () => { close(); goPanel('updates'); };
+  box.onclick = e => { if (e.target === box) { SND.ui(); close(); } };
+  for (const t of ['keydown', 'keyup', 'keypress', 'mousedown']) box.addEventListener(t, e => e.stopPropagation());
+  // notes too long to fit take the focus, so the arrow keys, Page Down and Space scroll them (on GOT IT, Space would close
+  // the box); short ones focus GOT IT
+  document.body.appendChild(box); setTimeout(() => { const md = box.querySelector('.updmd'); (md.scrollHeight > md.clientHeight + 2 ? md : box.querySelector('#updOk')).focus(); }, 50);
+}
+try {
+  $('wnAll').onclick = () => goPanel('updates');
+  try { upd.seen = localStorage.getItem('psSeenVersion'); } catch (e) { }
+  // a brand-new player has nothing to compare: just remember the version they started on
+  if (GAME_VERSION !== 'dev' && (!upd.seen || newer(GAME_VERSION, upd.seen))) { if (prog.pxp > 0) upd.want = true; else updSeen(); }
+  loadUpdates();
+  if (upd.want) upd.timer = setInterval(() => {
+    if (!upd.want || (upd.list && !updMine())) return clearInterval(upd.timer); // seen, or there are no notes for this version
+    if (upd.box?.isConnected) { if (state !== 'menu') upd.box.remove(); return; } // a run started under it: show it again on the menu
+    if (upd.list) updSettling().then(busy => { if (!busy) updBox(); }).catch(() => { }); // (nothing to show until the notes load)
+  }, 2000);
+} catch (e) { }
 // Esc closes whatever is open, one layer at a time: a pop-up box, then the page list, then the shop or pause menu,
 // and on the main menu any page goes back to Play. (Runs before everything else, so pop-ups that swallow keys still close.)
 addEventListener('keydown', e => {
@@ -3853,7 +3926,7 @@ addEventListener('keydown', e => {
   const stop = () => { e.preventDefault(); e.stopImmediatePropagation(); };
   if (top) {
     if (top.querySelector('#useCloud') || top.dataset.locked) return; // picking a save or a username has to be answered
-    const btn = [...top.querySelectorAll('button')].find(b => b.id === 'acX' || /^(CLOSE|CANCEL|NOT NOW|BACK|DONE|NO)\b/i.test(b.textContent.trim()));
+    const btn = top.querySelector('[data-esc]') || [...top.querySelectorAll('button')].find(b => b.id === 'acX' || /^(CLOSE|CANCEL|NOT NOW|BACK|DONE|NO)\b/i.test(b.textContent.trim())); // a box can name its Esc button
     stop(); SND.ui(); if (btn) btn.click(); else top.remove(); return;
   }
   if (drawerOpen()) { stop(); openDrawer(false); return; }
@@ -4704,7 +4777,10 @@ function pollPad(dt) {
   } else if (state === 'mutate' || state === 'elevator') {
     if (press(2)) keyEv('keydown', 'Digit1'); if (press(0)) keyEv('keydown', elevN === 1 && state === 'elevator' ? 'Enter' : 'Digit2'); if (press(1)) keyEv('keydown', 'Digit3');
     if (press(3) && state === 'mutate') keyEv('keydown', 'KeyN');
-  } else if (state === 'menu') { if (press(0)) { if (loadRun()) continueRun(); else start(); } } // never throws away a saved run
+  } else if (state === 'menu') {
+    if (upd.box?.isConnected) { if (press(0) || press(1)) upd.box.querySelector('#updOk')?.click(); } // A or B closes the What's new box (GOT IT)
+    else if (press(0)) { if (loadRun()) continueRun(); else start(); } // never throws away a saved run
+  }
   else if (state === 'dead') { if (press(0)) start(dailyRun ? 'daily' : 'run'); if (press(1)) toMenu(); }
   padPrev = Object.assign(gp.buttons.map(x => x.pressed), { mv: padPrev.mv, rt: padPrev.rt, lt: padPrev.lt });
 }

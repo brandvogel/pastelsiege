@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.99.4
+
+- **What's new on the Play screen**: the latest update's highlights sit in their own card on the front page, and the
+  first time you open the game after an update, a box shows you everything that changed.
+- **Updates page**: a new page in the side menu lists the changes in every version, newest first. They're also on the
+  website at pastelsiege.com/changelog.
+- **Discord**: join the Pastel Siege Discord from the Play screen or the side menu. Every new update is posted there
+  automatically.
+
 ## v0.99.3
 
 - **Stamina**: a new bar under your health. Sprinting, sliding, dashing, double jumps, wall runs and wall kicks use it,

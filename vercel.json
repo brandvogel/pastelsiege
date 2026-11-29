@@ -7,6 +7,10 @@
     {
       "source": "/terms",
       "destination": "/terms.html"
+    },
+    {
+      "source": "/changelog",
+      "destination": "/changelog.html"
     }
   ],
   "headers": [
@@ -53,7 +57,7 @@
       ]
     },
     {
-      "source": "/(|index\\.html|sw\\.js|manifest\\.webmanifest)",
+      "source": "/(|index\\.html|sw\\.js|manifest\\.webmanifest|CHANGELOG\\.md)",
       "headers": [
         {
           "key": "Cache-Control",

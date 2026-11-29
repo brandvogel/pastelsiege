@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pastel Siege updates</title>
+<meta name="description" content="What changed in each version of Pastel Siege, the free browser tower shooter: new guns, robots, maps and fixes, newest first.">
+<link rel="canonical" href="https://www.pastelsiege.com/changelog">
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="legal.css">
+</head>
+<body>
+<main>
+<nav class="top"><a class="back" href="/">Play Pastel Siege</a> <a class="back discord" href="https://discord.gg/bPGKxaRDFe" target="_blank" rel="noopener">Join the Discord</a></nav>
+<h1>Pastel Siege updates</h1>
+<p class="meta">What changed in each version, newest first. Every new update is posted in our Discord too.</p>
+<nav class="vers" id="vers" aria-label="Versions" hidden></nav>
+<div class="notes" id="notes"><p>Loading the update notes…</p></div>
+<noscript><p>Turn on JavaScript to see the update notes.</p></noscript>
+<p class="foot"><a href="/">Play Pastel Siege</a> · <a href="https://discord.gg/bPGKxaRDFe" target="_blank" rel="noopener">Discord</a> · <a href="/privacy">Privacy Policy</a> · <a href="/terms">Terms of Service</a></p>
+</main>
+<script type="module">
+  // The notes come from CHANGELOG.md, the same file the game reads, so a new release shows here by itself.
+  // Every version has its own link, like pastelsiege.com/changelog#v0.99.4 (the Discord posts use them).
+  import { parseChangelog, toHtml, noteText, escapeHtml } from './updates_v0.99.4.js';
+  const notes = document.getElementById('notes'), vers = document.getElementById('vers');
+  try {
+    const res = await fetch('CHANGELOG.md', { cache: 'no-cache' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const list = parseChangelog(await res.text());
+    if (!list.length) throw new Error('no versions');
+    const id = s => escapeHtml(s.heading);
+    notes.innerHTML = list.map(s => `<section class="ver" id="${id(s)}"><h2><a href="#${id(s)}">${id(s)}</a>${s.note ? `<small>${escapeHtml(noteText(s.note))}</small>` : ''}</h2>${toHtml(s.body)}</section>`).join('');
+    vers.innerHTML = list.map(s => `<a href="#${id(s)}">${id(s)}</a>`).join('');
+    vers.hidden = false;
+  } catch (e) {
+    notes.innerHTML = '<p>Couldn\'t load the update notes. Check your internet connection and reload the page.</p>';
+  }
+  // the version in the link wasn't on the page when it opened: go to it now
+  let want = ''; try { want = decodeURIComponent(location.hash.slice(1)); } catch (e) { }
+  const at = want && document.getElementById(want);
+  if (at) { at.classList.add('target'); at.scrollIntoView(); }
+  addEventListener('hashchange', () => document.querySelector('.ver.target')?.classList.remove('target'));
+</script>
+</body>
+</html>

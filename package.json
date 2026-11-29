@@ -1,12 +1,13 @@
 {
   "name": "pastel-siege",
-  "version": "0.99.3",
+  "version": "0.99.4",
   "private": true,
   "description": "Pastel Siege: a chunky, colourful tower shooter.",
   "type": "module",
   "scripts": {
     "test": "node --test",
-    "serve": "python3 -m http.server 8080"
+    "serve": "python3 -m http.server 8080",
+    "announce:preview": "node scripts/announce-discord.mjs --dry-run"
   },
   "engines": {
     "node": ">=20"

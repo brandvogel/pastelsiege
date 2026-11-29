@@ -10,9 +10,11 @@
 // the page reloads once by itself (only on the menu, never in the middle of a run).
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) addEventListener("load", () => {
   const had = !!navigator.serviceWorker.controller; let done = false;
-  navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" }).then(r => r.update()).catch(() => {});
+  // the game's What's new box waits for this reload: psSwCheck settles once we know whether a new helper is coming,
+  // and psReloading says the page is about to reload
+  window.psSwCheck = navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" }).then(r => r.update().then(() => r)).catch(() => {});
   navigator.serviceWorker.addEventListener("controllerchange", () => {
-    if (!had || done) return; done = true;
+    if (!had || done) return; done = window.psReloading = true;
     const go = () => { if (window.psBusy && window.psBusy()) return setTimeout(go, 3000); location.reload(); };
     go();
   });
@@ -734,6 +736,8 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) addEve
   #mnav button.sel{background:var(--ink);color:var(--mustard);border-color:var(--ink);transform:none}
   #mnav button.sel i{background:var(--coral);color:var(--paper)}
   #mnav [hidden],#pauseAdmin[hidden]{display:none!important}
+  /* short laptop screens: a slightly tighter page list, so the Discord card under it stays in view */
+  @media (min-width:1001px) and (max-height:900px){#drawer{gap:12px;padding-top:12px} #mnav h6{margin-top:8px} #mnav button{padding-top:4px;padding-bottom:4px}}
   /* the page side: top bar, then the page */
   .mmain{display:flex;flex-direction:column;min-width:0;min-height:0;padding:16px clamp(16px,2.2vw,36px) 0;transition:background .2s}
   #menu:not(:has(#panel-play.on)) .mmain{background:rgba(246,239,226,.93)}
@@ -793,7 +797,7 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) addEve
   #continueBox .note{margin-top:10px}
   /* the right-hand column: level, records, quests */
   #lvBox{display:contents}
-  .lvcard,.qcard,.records{background:var(--paper);border:3px solid var(--ink);border-radius:18px;box-shadow:5px 5px 0 var(--ink);padding:16px 18px}
+  .lvcard,.qcard,.records,.wncard{background:var(--paper);border:3px solid var(--ink);border-radius:18px;box-shadow:5px 5px 0 var(--ink);padding:16px 18px}
   .lvcard{order:1} .records{order:2} .qcard{order:3}
   .lvcard .lvtop{display:flex;align-items:center;gap:12px}
   .lvcard .lvnum{width:52px;height:52px;flex:none;border-radius:50%;border:3px solid var(--ink);background:var(--mustard);display:grid;place-items:center;font-size:22px;font-weight:900}
@@ -809,6 +813,15 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) addEve
   .qcard .q{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:9px 0;border-top:1.5px dashed var(--line)} .qcard > small + .q{border-top:0}
   .qcard .q span{font-size:13px;font-weight:700} .qcard .q em{font-style:normal;font:700 11px var(--mono);color:var(--navy)} .qcard .q.done span{text-decoration:line-through;opacity:.6}
   .qcard .q .qb{grid-column:1/-1;height:7px;border-radius:999px;background:var(--track);border:1.5px solid var(--ink);overflow:hidden} .qcard .q .qb u{display:block;height:100%;background:var(--sage)}
+  /* What's new: the latest update's headlines, under the Discord card */
+  .wncard[hidden]{display:none}
+  .wnhead{display:flex;align-items:center;justify-content:space-between;gap:8px 12px;flex-wrap:wrap}
+  .wnhead small{font:800 10px var(--mono);letter-spacing:.12em;color:var(--coral)}
+  .wnhead small b{color:var(--ink);letter-spacing:.04em}
+  .wnhead .x{padding:6px 8px 6px 12px;font-size:12px;gap:2px}
+  .wnlist{list-style:none;display:flex;flex-direction:column;gap:7px;margin-top:10px}
+  .wnlist li{position:relative;padding-left:18px;font-size:13px;font-weight:700;line-height:1.35}
+  .wnlist li::before{content:"";position:absolute;left:2px;top:.36em;width:7px;height:7px;border:2px solid var(--ink);border-radius:2px;background:var(--mustard);transform:rotate(45deg)}
 
   /* ---- Multiplayer ---- */
   .facts{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
@@ -939,6 +952,37 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) addEve
   .enemies i{flex:none;width:18px;height:18px;border-radius:50%;border:2.5px solid var(--ink);margin-top:1px}
   .enemies b{display:block;font-size:14px} .enemies span{font-size:13px;color:var(--navy);line-height:1.4}
 
+  /* ---- Updates: every version's notes (CHANGELOG.md), the newest open ---- */
+  details.upd{padding:0}
+  details.upd > summary{display:flex;align-items:center;gap:6px 12px;padding:14px 16px 14px 22px;cursor:pointer;list-style:none;border-radius:15px}
+  details.upd > summary::-webkit-details-marker{display:none}
+  details.upd > summary:hover{background:var(--tile)}
+  details.upd > summary:focus-visible{outline:3px solid var(--coral);outline-offset:-3px}
+  details.upd[open] > summary{border-radius:15px 15px 0 0}
+  .upd summary > b{flex:none;font-size:20px;font-weight:900;letter-spacing:.01em}
+  .updtag{flex:none;font:800 10px var(--mono);letter-spacing:.1em;text-transform:uppercase;border:2px solid var(--ink);border-radius:8px;padding:2px 7px;background:var(--cream);color:var(--ink)}
+  .updtag.new{background:var(--coral);color:var(--paper)}
+  .updsum{flex:1;min-width:0;font-size:13px;color:var(--navy);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .upd[open] .updsum{visibility:hidden}
+  .upd summary > i{flex:none;display:grid;place-items:center;width:32px;height:32px;border:2.5px solid var(--ink);border-radius:10px;background:var(--cream);transition:transform .15s}
+  .upd[open] summary > i{transform:rotate(90deg)}
+  .upd > .updmd{margin:0 22px;padding:14px 0 20px;border-top:1.5px dashed var(--line)}
+  .block .updmsg{margin:0}
+  .updmsg + .x{margin-top:14px}
+  /* notes written in Markdown: on the Updates page and in the after-update box */
+  .updmd{font-size:14px;line-height:1.55;color:var(--navy)}
+  .updmd > :first-child{margin-top:0}
+  .updmd p,.updmd li{max-width:80ch}
+  .updmd p{margin:0 0 10px}
+  .updmd ul{margin:0 0 12px;padding-left:22px}
+  .updmd ul ul{margin:6px 0 4px}
+  .updmd li{margin:6px 0}
+  .updmd li::marker{color:var(--coral)}
+  .updmd b{color:var(--ink);font-weight:800}
+  .updmd h4,.updmd h5,.updmd h6{margin:20px 0 8px;font:800 11px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--coral)}
+  .updmd code{font:700 12px var(--mono);background:var(--cream);border:1.5px solid var(--line);border-radius:6px;padding:0 5px}
+  .updmd a{color:var(--coral);font-weight:800;text-underline-offset:2px}
+
   /* ---- narrower windows: the page list slides out from the left ---- */
   @media (max-width:1180px){.keycols{grid-template-columns:repeat(2,minmax(0,1fr))}.tower{grid-template-columns:repeat(2,minmax(0,1fr))}}
   @media (max-width:1000px){
@@ -975,6 +1019,11 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) addEve
   .savecard .savebtns{margin-top:16px}
   .savecard .savebtns > *{flex:1 1 120px}
   .saveerr{color:var(--red);font-weight:800;font-size:13px;min-height:1.2em;margin:10px 0 0} .saveerr:empty{margin:0;min-height:0}
+  /* What's new in vX: the notes scroll, the buttons stay in view */
+  .savecard.updcard{width:min(640px,94vw);max-height:min(760px,90vh);display:flex;flex-direction:column;overflow:hidden}
+  .updcard > h3,.updcard > .savebtns{flex:none}
+  .updcard > .updmd{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;margin-right:-12px;padding-right:12px}
+  .updcard > .updmd:focus-visible{outline:2px dashed var(--coral);outline-offset:4px;border-radius:4px}
   .acctcard .actabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;margin:0 0 16px;background:var(--cream);border:2.5px solid var(--ink);border-radius:14px}
   .acctcard .actabs button{border-color:transparent;background:none;border-radius:10px}
   .acctcard .actabs button.sel{background:var(--ink);color:var(--mustard)}
@@ -1225,6 +1274,7 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) addEve
 <symbol id="i-support" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4"/><path d="M12 12l6-6"/><circle cx="15.5" cy="15" r="1.2" fill="currentColor"/></symbol>
 <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13.5 2.5L4.5 13.5h6.5l-1 8 9-11h-6.5z"/></symbol>
 <symbol id="i-up" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 16.5v-9M8 11.5l4-4 4 4"/></symbol>
+<symbol id="i-news" viewBox="0 0 24 24"><path d="M3.5 9.5H7l8.5-5v15L7 14.5H3.5z"/><path d="M7 9.5v5M4.8 14.5l1.4 5.5h2.6l-1.2-5"/><path d="M19 9.2a3.6 3.6 0 0 1 0 5.6"/></symbol>
 </defs>
 </svg>
 <div id="boot"><div class="bootcard"><h1 class="vh">Pastel Siege</h1><img class="bootlogo" src="logo.png" alt="Pastel Siege">
@@ -1236,7 +1286,7 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) addEve
     <p><a class="dcard mini land" href="https://discord.gg/bPGKxaRDFe" target="_blank" rel="noopener"><i><svg viewBox="0 0 127.14 96.36" aria-hidden="true"><path fill="currentColor" d="M107.7 8.07A105.15 105.15 0 0 0 81.47 0a72.06 72.06 0 0 0-3.36 6.83 97.68 97.68 0 0 0-29.11 0A72.37 72.37 0 0 0 45.64 0a105.89 105.89 0 0 0-26.25 8.09C2.79 32.65-1.71 56.6.54 80.21a105.73 105.73 0 0 0 32.17 16.15 77.7 77.7 0 0 0 6.89-11.11 68.42 68.42 0 0 1-10.85-5.18c.91-.66 1.8-1.34 2.66-2a75.57 75.57 0 0 0 64.32 0c.87.71 1.76 1.39 2.66 2a68.68 68.68 0 0 1-10.87 5.19 77 77 0 0 0 6.89 11.1 105.25 105.25 0 0 0 32.19-16.14c2.64-27.38-4.51-51.11-18.9-72.15zM42.45 65.69C36.18 65.69 31 60 31 53s5-12.74 11.43-12.74S54 46 53.89 53s-5.05 12.69-11.44 12.69zm42.24 0C78.41 65.69 73.25 60 73.25 53s5-12.74 11.44-12.74S96.23 46 96.12 53s-5.04 12.69-11.43 12.69z"/></svg></i><span><b>JOIN THE DISCORD</b><small>Chat, find co-op partners, report bugs</small></span><em>›</em></a></p>
     <small id="landNote"></small>
   </div>
-  <nav class="bootlegal"><a href="/privacy">Privacy Policy</a> · <a href="/terms">Terms of Service</a></nav>
+  <nav class="bootlegal"><a href="/changelog">Updates</a> · <a href="/privacy">Privacy Policy</a> · <a href="/terms">Terms of Service</a></nav>
 </div></div>
 <noscript><p style="position:fixed;inset:auto 0 12px;text-align:center;font:700 14px sans-serif;z-index:99">Pastel Siege needs JavaScript and WebGL to play.</p></noscript>
 <div id="stage"></div>
@@ -1324,6 +1374,7 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) addEve
         <button data-panel="best"><i><svg class="ic"><use href="#i-skull"/></svg></i><span>BESTIARY<small>Every bot you have met</small></span></button>
         <button data-panel="settings"><i><svg class="ic"><use href="#i-gear"/></svg></i><span>SETTINGS<small>Controls, graphics and sound</small></span></button>
         <button data-panel="howto"><i><svg class="ic"><use href="#i-help"/></svg></i><span>HELP<small>How to play</small></span></button>
+        <button data-panel="updates"><i><svg class="ic"><use href="#i-news"/></svg></i><span>UPDATES<small>What changed in each version</small></span></button>
         <button data-panel="admin" id="adminNav" hidden><i><svg class="ic"><use href="#i-shield"/></svg></i><span>ADMIN<small>Players, ranks and kicks</small></span></button>
       </nav>
       <a class="dcard mini" href="https://discord.gg/bPGKxaRDFe" target="_blank" rel="noopener"><i><svg viewBox="0 0 127.14 96.36" aria-hidden="true"><path fill="currentColor" d="M107.7 8.07A105.15 105.15 0 0 0 81.47 0a72.06 72.06 0 0 0-3.36 6.83 97.68 97.68 0 0 0-29.11 0A72.37 72.37 0 0 0 45.64 0a105.89 105.89 0 0 0-26.25 8.09C2.79 32.65-1.71 56.6.54 80.21a105.73 105.73 0 0 0 32.17 16.15 77.7 77.7 0 0 0 6.89-11.11 68.42 68.42 0 0 1-10.85-5.18c.91-.66 1.8-1.34 2.66-2a75.57 75.57 0 0 0 64.32 0c.87.71 1.76 1.39 2.66 2a68.68 68.68 0 0 1-10.87 5.19 77 77 0 0 0 6.89 11.1 105.25 105.25 0 0 0 32.19-16.14c2.64-27.38-4.51-51.11-18.9-72.15zM42.45 65.69C36.18 65.69 31 60 31 53s5-12.74 11.43-12.74S54 46 53.89 53s-5.05 12.69-11.44 12.69zm42.24 0C78.41 65.69 73.25 60 73.25 53s5-12.74 11.44-12.74S96.23 46 96.12 53s-5.04 12.69-11.43 12.69z"/></svg></i><span><b>DISCORD</b><small>Join the community</small></span><em>›</em></a>
@@ -1364,6 +1415,11 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) addEve
           <div class="playside">
             <div id="lvBox"></div>
             <a class="dcard" href="https://discord.gg/bPGKxaRDFe" target="_blank" rel="noopener"><i><svg viewBox="0 0 127.14 96.36" aria-hidden="true"><path fill="currentColor" d="M107.7 8.07A105.15 105.15 0 0 0 81.47 0a72.06 72.06 0 0 0-3.36 6.83 97.68 97.68 0 0 0-29.11 0A72.37 72.37 0 0 0 45.64 0a105.89 105.89 0 0 0-26.25 8.09C2.79 32.65-1.71 56.6.54 80.21a105.73 105.73 0 0 0 32.17 16.15 77.7 77.7 0 0 0 6.89-11.11 68.42 68.42 0 0 1-10.85-5.18c.91-.66 1.8-1.34 2.66-2a75.57 75.57 0 0 0 64.32 0c.87.71 1.76 1.39 2.66 2a68.68 68.68 0 0 1-10.87 5.19 77 77 0 0 0 6.89 11.1 105.25 105.25 0 0 0 32.19-16.14c2.64-27.38-4.51-51.11-18.9-72.15zM42.45 65.69C36.18 65.69 31 60 31 53s5-12.74 11.43-12.74S54 46 53.89 53s-5.05 12.69-11.44 12.69zm42.24 0C78.41 65.69 73.25 60 73.25 53s5-12.74 11.44-12.74S96.23 46 96.12 53s-5.04 12.69-11.43 12.69z"/></svg></i><span><b>JOIN THE DISCORD</b><small>Patch notes, co-op partners, bug reports and sneak peeks</small></span><em>›</em></a>
+            <!-- the latest update's headlines, from CHANGELOG.md: hidden until the notes have loaded -->
+            <div class="wncard" id="wnCard" hidden>
+              <div class="wnhead"><small>WHAT'S NEW · <b id="wnVer"></b></small><button class="x" id="wnAll">ALL UPDATES<svg class="ic"><use href="#i-next"/></svg></button></div>
+              <ul class="wnlist" id="wnList"></ul>
+            </div>
             <div class="records"><div><span class="lbl">Best floor</span><b id="r-floor">0</b></div><div><span class="lbl">Best score</span><b id="r-score">0</b></div><div><span class="lbl">Kills</span><b id="r-kills">0</b></div></div>
           </div>
         </div>
@@ -1433,6 +1489,11 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) addEve
 
       <section class="mpanel" id="panel-settings">
         <section class="block"><div class="setwrap" id="settingsMenu"></div></section>
+      </section>
+
+      <!-- every version's notes from CHANGELOG.md, newest first (filled in by the game) -->
+      <section class="mpanel" id="panel-updates">
+        <section class="block"><p class="intro updmsg">Loading the update notes…</p></section>
       </section>
 
       <section class="mpanel" id="panel-howto">
@@ -1568,7 +1629,7 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) addEve
   // Search engines, link previews and site checkers (Google's included) get the page above instead of the 3D game, and so
   // do browsers without working 3D graphics, where it would freeze: they see what the game is and a PLAY button.
   (function () {
-    const GAME = 'game_v0.99.3.js', q = new URLSearchParams(location.search);
+    const GAME = 'game_v0.99.4.js', q = new URLSearchParams(location.search);
     let why = '';
     try { if (!q.has('play') && !localStorage.getItem('psForcePlay')) {
       if (/bot|crawl|spider|slurp|google-|googleother|lighthouse|preview|facebookexternalhit|embedly|headless/i.test(navigator.userAgent)) why = 'bot';
