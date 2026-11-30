@@ -2,7 +2,7 @@
 // to each other; after that they talk directly. The host is the hub: friends send their position to the host, and the
 // host passes everyone's on to everyone else. Co-op runs (shared bots, waves and floors) are built on top in the game file.
 // Everyone's character look (shirt, pants, visor, hat, back item, name tag) travels with their name.
-import { THREE, scene, tracer, uiFont } from './world_v0.99.7.js';
+import { THREE, scene, tracer, uiFont } from './world_v0.99.8.js';
 
 const PEER_URL = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';
 const PREFIX = 'pastelsiege-p1-';            // keeps our codes apart from other games on the same free server
@@ -15,8 +15,8 @@ const RELAY_URL = 'wss://relay.pastelsiege.com';
 
 // ---------- character looks ----------
 // The looks and the character model live in avatar_v*.js; they are passed on from here for the game file.
-export { LOOK, DEFAULT_LOOK, cleanLook, tintRainbow, buildAvatar, lookColors } from './avatar_v0.99.7.js';
-import { cleanLook, tintRainbow, buildAvatar, pick, DEFAULT_LOOK } from './avatar_v0.99.7.js';
+export { LOOK, DEFAULT_LOOK, cleanLook, tintRainbow, buildAvatar, lookColors } from './avatar_v0.99.8.js';
+import { cleanLook, tintRainbow, buildAvatar, pick, DEFAULT_LOOK } from './avatar_v0.99.8.js';
 const lookKey = l => Object.values(cleanLook(l)).join('|');
 const disposeGroup = g => g.traverse(m => { if (m.isMesh) { m.geometry.dispose(); m.material.dispose?.(); } });
 
@@ -69,8 +69,9 @@ function fakeConn(peerId, sendFn, closeFn) {
 }
 // host side: keep a room open on the relay under the same code, so blocked friends can still get in
 async function relayHost(code, key, name) {
+  const mine = attempt;
   try {
-    relay = await relayOpen(m => {
+    const ws = await relayOpen(m => {
       if (m.r === 'ok') { if (!net.on) Object.assign(net, { on: true, host: true, code, col: COLS[0] }); hostStatus(`Hosting. Tell your friends the code ${code}`); }
       else if (m.r === 'taken' && !net.on) host(name, net.quiet);
       else if (m.r === 'conn') {
@@ -80,9 +81,15 @@ async function relayHost(code, key, name) {
       else if (m.r === 'from') { const c = rconns.get(m.id); if (c) onData(m.d, c); }
       else if (m.r === 'left') { const c = rconns.get(m.id); if (c) { c.open = false; rconns.delete(m.id); drop(c.peer); } }
     });
-    relay.onclose = () => { relay = null; for (const c of rconns.values()) { c.open = false; drop(c.peer); } rconns.clear(); };
+    if (mine !== attempt) { try { ws.close(); } catch (e) { } return; } // left or re-hosted while it was connecting
+    relay = ws;
+    ws.onclose = () => {
+      if (relay === ws) relay = null;
+      for (const c of rconns.values()) { c.open = false; drop(c.peer); } rconns.clear();
+      if (mine === attempt && net.on && net.host) setTimeout(() => { if (mine === attempt && !relay) relayHost(code, key, name); }, 3000); // dropped: open the room again
+    };
     rsend({ r: 'host', code: key });
-  } catch (e) { relay = null; }
+  } catch (e) { if (mine === attempt && net.on && net.host) setTimeout(() => { if (mine === attempt && !relay) relayHost(code, key, name); }, 10000); }
 }
 // friend side: used when the direct connection doesn't work. Returns true if it got in.
 async function relayJoin(code, key) {

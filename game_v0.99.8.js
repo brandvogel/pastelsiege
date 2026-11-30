@@ -1,29 +1,29 @@
 import { uiFont, THREE, renderer, scene, camera, world, loadMap, resolveCircle, groundAt, ceilingAt, lineOfSight, boxAt, insideSolid, openPoint, clamp, rand,
-  tracer, beam, sparks, shell, decal, smoke, explosionFx, flashLight, updateFx, updateAtmos, fxSettings, SND, ac, setQuality, SUN_DIR, setWeather, lightningBolt, skyFlash, WEATHER, underCover, rayWall, collidersNear, followShadow, updatePads, updateEdges, setNight, followGlow, setResScale, getResScale, setResPct, renderPct, QUALITY, quality, IS_MAC, RETINA, DEV, liteMats, WXU, WX_OPT, refreshWeather, arc, hitBreakable, blastBreakables, breakByIndex, onBreak, updateExtras, stepSplash, footprint, slideMark, APPLE_SI, CHIP, goreBurst, gibs, splat, bloodColor } from './world_v0.99.7.js';
-import { setVolume, musicStart, musicLevel, musicSong, setMusicVolume, at3, setListener, audioSettings, setAmbience, ambienceLevel, ambienceTick, ambienceCover, setStepSurface, audioClock } from './audio_v0.99.7.js';
-import { makePost } from './post_v0.99.7.js';
-import { XH_STYLES, XH_COLORS, XH_DEFAULT, XH_PRESETS, mountCrosshair, spreadCrosshair, crosshairSVG, crosshairCode, parseCrosshair } from './crosshair_v0.99.7.js';
-import { generateMap } from './mapgen_v0.99.7.js';
-import { byId, WEAPONS, drawSilhouette, PIP_TIERS, applyPipTier } from './weapons_v0.99.7.js';
-import { buildGun, addArms, decorateGun, makeEnv } from './models_v0.99.7.js';
-import { muzzleFlash, mergeChildren } from './gunkit_v0.99.7.js';
-import { prepare as vmPrepare, reloadPose, flourishPose, FLOURISH, dropMag, updateMags, clearMags, makeHandShell, reloadTier, RELOAD_SPEED } from './vmanim_v0.99.7.js';
-import { Bot, bots, ctx, guardProps, updateShots, clearBots, updateDebris, updateLOD, TYPES, SPAWN_EXTRA, mates, botByNid, ghostBolt, puppetStep, laserOf as botLaser } from './bots_v0.99.7.js';
-import { Shop, compareBars, fineStats, ttk } from './shop_v0.99.7.js';
-import { computeWeapon, attById, SLOT_NAMES, LASER_COLS, LASER_LV, laserCol } from './attachments_v0.99.7.js';
-import { SKINS, skinById, prog, saveProg, sealSave, openSave, dropSave, tamper, levelOf, gunLevel, applyLevel, xpForLevel, MAX_LEVEL, TIER_COL } from './skins_v0.99.7.js';
-import { CHARMS, charmById, buildCharm, updateCharm } from './charms_v0.99.7.js';
+  tracer, beam, sparks, shell, decal, smoke, explosionFx, flashLight, updateFx, updateAtmos, fxSettings, SND, ac, setQuality, SUN_DIR, setWeather, lightningBolt, skyFlash, WEATHER, underCover, rayWall, collidersNear, followShadow, updatePads, updateEdges, setNight, followGlow, setResScale, getResScale, setResPct, renderPct, QUALITY, quality, IS_MAC, RETINA, DEV, liteMats, WXU, WX_OPT, refreshWeather, arc, hitBreakable, blastBreakables, breakByIndex, onBreak, updateExtras, stepSplash, footprint, slideMark, APPLE_SI, CHIP, goreBurst, gibs, splat, bloodColor } from './world_v0.99.8.js';
+import { setVolume, musicStart, musicLevel, musicSong, setMusicVolume, at3, setListener, audioSettings, setAmbience, ambienceLevel, ambienceTick, ambienceCover, setStepSurface, audioClock } from './audio_v0.99.8.js';
+import { makePost } from './post_v0.99.8.js';
+import { XH_STYLES, XH_COLORS, XH_DEFAULT, XH_PRESETS, mountCrosshair, spreadCrosshair, crosshairSVG, crosshairCode, parseCrosshair } from './crosshair_v0.99.8.js';
+import { generateMap } from './mapgen_v0.99.8.js';
+import { byId, WEAPONS, drawSilhouette, PIP_TIERS, applyPipTier } from './weapons_v0.99.8.js';
+import { buildGun, addArms, decorateGun, makeEnv } from './models_v0.99.8.js';
+import { muzzleFlash, mergeChildren } from './gunkit_v0.99.8.js';
+import { prepare as vmPrepare, reloadPose, flourishPose, FLOURISH, dropMag, updateMags, clearMags, makeHandShell, reloadTier, RELOAD_SPEED } from './vmanim_v0.99.8.js';
+import { Bot, bots, ctx, guardProps, updateShots, clearBots, updateDebris, updateLOD, TYPES, SPAWN_EXTRA, mates, botByNid, ghostBolt, puppetStep, laserOf as botLaser } from './bots_v0.99.8.js';
+import { Shop, compareBars, fineStats, ttk } from './shop_v0.99.8.js';
+import { computeWeapon, attById, SLOT_NAMES, LASER_COLS, LASER_LV, laserCol } from './attachments_v0.99.8.js';
+import { SKINS, skinById, prog, saveProg, sealSave, openSave, dropSave, tamper, levelOf, gunLevel, applyLevel, xpForLevel, MAX_LEVEL, TIER_COL } from './skins_v0.99.8.js';
+import { CHARMS, charmById, buildCharm, updateCharm } from './charms_v0.99.8.js';
 prog.charms = prog.charms || ['none']; prog.charmOf = prog.charmOf || {};
-import { SUPPORT, support, hctx, buySupport, buyCharge, setSupport, useScan, slv, supById, supNextPrice, owned, deployTurret, launchStriker, updateSupport, floorChange, clearSupport } from './helpers_v0.99.7.js';
-import { ABILITIES, abById, abNextPrice, abMax, AB } from './abilities_v0.99.7.js';
-import { MUTATIONS, mutById, MUT_STEPS, nextStep, applyMuts, offers, MV, mutDesc, ROMAN, MAX_MLV } from './mutations_v0.99.7.js';
-import { levelInfo, levelPerks, LEVEL_REWARDS, nextReward, XP_FOR, xpForFloor, ensureDaily, questById, markPlayed, streakXp, questTick, recordRun } from './meta_v0.99.7.js';
-import { ACTIONS, NOBIND, setBinds, bindIn, rebind, keyLabel } from './controls_v0.99.7.js';
-import { PLATFORM, allowed, enforce, sdkInit, sdkLoaded, playState, midAd, happy, audioGate, adBusy } from './platform_v0.99.7.js';
-import * as NET from './net_v0.99.7.js';
-import { account, staff, played, saveSig, progressSig, signIn, signUp, resendSignUp, sendMagicLink, sendReset, setPassword, signInWith, pickName, PROVIDERS, GOOGLE_CLIENT_ID, googleButton, changeEmail, refreshUser, confirmsEmail, finishLink, signOut, resume as resumeAccount, cloudGet, cloudPut, syncInfo, setSync, friendList, ping, addFriend, acceptFriend, removeFriend, testerList, setTester, playerList, giveRole, kick as kickPlayer, mute as mutePlayer, muteInfo, submitScore, topScores, clearScores, rank, ROLE_NAME, roleOf } from './account_v0.99.7.js';
-import { MODS, modById, doorOffers, CHARS, charById, charUnlocked, PERK, UPGRADES, upgCost, upgPoints, ACH, todayKey, dailySeed, mulberry, paintGoal } from './run_v0.99.7.js';
-import { parseChangelog, toHtml, highlights, newer, noteText } from './updates_v0.99.7.js';
+import { SUPPORT, support, hctx, buySupport, buyCharge, setSupport, useScan, slv, supById, supNextPrice, owned, deployTurret, launchStriker, updateSupport, floorChange, clearSupport } from './helpers_v0.99.8.js';
+import { ABILITIES, abById, abNextPrice, abMax, AB } from './abilities_v0.99.8.js';
+import { MUTATIONS, mutById, MUT_STEPS, nextStep, applyMuts, offers, MV, mutDesc, ROMAN, MAX_MLV } from './mutations_v0.99.8.js';
+import { levelInfo, levelPerks, LEVEL_REWARDS, nextReward, XP_FOR, xpForFloor, ensureDaily, questById, markPlayed, streakXp, questTick, recordRun } from './meta_v0.99.8.js';
+import { ACTIONS, NOBIND, setBinds, bindIn, rebind, keyLabel } from './controls_v0.99.8.js';
+import { PLATFORM, allowed, enforce, sdkInit, sdkLoaded, playState, midAd, happy, audioGate, adBusy } from './platform_v0.99.8.js';
+import * as NET from './net_v0.99.8.js';
+import { account, staff, played, saveSig, progressSig, signIn, signUp, resendSignUp, sendMagicLink, sendReset, setPassword, signInWith, pickName, PROVIDERS, GOOGLE_CLIENT_ID, googleButton, changeEmail, refreshUser, confirmsEmail, finishLink, signOut, resume as resumeAccount, cloudGet, cloudPut, syncInfo, setSync, friendList, ping, addFriend, acceptFriend, removeFriend, testerList, setTester, playerList, giveRole, kick as kickPlayer, mute as mutePlayer, muteInfo, submitScore, topScores, clearScores, rank, ROLE_NAME, roleOf } from './account_v0.99.8.js';
+import { MODS, modById, doorOffers, CHARS, charById, charUnlocked, PERK, UPGRADES, upgCost, upgPoints, ACH, todayKey, dailySeed, mulberry, paintGoal } from './run_v0.99.8.js';
+import { parseChangelog, toHtml, highlights, newer, noteText } from './updates_v0.99.8.js';
 
 const $ = id => document.getElementById(id);
 const V3 = THREE.Vector3, lerp = THREE.MathUtils.lerp;
@@ -41,7 +41,7 @@ let frozenDrawn = false; // solo menus show one still frame (see the end of fram
 const stats = { kills: 0, fired: 0, hit: 0, heads: 0, earned: 0, bestStreak: 0 };
 const runXP = {};
 
-// version shown at the bottom of Settings, taken from this file's name (game_v0.99.7.js -> v0.97.0) so it can't go out of date
+// version shown at the bottom of Settings, taken from this file's name (game_v0.99.8.js -> v0.97.0) so it can't go out of date
 const GAME_VERSION = (import.meta.url.match(/_(v\d+\.\d+\.\d+)\.js/) || [, 'dev'])[1];
 // ---------- settings (saved) ----------
 const SET_KEY = 'pastelSiegeSettings12';
@@ -3483,7 +3483,7 @@ function renderAdminPage() {
       <button class="go alt" id="admRe">${ic('refresh')}REFRESH</button></div>
     <h3>${P.rows.length} players${P.live ? ` · ${nOn} online` : ''} · ${nStaff} staff · you are ${ROLE_NAME[account.role]}</h3>
     <div class="palslist admlist">${rows.length ? rows.map(r => `<div class="pal${P.live && online(r) ? ' on' : ''}${kicked(r) ? ' kicked' : ''}"><i class="dot"></i><b>${escT(r.username)}</b><span>${roleTag(roleOf(r))} ${note(r)}</span>
-      <div class="admbtns">${account.admin && P.live && online(r) && r.room && r.username !== account.name ? `<button class="buy" data-join="${escT(r.room)}">JOIN</button>` : ''}
+      <div class="admbtns">${account.admin && P.live && online(r) && r.room && r.username !== account.name ? `<button class="buy" data-join="${escT(r.room)}" data-who="${escT(r.username)}">JOIN</button>` : ''}
       ${account.admin && below(r) ? `<select data-rank="${escT(r.username)}" title="Rank">${gives.map(([k, t]) => `<option value="${k}"${(roleOf(r) || '') === k ? ' selected' : ''}>${t}</option>`).join('')}</select>` : ''}
       ${below(r) && !kicked(r) ? muted(r) ? `<button class="buy" data-mute="${escT(r.username)}" data-m="0">UNMUTE</button>` : `<button class="x" data-mute="${escT(r.username)}" ${P.setup ? "" : "disabled"}>MUTE</button>` : ""}
       ${below(r) ? kicked(r) ? `<button class="buy" data-kick="${escT(r.username)}" data-m="0">UNKICK</button>` : `<button class="x" data-kick="${escT(r.username)}" ${P.setup ? '' : 'disabled'}>KICK</button>` : ''}</div></div>`).join('') : '<p class="gnote">Nobody matches that.</p>'}</div>
@@ -3494,10 +3494,14 @@ function renderAdminPage() {
   $('admMins').onchange = e => { P.mins = +e.target.value; };
   $('admRe').onclick = () => { SND.ui(); P.msg = ''; loadAdminPage(); };
   wireCopy(el, () => { P.msg = 'Copied. Paste it into the Supabase SQL Editor and press Run, then press REFRESH here.'; renderAdminPage(); });
-  el.querySelectorAll('[data-join]').forEach(b => b.onclick = () => {
-    SND.ui(); document.querySelector('#mnav [data-panel="friends"]').click();
+  el.querySelectorAll('[data-join]').forEach(b => b.onclick = async () => {
+    // the list can be a little old and every run gets a new code, so look up their room right now first
+    SND.ui(); b.disabled = true; const who = b.dataset.who; let room = b.dataset.join;
+    try { const r = await playerList(); admPage.rows = r.rows; const p = r.rows.find(x => x.username === who); room = p && online(p) ? p.room || '' : ''; } catch (e) { }
+    if (!room) { admPage.msg = `${who} isn't in a game right now (their run may have just ended).`; admPage.err = ''; return renderAdminPage(); }
+    document.querySelector('#mnav [data-panel="friends"]').click();
     if (NET.net.on) NET.leave(true);
-    $('mpJoinCode').value = b.dataset.join.replace('~', ''); NET.join(b.dataset.join, mpName(), true);
+    $('mpJoinCode').value = room.replace('~', ''); NET.join(room, mpName(), true);
   });
   el.querySelectorAll('[data-rank]').forEach(s => s.onchange = async () => {
     const n = s.dataset.rank, to = s.value;
@@ -3847,7 +3851,7 @@ document.addEventListener('fullscreenchange', fsLabel); document.addEventListene
 if (!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen)) { $('fsBtn').hidden = true; $('pauseFs').hidden = true; }
 fsLabel(); menuTitle();
 // ---------- update notes: What's new on Play, the Updates page, and a box after each update ----------
-// CHANGELOG.md is the one place update notes are written (updates_v0.99.7.js reads it). The game fetches it fresh when it
+// CHANGELOG.md is the one place update notes are written (updates_v0.99.8.js reads it). The game fetches it fresh when it
 // starts (the saved copy when offline), so a release shows its notes with no extra step. A problem with the notes can
 // only hide them: everything here is wrapped so it can never break the menu.
 const upd = { list: null, loading: false, seen: null, want: false, box: null, timer: 0 };

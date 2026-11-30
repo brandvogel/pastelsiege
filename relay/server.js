@@ -16,7 +16,7 @@ import { createServer } from 'node:http';
 
 const PORT = +process.env.PORT || 8080;
 // pages allowed to use the relay (the browser sends this as Origin; other websites are turned away)
-const ORIGINS = (process.env.ALLOWED_ORIGINS || 'https://pastelsiege.com,https://www.pastelsiege.com').split(',').map(s => s.trim()).filter(Boolean);
+const ORIGINS = (process.env.ALLOWED_ORIGINS || 'https://pastelsiege.com,https://www.pastelsiege.com,https://brandvogel.com,https://www.brandvogel.com').split(',').map(s => s.trim()).filter(Boolean);
 const ALLOW_PREVIEWS = process.env.ALLOW_PREVIEWS !== '0'; // Vercel preview links and localhost, for testing
 const MAX_FRIENDS = 4, MAX_ROOMS = +process.env.MAX_ROOMS || 200, MAX_BYTES = 64 * 1024, MAX_PER_SEC = 120;
 const CODE = /^[a-z0-9]{2,12}$/;

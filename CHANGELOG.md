@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.99.8
+
+- **Co-op connections hold on better**: if the backup connection behind a co-op game drops, the game quietly opens it
+  again, so friends can still join.
+
 ## v0.99.7
 
 - **Bigger name tags**: other players' names and health bars in co-op are now about twice the size, so they're easy to
