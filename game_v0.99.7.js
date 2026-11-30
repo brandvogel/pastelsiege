@@ -1,29 +1,29 @@
 import { uiFont, THREE, renderer, scene, camera, world, loadMap, resolveCircle, groundAt, ceilingAt, lineOfSight, boxAt, insideSolid, openPoint, clamp, rand,
-  tracer, beam, sparks, shell, decal, smoke, explosionFx, flashLight, updateFx, updateAtmos, fxSettings, SND, ac, setQuality, SUN_DIR, setWeather, lightningBolt, skyFlash, WEATHER, underCover, rayWall, collidersNear, followShadow, updatePads, updateEdges, setNight, followGlow, setResScale, getResScale, setResPct, renderPct, QUALITY, quality, IS_MAC, RETINA, DEV, liteMats, WXU, WX_OPT, refreshWeather, arc, hitBreakable, blastBreakables, breakByIndex, onBreak, updateExtras, stepSplash, footprint, slideMark, APPLE_SI, CHIP, goreBurst, gibs, splat, bloodColor } from './world_v0.99.6.js';
-import { setVolume, musicStart, musicLevel, musicSong, setMusicVolume, at3, setListener, audioSettings, setAmbience, ambienceLevel, ambienceTick, ambienceCover, setStepSurface, audioClock } from './audio_v0.99.6.js';
-import { makePost } from './post_v0.99.6.js';
-import { XH_STYLES, XH_COLORS, XH_DEFAULT, XH_PRESETS, mountCrosshair, spreadCrosshair, crosshairSVG, crosshairCode, parseCrosshair } from './crosshair_v0.99.6.js';
-import { generateMap } from './mapgen_v0.99.6.js';
-import { byId, WEAPONS, drawSilhouette, PIP_TIERS, applyPipTier } from './weapons_v0.99.6.js';
-import { buildGun, addArms, decorateGun, makeEnv } from './models_v0.99.6.js';
-import { muzzleFlash, mergeChildren } from './gunkit_v0.99.6.js';
-import { prepare as vmPrepare, reloadPose, flourishPose, FLOURISH, dropMag, updateMags, clearMags, makeHandShell, reloadTier, RELOAD_SPEED } from './vmanim_v0.99.6.js';
-import { Bot, bots, ctx, guardProps, updateShots, clearBots, updateDebris, updateLOD, TYPES, SPAWN_EXTRA, mates, botByNid, ghostBolt, puppetStep, laserOf as botLaser } from './bots_v0.99.6.js';
-import { Shop, compareBars, fineStats, ttk } from './shop_v0.99.6.js';
-import { computeWeapon, attById, SLOT_NAMES, LASER_COLS, LASER_LV, laserCol } from './attachments_v0.99.6.js';
-import { SKINS, skinById, prog, saveProg, sealSave, openSave, dropSave, tamper, levelOf, gunLevel, applyLevel, xpForLevel, MAX_LEVEL, TIER_COL } from './skins_v0.99.6.js';
-import { CHARMS, charmById, buildCharm, updateCharm } from './charms_v0.99.6.js';
+  tracer, beam, sparks, shell, decal, smoke, explosionFx, flashLight, updateFx, updateAtmos, fxSettings, SND, ac, setQuality, SUN_DIR, setWeather, lightningBolt, skyFlash, WEATHER, underCover, rayWall, collidersNear, followShadow, updatePads, updateEdges, setNight, followGlow, setResScale, getResScale, setResPct, renderPct, QUALITY, quality, IS_MAC, RETINA, DEV, liteMats, WXU, WX_OPT, refreshWeather, arc, hitBreakable, blastBreakables, breakByIndex, onBreak, updateExtras, stepSplash, footprint, slideMark, APPLE_SI, CHIP, goreBurst, gibs, splat, bloodColor } from './world_v0.99.7.js';
+import { setVolume, musicStart, musicLevel, musicSong, setMusicVolume, at3, setListener, audioSettings, setAmbience, ambienceLevel, ambienceTick, ambienceCover, setStepSurface, audioClock } from './audio_v0.99.7.js';
+import { makePost } from './post_v0.99.7.js';
+import { XH_STYLES, XH_COLORS, XH_DEFAULT, XH_PRESETS, mountCrosshair, spreadCrosshair, crosshairSVG, crosshairCode, parseCrosshair } from './crosshair_v0.99.7.js';
+import { generateMap } from './mapgen_v0.99.7.js';
+import { byId, WEAPONS, drawSilhouette, PIP_TIERS, applyPipTier } from './weapons_v0.99.7.js';
+import { buildGun, addArms, decorateGun, makeEnv } from './models_v0.99.7.js';
+import { muzzleFlash, mergeChildren } from './gunkit_v0.99.7.js';
+import { prepare as vmPrepare, reloadPose, flourishPose, FLOURISH, dropMag, updateMags, clearMags, makeHandShell, reloadTier, RELOAD_SPEED } from './vmanim_v0.99.7.js';
+import { Bot, bots, ctx, guardProps, updateShots, clearBots, updateDebris, updateLOD, TYPES, SPAWN_EXTRA, mates, botByNid, ghostBolt, puppetStep, laserOf as botLaser } from './bots_v0.99.7.js';
+import { Shop, compareBars, fineStats, ttk } from './shop_v0.99.7.js';
+import { computeWeapon, attById, SLOT_NAMES, LASER_COLS, LASER_LV, laserCol } from './attachments_v0.99.7.js';
+import { SKINS, skinById, prog, saveProg, sealSave, openSave, dropSave, tamper, levelOf, gunLevel, applyLevel, xpForLevel, MAX_LEVEL, TIER_COL } from './skins_v0.99.7.js';
+import { CHARMS, charmById, buildCharm, updateCharm } from './charms_v0.99.7.js';
 prog.charms = prog.charms || ['none']; prog.charmOf = prog.charmOf || {};
-import { SUPPORT, support, hctx, buySupport, buyCharge, setSupport, useScan, slv, supById, supNextPrice, owned, deployTurret, launchStriker, updateSupport, floorChange, clearSupport } from './helpers_v0.99.6.js';
-import { ABILITIES, abById, abNextPrice, abMax, AB } from './abilities_v0.99.6.js';
-import { MUTATIONS, mutById, MUT_STEPS, nextStep, applyMuts, offers, MV, mutDesc, ROMAN, MAX_MLV } from './mutations_v0.99.6.js';
-import { levelInfo, levelPerks, LEVEL_REWARDS, nextReward, XP_FOR, xpForFloor, ensureDaily, questById, markPlayed, streakXp, questTick, recordRun } from './meta_v0.99.6.js';
-import { ACTIONS, NOBIND, setBinds, bindIn, rebind, keyLabel } from './controls_v0.99.6.js';
-import { PLATFORM, allowed, enforce, sdkInit, sdkLoaded, playState, midAd, happy, audioGate, adBusy } from './platform_v0.99.6.js';
-import * as NET from './net_v0.99.6.js';
-import { account, staff, saveSig, progressSig, signIn, signUp, resendSignUp, sendMagicLink, sendReset, setPassword, signInWith, pickName, PROVIDERS, GOOGLE_CLIENT_ID, googleButton, changeEmail, refreshUser, confirmsEmail, finishLink, signOut, resume as resumeAccount, cloudGet, cloudPut, syncInfo, setSync, friendList, ping, addFriend, acceptFriend, removeFriend, testerList, setTester, playerList, giveRole, kick as kickPlayer, mute as mutePlayer, muteInfo, submitScore, topScores, clearScores, rank, ROLE_NAME, roleOf } from './account_v0.99.6.js';
-import { MODS, modById, doorOffers, CHARS, charById, charUnlocked, PERK, UPGRADES, upgCost, upgPoints, ACH, todayKey, dailySeed, mulberry, paintGoal } from './run_v0.99.6.js';
-import { parseChangelog, toHtml, highlights, newer, noteText } from './updates_v0.99.6.js';
+import { SUPPORT, support, hctx, buySupport, buyCharge, setSupport, useScan, slv, supById, supNextPrice, owned, deployTurret, launchStriker, updateSupport, floorChange, clearSupport } from './helpers_v0.99.7.js';
+import { ABILITIES, abById, abNextPrice, abMax, AB } from './abilities_v0.99.7.js';
+import { MUTATIONS, mutById, MUT_STEPS, nextStep, applyMuts, offers, MV, mutDesc, ROMAN, MAX_MLV } from './mutations_v0.99.7.js';
+import { levelInfo, levelPerks, LEVEL_REWARDS, nextReward, XP_FOR, xpForFloor, ensureDaily, questById, markPlayed, streakXp, questTick, recordRun } from './meta_v0.99.7.js';
+import { ACTIONS, NOBIND, setBinds, bindIn, rebind, keyLabel } from './controls_v0.99.7.js';
+import { PLATFORM, allowed, enforce, sdkInit, sdkLoaded, playState, midAd, happy, audioGate, adBusy } from './platform_v0.99.7.js';
+import * as NET from './net_v0.99.7.js';
+import { account, staff, played, saveSig, progressSig, signIn, signUp, resendSignUp, sendMagicLink, sendReset, setPassword, signInWith, pickName, PROVIDERS, GOOGLE_CLIENT_ID, googleButton, changeEmail, refreshUser, confirmsEmail, finishLink, signOut, resume as resumeAccount, cloudGet, cloudPut, syncInfo, setSync, friendList, ping, addFriend, acceptFriend, removeFriend, testerList, setTester, playerList, giveRole, kick as kickPlayer, mute as mutePlayer, muteInfo, submitScore, topScores, clearScores, rank, ROLE_NAME, roleOf } from './account_v0.99.7.js';
+import { MODS, modById, doorOffers, CHARS, charById, charUnlocked, PERK, UPGRADES, upgCost, upgPoints, ACH, todayKey, dailySeed, mulberry, paintGoal } from './run_v0.99.7.js';
+import { parseChangelog, toHtml, highlights, newer, noteText } from './updates_v0.99.7.js';
 
 const $ = id => document.getElementById(id);
 const V3 = THREE.Vector3, lerp = THREE.MathUtils.lerp;
@@ -41,7 +41,7 @@ let frozenDrawn = false; // solo menus show one still frame (see the end of fram
 const stats = { kills: 0, fired: 0, hit: 0, heads: 0, earned: 0, bestStreak: 0 };
 const runXP = {};
 
-// version shown at the bottom of Settings, taken from this file's name (game_v0.99.6.js -> v0.97.0) so it can't go out of date
+// version shown at the bottom of Settings, taken from this file's name (game_v0.99.7.js -> v0.97.0) so it can't go out of date
 const GAME_VERSION = (import.meta.url.match(/_(v\d+\.\d+\.\d+)\.js/) || [, 'dev'])[1];
 // ---------- settings (saved) ----------
 const SET_KEY = 'pastelSiegeSettings12';
@@ -3847,7 +3847,7 @@ document.addEventListener('fullscreenchange', fsLabel); document.addEventListene
 if (!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen)) { $('fsBtn').hidden = true; $('pauseFs').hidden = true; }
 fsLabel(); menuTitle();
 // ---------- update notes: What's new on Play, the Updates page, and a box after each update ----------
-// CHANGELOG.md is the one place update notes are written (updates_v0.99.6.js reads it). The game fetches it fresh when it
+// CHANGELOG.md is the one place update notes are written (updates_v0.99.7.js reads it). The game fetches it fresh when it
 // starts (the saved copy when offline), so a release shows its notes with no extra step. A problem with the notes can
 // only hide them: everything here is wrapped so it can never break the menu.
 const upd = { list: null, loading: false, seen: null, want: false, box: null, timer: 0 };
@@ -4468,6 +4468,7 @@ function continueRun() {
     equipView(); renderPips(); updateHUD(0);
   } catch (e) { report('Loading saved run', e); return; }
   state = 'playing'; ['menu', 'over', 'pause'].forEach(s => show(s, false)); $('hud').classList.add('on'); lock(); quietHost(); if (!coop && NET.isHost() && NET.net.peers.size) coopHostBegin(); // friends on the Friends screen come along
+  played('resume');
   banner('RUN RESUMED', `FLOOR ${floorN} · WAVE ${wave - (floorN - 1) * 5}/5`);
 }
 addEventListener('beforeunload', () => saveRun());
@@ -4546,7 +4547,8 @@ function start(mode = 'run') {
   if (mode !== 'train' && !coopGuestStart) clearRun(); player.drawnGuns = new Set(); // every gun gets its first-draw flourish again
   try { reset(mode); } catch (e) { report("Starting game", e); return; }
   if (mode === 'daily') life('dailies');
-  state = 'playing'; ['menu', 'over', 'pause'].forEach(s => show(s, false)); $('hud').classList.add('on'); lock(); if (mode === 'run') quietHost(); if (mode === 'run' && !coop && NET.isHost() && NET.net.peers.size) coopHostBegin(); // friends on the Friends screen come along
+  state = 'playing'; ['menu', 'over', 'pause'].forEach(s => show(s, false)); $('hud').classList.add('on'); lock(); if (mode === 'run') quietHost(); if (mode === 'run' && !coop && NET.isHost() && NET.net.peers.size) coopHostBegin();
+  if (mode !== 'train') played(coopGuestStart || coop?.role === 'guest' ? 'coop-join' : NET.isHost() && NET.net.peers.size ? 'coop-host' : mode); // friends on the Friends screen come along
 }
 function pause() {
   if (state !== 'playing') return; endDetail(); stopCooking(); state = 'paused'; trigger = adsHeld = false; show('pause', true); saveRun();

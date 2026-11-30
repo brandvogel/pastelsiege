@@ -2,7 +2,7 @@
 // to each other; after that they talk directly. The host is the hub: friends send their position to the host, and the
 // host passes everyone's on to everyone else. Co-op runs (shared bots, waves and floors) are built on top in the game file.
 // Everyone's character look (shirt, pants, visor, hat, back item, name tag) travels with their name.
-import { THREE, scene, tracer, uiFont } from './world_v0.99.6.js';
+import { THREE, scene, tracer, uiFont } from './world_v0.99.7.js';
 
 const PEER_URL = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';
 const PREFIX = 'pastelsiege-p1-';            // keeps our codes apart from other games on the same free server
@@ -15,8 +15,8 @@ const RELAY_URL = 'wss://relay.pastelsiege.com';
 
 // ---------- character looks ----------
 // The looks and the character model live in avatar_v*.js; they are passed on from here for the game file.
-export { LOOK, DEFAULT_LOOK, cleanLook, tintRainbow, buildAvatar, lookColors } from './avatar_v0.99.6.js';
-import { cleanLook, tintRainbow, buildAvatar, pick, DEFAULT_LOOK } from './avatar_v0.99.6.js';
+export { LOOK, DEFAULT_LOOK, cleanLook, tintRainbow, buildAvatar, lookColors } from './avatar_v0.99.7.js';
+import { cleanLook, tintRainbow, buildAvatar, pick, DEFAULT_LOOK } from './avatar_v0.99.7.js';
 const lookKey = l => Object.values(cleanLook(l)).join('|');
 const disposeGroup = g => g.traverse(m => { if (m.isMesh) { m.geometry.dispose(); m.material.dispose?.(); } });
 
@@ -314,8 +314,8 @@ export function tick(dt, me) {
     // name tag: stays the same size on screen, a little smaller far away, with their health under the name
     const hpq = Math.round(Math.max(0, Math.min(1, s.hp / (s.mh || 100))) * 20) / 20;
     if (hpq !== a.hpq) drawTag(a, p.name, hpq);
-    const dist = Math.hypot(q.x - me.x, q.y - me.y, q.z - me.z), k = Math.max(.65, Math.min(1, 10 / Math.max(dist, 1)));
-    a.tag.scale.set(.2 * k, .05 * k, 1); a.tag.position.y = 2.1 - .5 * (q.c || 0);
+    const dist = Math.hypot(q.x - me.x, q.y - me.y, q.z - me.z), k = Math.max(.75, Math.min(1, 12 / Math.max(dist, 1)));
+    a.tag.scale.set(.44 * k, .11 * k, 1); a.tag.position.y = 2.1 - .5 * (q.c || 0);
     a.tag.material.opacity = dist > 70 ? .55 : 1;
     // downed friends: a pulsing REVIVE marker you can see through walls, filling up while someone revives them
     a.rev.visible = !!s.dn;

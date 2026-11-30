@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { generateMap, makeBuilder } from '../mapgen_v0.99.6.js';
+import { generateMap, makeBuilder } from '../mapgen_v0.99.7.js';
 
 const build = def => {
   const b = makeBuilder(def.seed);

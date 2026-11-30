@@ -284,6 +284,9 @@ export const setSync = o => { try { localStorage.setItem(SYNC, JSON.stringify(o)
 // you're hosting, so friends can join in one click). Only your accepted friends can see when you were last on.
 export const friendList = () => call('/rest/v1/rpc/my_friends', { method: 'POST', auth: true, body: {} }).then(r => r || []);
 // ping answers with the time you're kicked until (or nothing). Before the roles script it answers nothing at all.
+// a signed-in player started a game (solo, daily, co-op host or co-op guest). The database decides what, if anything,
+// to do with it; before its setup script has run this quietly fails.
+export const played = mode => { if (account.user) call('/rest/v1/rpc/played', { method: 'POST', auth: true, body: { mode: String(mode || 'run').slice(0, 20) } }).catch(() => { }); };
 export const ping = code => call('/rest/v1/rpc/ping', { method: 'POST', auth: true, body: { code: code || null } });
 export async function addFriend(name) {
   name = String(name || '').trim().toLowerCase();

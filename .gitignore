@@ -1,0 +1,4 @@
+
+# email lists for announcements: never commit (the repo is public)
+*.csv
+*.sent.txt

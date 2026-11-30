@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.99.7
+
+- **Bigger name tags**: other players' names and health bars in co-op are now about twice the size, so they're easy to
+  read at a glance.
+
 ## v0.99.6
 
 - **Smoother players in co-op**: other players glide between updates instead of jerking and bobbing up and down, their
