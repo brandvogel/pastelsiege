@@ -15,7 +15,7 @@ services:
     ports:
       - "127.0.0.1:8080:8080"   # only this machine (and its tunnel) can reach it
     environment:
-      ALLOWED_ORIGINS: https://pastelsiege.com,https://www.pastelsiege.com
+      ALLOWED_ORIGINS: https://pastelsiege.com,https://www.pastelsiege.com,https://brandvogel.com,https://www.brandvogel.com
       # ALLOW_PREVIEWS: "0"   # uncomment to turn away Vercel preview links and localhost
   cloudflared:
     profiles: [tunnel]

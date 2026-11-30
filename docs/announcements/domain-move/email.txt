@@ -1,12 +1,14 @@
 Hi {{username}},
 
-Our domain pastelsiege.com is expiring, so for about the next month Pastel Siege lives at https://brandvogel.com . Same game, same account.
+Pastel Siege now lives at https://brandvogel.com . Same game, same account.
+
+Why? pastelsiege.com is a newly registered domain, so many school and work firewalls block it automatically. brandvogel.com is allowed, so you can play from more places.
 
 Signed in? Your progress is saved online. Open brandvogel.com, sign in the way you always do (email, Google or Discord) and carry on.
 
-Playing without an account? That progress is stored in your browser on pastelsiege.com only. Make a free account there before it goes offline and your save comes with you.
+Playing without an account? That progress is stored in your browser on pastelsiege.com only. Make a free account there first and your save comes with you to brandvogel.com.
 
 Play: https://brandvogel.com
-We'll email again when pastelsiege.com is back. Questions? Our Discord: https://discord.gg/bPGKxaRDFe
+Questions? Our Discord: https://discord.gg/bPGKxaRDFe
 
 You're getting this one-off notice because you have a Pastel Siege account.

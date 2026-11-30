@@ -8,7 +8,7 @@ Files here: `recipients.sql` (who gets it), `build.mjs` (the wording), `email.ht
 Otherwise players click the button and can't sign in.
 - **Vercel** → the project → Settings → Domains: add `brandvogel.com` (and `www.brandvogel.com`).
 - **Supabase** → Authentication → URL Configuration: add `https://brandvogel.com/**` to Redirect URLs (and change the
-  Site URL once pastelsiege.com is gone).
+  Site URL to `https://brandvogel.com` if that's the main address now).
 - **Google Cloud** → the OAuth client: add `https://brandvogel.com` to Authorised JavaScript origins.
 - **Discord developer portal**: nothing to change; it redirects to Supabase, not to the game.
 
