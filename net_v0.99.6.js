@@ -2,7 +2,7 @@
 // to each other; after that they talk directly. The host is the hub: friends send their position to the host, and the
 // host passes everyone's on to everyone else. Co-op runs (shared bots, waves and floors) are built on top in the game file.
 // Everyone's character look (shirt, pants, visor, hat, back item, name tag) travels with their name.
-import { THREE, scene, tracer, uiFont } from './world_v0.99.5.js';
+import { THREE, scene, tracer, uiFont } from './world_v0.99.6.js';
 
 const PEER_URL = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';
 const PREFIX = 'pastelsiege-p1-';            // keeps our codes apart from other games on the same free server
@@ -15,8 +15,8 @@ const RELAY_URL = 'wss://relay.pastelsiege.com';
 
 // ---------- character looks ----------
 // The looks and the character model live in avatar_v*.js; they are passed on from here for the game file.
-export { LOOK, DEFAULT_LOOK, cleanLook, tintRainbow, buildAvatar, lookColors } from './avatar_v0.99.5.js';
-import { cleanLook, tintRainbow, buildAvatar, pick, DEFAULT_LOOK } from './avatar_v0.99.5.js';
+export { LOOK, DEFAULT_LOOK, cleanLook, tintRainbow, buildAvatar, lookColors } from './avatar_v0.99.6.js';
+import { cleanLook, tintRainbow, buildAvatar, pick, DEFAULT_LOOK } from './avatar_v0.99.6.js';
 const lookKey = l => Object.values(cleanLook(l)).join('|');
 const disposeGroup = g => g.traverse(m => { if (m.isMesh) { m.geometry.dispose(); m.material.dispose?.(); } });
 
@@ -185,7 +185,7 @@ function onData(d, c) {
     }
     const p = net.peers.get(id); if (!p) return;
     d.id = id;
-    if (d.t === 'st') { if (!cleanState(d)) return; p.st = d; p.seen = performance.now(); toAll(d, id); }
+    if (d.t === 'st') { if (!cleanState(d)) return; p.st = d; p.seen = performance.now(); snap(p, d); toAll(d, id); }
     else if (d.t === 'shot') { showShot(d); toAll(d, id); }
     else if (d.t === 'look') { p.look = cleanLook(d.look); roster(); }
     else if (d.t === 'chat') { const now = performance.now(); if (now - (p.chatT || 0) < 800) return; p.chatT = now; hostChat(id, p.name, p.col, d.x, p.conn); } // at most one message a second each
@@ -199,7 +199,7 @@ function onData(d, c) {
       for (const x of d.list) if (x.id !== net.id) { const p = net.peers.get(x.id), look = cleanLook(x.look); const col = cleanCol(x.col); if (p) { p.name = clean(x.name); p.col = col; p.look = look; } else net.peers.set(x.id, { id: x.id, name: clean(x.name), col, look, st: null }); }
       changed();
     }
-    else if (d.t === 'st') { const p = net.peers.get(d.id); if (p && cleanState(d)) { p.st = d; p.seen = performance.now(); } }
+    else if (d.t === 'st') { const p = net.peers.get(d.id); if (p && cleanState(d)) { p.st = d; p.seen = performance.now(); snap(p, d); } }
     else if (d.t === 'shot') showShot(d);
     else if (d.t === 'go') { try { net.onGo?.(d.mode); } catch (e) { } }
     else if (d.t === 'full') { leave(true, true); setStatus('That game is full (5 players max).'); }
@@ -253,6 +253,35 @@ export function leave(quiet = false, keepStatus = false) {
 export const peerStates = () => [...net.peers.values()].filter(p => p.st && performance.now() - (p.seen || 0) < 3000).map(p => ({ id: p.id, name: p.name, col: p.col, st: p.st }));
 export const players = () => [{ id: net.id, name: net.name, col: net.col, look: net.look, me: true }, ...[...net.peers.values()].map(p => ({ id: p.id, name: p.name, col: p.col, look: p.look }))];
 
+// ---------- other players: smooth playback ----------
+// Positions arrive about 15 times a second, a little unevenly. Each player is drawn a short moment in the past
+// (DELAY), moving in a straight line between the two updates on either side of that moment, so they glide instead
+// of lurching after every message. Their walking speed comes from those updates too, so the legs keep an even step.
+const DELAY = 120, KEEP = 1500;
+function snap(p, d) {
+  const now = performance.now(), ts = Number.isFinite(d.ts) ? d.ts : now; // older games send no time: use when it came in
+  const b = p.buf || (p.buf = []);
+  if (b.length && ts <= b[b.length - 1].t) { if (ts < b[b.length - 1].t - 2000) b.length = 0; else return; } // out of order (or their clock restarted)
+  // their clock vs ours: the smallest gap seen is the one with the least network delay; it creeps up if the delay grows
+  const off = now - ts; p.off = p.off == null || off < p.off ? off : p.off + (off - p.off) * .02;
+  b.push({ t: ts, x: d.p[0], y: d.p[1], z: d.p[2], yaw: d.yaw, pitch: d.pitch, c: d.c });
+  while (b.length > 2 && b[1].t < ts - KEEP) b.shift();
+}
+// where a player was at time t (their clock), and how fast they were going
+function sample(b, t, out) {
+  let i = b.length - 1; while (i > 0 && b[i - 1].t > t) i--;
+  const B = b[i], A = b[Math.max(0, i - 1)];
+  if (A === B || B.t <= A.t) { Object.assign(out, B); out.vx = out.vy = out.vz = 0; return out; }
+  const span = B.t - A.t, jump = Math.hypot(B.x - A.x, B.z - A.z) > 8; // a teleport (a new floor, a respawn): don't slide across
+  let k = (t - A.t) / span; k = jump ? (k < 1 ? 0 : 1) : Math.max(0, Math.min(k, 1 + Math.min(120, span) / span)); // past the newest: carry on for up to 120 ms
+  const lp = (a, c) => a + (c - a) * k;
+  out.x = lp(A.x, B.x); out.y = lp(A.y, B.y); out.z = lp(A.z, B.z); out.c = lp(A.c, B.c); out.pitch = lp(A.pitch, B.pitch);
+  out.yaw = lerpAngle(A.yaw, B.yaw, Math.min(k, 1));
+  const sec = span / 1000; out.vx = jump ? 0 : (B.x - A.x) / sec; out.vy = jump ? 0 : (B.y - A.y) / sec; out.vz = jump ? 0 : (B.z - A.z) / sec;
+  return out;
+}
+const cur = {};
+
 // ---------- every frame ----------
 // me: { map, x, y, z, yaw, pitch, crouch, hp } (map is null when you're not in a game)
 export function tick(dt, me) {
@@ -264,24 +293,30 @@ export function tick(dt, me) {
   }
   const now = performance.now();
   for (const p of net.peers.values()) {
-    const s = p.st, show = s && me.map && s.map === me.map && now - (p.seen || 0) < 3000;
+    const s = p.st, show = s && me.map && s.map === me.map && now - (p.seen || 0) < 3000 && p.buf?.length;
     if (!show) { if (p.av) { p.av.g.visible = false; p.av.rev.visible = false; } continue; }
     if (p.av && p.av.key !== lookKey(p.look)) removeAvatar(p); // they changed their look
     const a = p.av || (p.av = makeAvatar(p));
-    if (a.col !== p.col) { a.col = p.col; setTag(a, p.name); }
-    if (a.name !== p.name) setTag(a, p.name);
-    a.target.set(s.p[0], s.p[1], s.p[2]);
-    if (!a.g.visible) { a.g.position.copy(a.target); a.g.visible = true; }
-    // smooth between the 15 updates a second
-    const prev = a.g.position.clone(); a.g.position.lerp(a.target, Math.min(1, dt * 12));
-    const moved = prev.distanceTo(a.g.position) / Math.max(dt, 1e-3);
-    a.yaw = lerpAngle(a.yaw, s.yaw, Math.min(1, dt * 14)); a.g.rotation.y = a.yaw;
-    a.aim.rotation.x = THREE.MathUtils.lerp(a.aim.rotation.x, s.pitch, Math.min(1, dt * 14));
-    a.g.scale.setScalar(s.dn || s.hp <= 0 ? .6 : 1); a.g.rotation.z = s.dn ? 1.3 : 0; // knocked over while they are down
-    // legs stride with how fast they move, knees fold when they crouch
-    a.walk += dt * Math.min(moved, 9) * 1.55; a.amt = THREE.MathUtils.lerp(a.amt || 0, Math.min(1, moved / 4.5), Math.min(1, dt * 8));
-    a.pose(a.walk, a.amt, s.c || 0);
+    if (a.col !== p.col || a.name !== p.name) { a.col = p.col; drawTag(a, p.name, a.hpq); }
+    const q = sample(p.buf, now - p.off - DELAY, cur);
+    a.g.position.set(q.x, q.y, q.z); a.g.visible = true;
+    a.g.rotation.y = q.yaw; a.aim.rotation.x = q.pitch;
+    const dn = s.dn || s.hp <= 0;
+    a.g.scale.setScalar(dn ? .6 : 1); a.g.rotation.z = s.dn ? 1.3 : 0; // knocked over while they are down
+    // legs: an even stride from their ground speed; in the air (jumping, falling) the legs stop striding
+    const speed = Math.hypot(q.vx, q.vz), air = Math.abs(q.vy) > 1.5;
+    a.spd += (speed - a.spd) * Math.min(1, dt * 8);
+    const want = air ? 0 : Math.min(1, a.spd / 4.5);
+    a.amt += (want - a.amt) * Math.min(1, dt * 6);
+    if (a.amt > .02) a.walk += dt * Math.min(a.spd, 9) * 1.55;
+    a.pose(a.walk, a.amt, Math.max(0, Math.min(1, q.c || 0)));
     if (a.rainbow.length) tintRainbow(a.rainbow, now / 1000);
+    // name tag: stays the same size on screen, a little smaller far away, with their health under the name
+    const hpq = Math.round(Math.max(0, Math.min(1, s.hp / (s.mh || 100))) * 20) / 20;
+    if (hpq !== a.hpq) drawTag(a, p.name, hpq);
+    const dist = Math.hypot(q.x - me.x, q.y - me.y, q.z - me.z), k = Math.max(.65, Math.min(1, 10 / Math.max(dist, 1)));
+    a.tag.scale.set(.2 * k, .05 * k, 1); a.tag.position.y = 2.1 - .5 * (q.c || 0);
+    a.tag.material.opacity = dist > 70 ? .55 : 1;
     // downed friends: a pulsing REVIVE marker you can see through walls, filling up while someone revives them
     a.rev.visible = !!s.dn;
     if (s.dn) { const rv = Math.round((s.rv || 0) * 20) / 20; if (rv !== a.rv) drawRevive(a, rv); a.rev.position.set(a.g.position.x, a.g.position.y + 1.3 + Math.sin(now / 250) * .08, a.g.position.z); a.rev.scale.setScalar(.75 + Math.sin(now / 180) * .05); }
@@ -306,25 +341,31 @@ function showShot(d) {
 const lerpAngle = (a, b, t) => { let d = ((b - a + Math.PI) % (Math.PI * 2)) - Math.PI; if (d < -Math.PI) d += Math.PI * 2; return a + d * t; };
 function makeAvatar(p) {
   const A = buildAvatar(p.look), { g } = A; g.visible = false; // hidden until its first update puts it where they are (instead of sliding in from the map's middle)
-  const tag = new THREE.Sprite(new THREE.SpriteMaterial({ depthTest: false, transparent: true })); tag.position.y = 2.15; tag.renderOrder = 20; g.add(tag);
+  const tag = new THREE.Sprite(new THREE.SpriteMaterial({ depthTest: false, transparent: true, sizeAttenuation: false })); tag.position.y = 2.1; tag.renderOrder = 20; g.add(tag);
   // the revive marker lives outside the robot so it stays upright while they lie on the floor
   const rev = new THREE.Sprite(new THREE.SpriteMaterial({ depthTest: false, transparent: true })); rev.renderOrder = 21; rev.visible = false;
   scene.add(g, rev);
-  const a = { ...A, tag, rev, rv: -1, target: new V3(), yaw: 0, walk: 0, col: p.col, name: null, key: lookKey(p.look), tagId: cleanLook(p.look).tag };
-  setTag(a, p.name); return a;
+  const a = { ...A, tag, rev, rv: -1, walk: 0, spd: 0, amt: 0, hpq: 1, col: p.col, name: null, key: lookKey(p.look), tagId: cleanLook(p.look).tag };
+  drawTag(a, p.name, 1); return a;
 }
-// name above the head; it shows through walls so you can always find each other
-function setTag(a, name) {
-  a.name = name;
-  const c = document.createElement('canvas'); c.width = 256; c.height = 64; const x = c.getContext('2d');
-  x.font = `800 30px ${uiFont()}`; const w = Math.min(240, x.measureText(name).width + 30);
-  x.fillStyle = 'rgba(43,45,66,.85)'; x.beginPath(); x.roundRect((256 - w) / 2, 10, w, 44, 14); x.fill();
+// name above the head, with a thin health bar: it shows through walls so you can always find each other. Drawn at
+// twice the size it shows, so it stays sharp.
+function drawTag(a, name, hp) {
+  a.name = name; a.hpq = hp;
+  const c = a.tagCv || (a.tagCv = document.createElement('canvas')); c.width = 512; c.height = 128; const x = c.getContext('2d');
+  x.font = `800 52px ${uiFont()}`; const w = Math.min(500, x.measureText(name).width + 56), L = (512 - w) / 2;
+  x.fillStyle = 'rgba(43,45,66,.88)'; x.beginPath(); x.roundRect(L, 8, w, 112, 26); x.fill();
+  x.lineWidth = 5; x.strokeStyle = 'rgba(255,250,240,.9)'; x.stroke();
   const T = pick('tag', a.tagId);
-  if (T.fx === 'rainbow') { const gr = x.createLinearGradient(128 - w / 2, 0, 128 + w / 2, 0); ['#ff8fab', '#ffc86b', '#b6ff6b', '#7ff6ff', '#c49bff'].forEach((s, i) => gr.addColorStop(i / 4, s)); x.fillStyle = gr; }
+  if (T.fx === 'rainbow') { const gr = x.createLinearGradient(L, 0, L + w, 0); ['#ff8fab', '#ffc86b', '#b6ff6b', '#7ff6ff', '#c49bff'].forEach((s, i) => gr.addColorStop(i / 4, s)); x.fillStyle = gr; }
   else x.fillStyle = '#' + (T.hex || a.col).toString(16).padStart(6, '0');
-  x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(name, 128, 33);
-  a.tag.material.map?.dispose(); a.tag.material.map = new THREE.CanvasTexture(c); a.tag.material.map.colorSpace = THREE.SRGBColorSpace; a.tag.material.needsUpdate = true;
-  a.tag.scale.set(1.2, .3, 1);
+  x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(name, 256, 56, w - 40);
+  // health: green, then yellow, then red
+  const bw = w - 56, bx = 256 - bw / 2;
+  x.fillStyle = 'rgba(255,255,255,.18)'; x.beginPath(); x.roundRect(bx, 92, bw, 12, 6); x.fill();
+  if (hp > 0) { x.fillStyle = hp > .5 ? '#7bd8b5' : hp > .25 ? '#f2cc8f' : '#e07a5f'; x.beginPath(); x.roundRect(bx, 92, Math.max(12, bw * hp), 12, 6); x.fill(); }
+  if (!a.tag.material.map) { a.tag.material.map = new THREE.CanvasTexture(c); a.tag.material.map.colorSpace = THREE.SRGBColorSpace; a.tag.material.map.anisotropy = 4; }
+  a.tag.material.map.needsUpdate = true; a.tag.material.needsUpdate = true;
 }
 // green cross with a ring that fills as a friend revives them
 function drawRevive(a, rv) {

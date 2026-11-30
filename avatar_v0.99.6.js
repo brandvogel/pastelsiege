@@ -6,7 +6,7 @@
 // Built from a few hundred small shapes, then merged: every part that never moves on its own is joined into one mesh
 // per material on the joint it rides on (hips, each hip, knee and ankle, and the aim group that carries the head, arms
 // and gun). A whole character is about 40 draw calls instead of 300.
-import { THREE } from './world_v0.99.5.js';
+import { THREE } from './world_v0.99.6.js';
 
 // ---------- looks ----------
 // req: { lvl } = player level, { leg } = number of Legendary badges. Fancy finishes: gold, chrome, galaxy (glows), rainbow (cycles).
@@ -299,7 +299,7 @@ export function buildAvatar(look, opt = {}) {
       legs[i].rotation.set(hip, 0, 0); knees[i].rotation.set(kn, 0, 0); ankles[i].rotation.set(-(lean + hip + kn) * .9, 0, 0);
     };
     leg(0, 1); leg(1, -1);
-    hips.position.y = 1 - drop - .025 * amt * Math.abs(Math.cos(f)); hips.rotation.x = lean;
+    hips.position.y = 1 - drop - .012 * amt * Math.abs(Math.cos(f)); hips.rotation.x = lean;
     aim.position.y = (hips.position.y + .46) * SCALE;
   };
   A.pose(0, 0, 0);

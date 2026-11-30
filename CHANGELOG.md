@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.99.6
+
+- **Smoother players in co-op**: other players glide between updates instead of jerking and bobbing up and down, their
+  legs keep an even step, and they stop striding while they jump or fall.
+- **New name tags**: sharper, the same size on screen at any distance, with a small health bar under the name.
+
 ## v0.99.5
 
 - **Admins can drop into solo runs**: from the ADMIN page, an admin can now JOIN a signed-in player's solo run, not

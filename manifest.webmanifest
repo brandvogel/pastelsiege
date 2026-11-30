@@ -1,7 +1,7 @@
 {
   "name": "Pastel Siege",
   "short_name": "Pastel Siege",
-  "description": "A pastel tower-climbing FPS. Fight up the floors, mutate your guns, beat the Warden.",
+  "description": "A pastel tower-climbing video game. Battle cartoon robots up the floors, upgrade your gear and beat the Warden.",
   "start_url": "./",
   "display": "fullscreen",
   "orientation": "landscape",
