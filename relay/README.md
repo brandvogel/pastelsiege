@@ -18,7 +18,7 @@ The relay runs on your homelab. A Cloudflare Tunnel makes it reachable as `wss:/
 
    If you'd rather run the tunnel in Docker too, see the comment at the top of `docker-compose.yml`. Use only one tunnel connector for the same tunnel.
 4. **Check it.** Open `https://relay.pastelsiege.com` in a browser. It should say `Pastel Siege relay. 0 games open.`
-5. **Turn it on in the game.** Set `RELAY_URL` near the top of `net_v*.js` to `'wss://relay.pastelsiege.com'`, then deploy the game.
+5. **Turn it on in the game.** `RELAY_URLS` near the top of `net_v*.js` lists the relay's addresses, tried in order (`wss://relay.brandvogel.com`, then `wss://relay.pastelsiege.com`). Each one is a public hostname on the same tunnel, pointing at `http://localhost:8080`. A new address also goes in `connect-src` in `vercel.json`.
 
 ## Without Docker
 

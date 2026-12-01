@@ -1,5 +1,5 @@
 // Building blocks for first-person guns: soft-edged side profiles, lathed tubes, rails, iron sights and optics.
-import { normalFrom } from './textures_v0.99.9.js';
+import { normalFrom } from './textures_v0.99.10.js';
 // Gun space: -z is forward (muzzle), +y up, x across. Profiles are given as [z, y] points.
 
 export function makeEnv(THREE, renderer) {

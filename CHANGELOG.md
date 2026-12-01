@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.99.10
+
+- **Join co-op games instantly**: joining a friend's game now connects straight away instead of trying another way for
+  several seconds first.
+- **Co-op on more networks**: co-op now connects through brandvogel.com, which school and work Wi-Fi lets through more
+  often.
+
 ## v0.99.9
 
 - **News by email**: the Pastel Siege team can now send news, like a new address or a big update, straight to the

@@ -22,7 +22,7 @@
 <script type="module">
   // The notes come from CHANGELOG.md, the same file the game reads, so a new release shows here by itself.
   // Every version has its own link, like pastelsiege.com/changelog#v0.99.4 (the Discord posts use them).
-  import { parseChangelog, toHtml, noteText, escapeHtml } from './updates_v0.99.9.js';
+  import { parseChangelog, toHtml, noteText, escapeHtml } from './updates_v0.99.10.js';
   const notes = document.getElementById('notes'), vers = document.getElementById('vers');
   try {
     const res = await fetch('CHANGELOG.md', { cache: 'no-cache' });

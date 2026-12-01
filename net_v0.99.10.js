@@ -2,7 +2,7 @@
 // to each other; after that they talk directly. The host is the hub: friends send their position to the host, and the
 // host passes everyone's on to everyone else. Co-op runs (shared bots, waves and floors) are built on top in the game file.
 // Everyone's character look (shirt, pants, visor, hat, back item, name tag) travels with their name.
-import { THREE, scene, tracer, uiFont } from './world_v0.99.9.js';
+import { THREE, scene, tracer, uiFont } from './world_v0.99.10.js';
 
 const PEER_URL = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';
 const PREFIX = 'pastelsiege-p1-';            // keeps our codes apart from other games on the same free server
@@ -11,12 +11,14 @@ const COLS = [0xff8fab, 0x7bd8b5, 0x8fb8ff, 0xffc86b, 0xc49bff];
 const MAX = 5, SEND_HZ = 15;
 // Backup relay (a small server on the homelab, see relay/README.md): when a direct connection is blocked (school wifi), messages go
 // through it instead, over a normal secure web connection. Blank = no relay, direct connections only.
-const RELAY_URL = 'wss://relay.pastelsiege.com';
+// The same relay under two names: brandvogel.com isn't blocked by school and work filters the way the newer
+// pastelsiege.com is. Tried in order; the one that worked is tried first next time.
+const RELAY_URLS = ['wss://relay.brandvogel.com', 'wss://relay.pastelsiege.com'], RELAY_URL = RELAY_URLS[0];
 
 // ---------- character looks ----------
 // The looks and the character model live in avatar_v*.js; they are passed on from here for the game file.
-export { LOOK, DEFAULT_LOOK, cleanLook, tintRainbow, buildAvatar, lookColors } from './avatar_v0.99.9.js';
-import { cleanLook, tintRainbow, buildAvatar, pick, DEFAULT_LOOK } from './avatar_v0.99.9.js';
+export { LOOK, DEFAULT_LOOK, cleanLook, tintRainbow, buildAvatar, lookColors } from './avatar_v0.99.10.js';
+import { cleanLook, tintRainbow, buildAvatar, pick, DEFAULT_LOOK } from './avatar_v0.99.10.js';
 const lookKey = l => Object.values(cleanLook(l)).join('|');
 const disposeGroup = g => g.traverse(m => { if (m.isMesh) { m.geometry.dispose(); m.material.dispose?.(); } });
 
@@ -52,15 +54,23 @@ const errText = e => ({
 // The relay looks like one more way to connect: a relay friend is an object with the same open / send / close / on()
 // as a direct PeerJS connection, so everything above and below treats them the same.
 let relay = null; const rconns = new Map();
+let relayFirst = 0;
 function relayOpen(onMsg) {
-  return new Promise((res, rej) => {
-    if (!RELAY_URL) return rej(new Error('no relay'));
-    let ws; try { ws = new WebSocket(RELAY_URL); } catch (e) { return rej(e); }
-    const t = setTimeout(() => { try { ws.close(); } catch (e) { } rej(new Error('relay timeout')); }, 8000);
+  const urls = [...RELAY_URLS.slice(relayFirst), ...RELAY_URLS.slice(0, relayFirst)];
+  const one = (url, wait) => new Promise((res, rej) => {
+    let ws; try { ws = new WebSocket(url); } catch (e) { return rej(e); }
+    const t = setTimeout(() => { try { ws.close(); } catch (e) { } rej(new Error('relay timeout')); }, wait);
     ws.onopen = () => { clearTimeout(t); res(ws); };
     ws.onerror = () => { clearTimeout(t); rej(new Error('relay unreachable')); };
     ws.onmessage = e => { let m; try { m = JSON.parse(e.data); } catch (x) { return; } if (m && typeof m === 'object') onMsg(m); };
   });
+  return (async () => {
+    if (!urls.length) throw new Error('no relay');
+    for (let i = 0; i < urls.length; i++) {
+      try { const ws = await one(urls[i], i < urls.length - 1 ? 5000 : 8000); relayFirst = RELAY_URLS.indexOf(urls[i]); return ws; }
+      catch (e) { if (i === urls.length - 1) throw e; }
+    }
+  })();
 }
 const rsend = m => { try { if (relay?.readyState === 1) relay.send(JSON.stringify(m)); } catch (e) { } };
 function fakeConn(peerId, sendFn, closeFn) {
@@ -91,7 +101,7 @@ async function relayHost(code, key, name) {
     rsend({ r: 'host', code: key });
   } catch (e) { if (mine === attempt && net.on && net.host) setTimeout(() => { if (mine === attempt && !relay) relayHost(code, key, name); }, 10000); }
 }
-// friend side: used when the direct connection doesn't work. Returns true if it got in.
+// friend side: the normal way in. Returns true if it got in, 'none' / 'full', or false if the relay can't be reached.
 async function relayJoin(code, key) {
   return new Promise(async res => {
     let done = false; const finish = v => { if (!done) { done = true; res(v); } };
@@ -101,7 +111,7 @@ async function relayJoin(code, key) {
           try { peer?.destroy(); } catch (e) { } peer = null;
           const c = hostConn = fakeConn('host', d => rsend({ r: 'd', d }), () => { try { relay?.close(); } catch (e) { } });
           Object.assign(net, { on: true, host: false, code: String(code).toUpperCase() }); send(c, { t: 'hello', name: net.name, look: net.look, admin: net.asAdmin });
-          setStatus(`Joined ${net.code} (through the relay). Waiting for the host to start…`); finish(true);
+          setStatus(`Joined ${net.code}. Waiting for the host to start…`); finish(true);
         }
         else if (m.r === 'none' || m.r === 'full') { try { relay?.close(); } catch (e) { } finish(m.r); }
         else if (m.r === 'd' && hostConn?.relay) onData(m.d, hostConn);
@@ -109,7 +119,7 @@ async function relayJoin(code, key) {
       });
       relay.onclose = () => { relay = null; if (net.on && hostConn?.relay) { leave(true, true); setStatus('Lost the connection to the game.'); } finish(false); };
       rsend({ r: 'join', code: key });
-      setTimeout(() => finish(false), 8000);
+      setTimeout(() => { if (!done) { try { relay?.close(); } catch (e) { } finish(false); } }, 8000);
     } catch (e) { relay = null; finish(false); }
   });
 }
@@ -146,32 +156,32 @@ function drop(id) {
 }
 
 // ---------- joining ----------
-// Try the direct connection first; if it fails or takes more than 6 seconds, try the relay.
+// Through the relay first: it gets in straight away, even on school or work Wi-Fi. A direct connection is only the
+// backup, for when the relay can't be reached or doesn't know the game (a host on an old version of the game).
 export async function join(code, name, admin = false) {
   leave(true); net.asAdmin = !!admin;
   const key = String(code || '').replace(/[^a-z0-9]/gi, '').toLowerCase(); if (!key) return setStatus('Type the code your friend gave you.');
   setStatus('Connecting…'); net.name = clean(name);
-  let fellBack = false; const mine = attempt;
-  const viaRelay = async why => {
-    if (fellBack || net.on || mine !== attempt) return; fellBack = true;
-    if (!RELAY_URL) { setStatus(why); return leave(true, true); }
-    setStatus('Direct connection blocked, trying the relay…');
-    const r = await relayJoin(code, key); if (r === true) return;
-    if (mine !== attempt) return;
-    leave(true, true); setStatus(r === 'full' ? 'That game is full (5 players max).' : r === 'none' ? errText({ type: 'peer-unavailable' }) : 'Could not reach the host, directly or through the relay.');
-  };
-  try { await loadLib(); } catch (e) { return viaRelay(e.message); }
+  const mine = attempt;
+  let relayAnswer = false;
+  if (RELAY_URL) {
+    relayAnswer = await relayJoin(code, key);
+    if (relayAnswer === true || mine !== attempt) return;
+    if (relayAnswer === 'full') { leave(true, true); return setStatus('That game is full (5 players max).'); }
+  }
+  const fail = why => { if (net.on || mine !== attempt) return; leave(true, true); setStatus(relayAnswer === 'none' ? errText({ type: 'peer-unavailable' }) : why); };
+  try { await loadLib(); } catch (e) { return fail(RELAY_URL ? 'Could not reach the game. Check your internet and try again.' : e.message); }
   if (mine !== attempt) return;
   peer = new window.Peer();
-  const slow = setTimeout(() => viaRelay('Could not reach the host. Their Wi-Fi (or yours) might block direct connections.'), RELAY_URL ? 6000 : 12000);
+  const slow = setTimeout(() => fail('Could not reach the host. Their Wi-Fi (or yours) might block connections.'), 10000);
   peer.on('open', myId => {
-    if (fellBack) return; net.id = myId;
+    if (mine !== attempt) return; net.id = myId;
     const c = hostConn = peer.connect(PREFIX + key);
-    c.on('open', () => { if (fellBack) return c.close(); clearTimeout(slow); Object.assign(net, { on: true, host: false, code: String(code).toUpperCase() }); send(c, { t: 'hello', name: net.name, look: net.look, admin: net.asAdmin }); setStatus(`Joined ${net.code}. Waiting for the host to start…`); });
+    c.on('open', () => { if (mine !== attempt) return c.close(); clearTimeout(slow); Object.assign(net, { on: true, host: false, code: String(code).toUpperCase() }); send(c, { t: 'hello', name: net.name, look: net.look, admin: net.asAdmin }); setStatus(`Joined ${net.code}. Waiting for the host to start…`); });
     c.on('data', d => onData(d, c));
     c.on('close', () => { if (net.on && hostConn === c) { leave(true, true); setStatus('The host left the game.'); } });
   });
-  peer.on('error', e => { if (net.on) return; clearTimeout(slow); viaRelay(errText(e)); });
+  peer.on('error', e => { if (net.on) return; clearTimeout(slow); fail(errText(e)); });
 }
 
 // ---------- messages ----------
