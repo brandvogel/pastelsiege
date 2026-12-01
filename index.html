@@ -1640,7 +1640,7 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) addEve
   // Search engines, link previews and site checkers (Google's included) get the page above instead of the 3D game, and so
   // do browsers without working 3D graphics, where it would freeze: they see what the game is and a PLAY button.
   (function () {
-    const GAME = 'game_v0.99.10.js', q = new URLSearchParams(location.search);
+    const GAME = 'game_v0.99.10-r1.js', q = new URLSearchParams(location.search);
     let why = '';
     try { if (!q.has('play') && !localStorage.getItem('psForcePlay')) {
       if (/bot|crawl|spider|slurp|google-|googleother|lighthouse|preview|facebookexternalhit|embedly|headless/i.test(navigator.userAgent)) why = 'bot';

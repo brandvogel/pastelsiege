@@ -6,17 +6,19 @@ const read = f => readFileSync(new URL('../' + f, import.meta.url), 'utf8');
 const { version } = JSON.parse(read('package.json'));
 const files = readdirSync(new URL('..', import.meta.url)).filter(f => f.endsWith('.js') && f !== 'sw.js');
 const game = files.find(f => f.startsWith('game_'));
+// a quiet re-release keeps the version and adds -r1, -r2… to every file name (no notes, no Discord post)
+const tag = version + ((game.match(/_v\d+\.\d+\.\d+(-r\d+)?\.js$/) || [])[1] || '');
 
 test('the version is MAJOR.MINOR.PATCH', () => assert.match(version, /^\d+\.\d+\.\d+$/));
 
 test('every game file, the page and the offline cache use the package version', () => {
   const sw = read('sw.js');
   for (const f of files) {
-    assert.ok(f.endsWith(`_v${version}.js`), f);
+    assert.ok(f.endsWith(`_v${tag}.js`), f);
     assert.ok(sw.includes(`'./${f}'`), `sw.js does not save ${f}`);
     for (const [, used] of read(f).matchAll(/from '\.\/([^']+)'/g)) assert.ok(files.includes(used), `${f} imports ${used}`);
   }
-  assert.ok(sw.includes(`'pastel-siege-v${version}'`));
+  assert.ok(sw.includes(`'pastel-siege-v${tag}'`));
   assert.ok(read('index.html').includes(`const GAME = '${game}'`)); // the page loads the game through its small loader script
 });
 
@@ -24,7 +26,7 @@ test('every game file, the page and the offline cache use the package version', 
 test('the other pages load game files of this version', () => {
   const pages = readdirSync(new URL('..', import.meta.url)).filter(f => f.endsWith('.html'));
   for (const p of pages) for (const [, used] of read(p).matchAll(/from '\.\/([^']+)'/g)) assert.ok(files.includes(used), `${p} imports ${used}`);
-  assert.ok(read('changelog.html').includes(`from './updates_v${version}.js'`), 'changelog.html loads the update notes code');
+  assert.ok(read('changelog.html').includes(`from './updates_v${tag}.js'`), 'changelog.html loads the update notes code');
 });
 
 // two patterns read the version from file names: if they stop matching, the anti-cheat blocks the game's own changes
