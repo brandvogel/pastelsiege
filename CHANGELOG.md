@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.99.12
+
+- **Always on the newest version**: the game now updates itself while it's open. When a new version comes out, it
+  reloads the next time you're on the menu, never during a run, in a co-op lobby or while you're typing.
+- **Joining a friend's game works more reliably**: if the host's connection blips, their game now reopens the room
+  straight away, and joining tries again before saying there's no game with that code.
+
 ## v0.99.11
 
 - **Messages and gifts from staff**: the Pastel Siege team can now send a message to your screen, or a gift like cash,
