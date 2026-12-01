@@ -2,7 +2,7 @@
 // to each other; after that they talk directly. The host is the hub: friends send their position to the host, and the
 // host passes everyone's on to everyone else. Co-op runs (shared bots, waves and floors) are built on top in the game file.
 // Everyone's character look (shirt, pants, visor, hat, back item, name tag) travels with their name.
-import { THREE, scene, tracer, uiFont } from './world_v0.99.11-r1.js';
+import { THREE, scene, tracer, uiFont } from './world_v0.99.11-r2.js';
 
 const PEER_URL = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';
 const PREFIX = 'pastelsiege-p1-';            // keeps our codes apart from other games on the same free server
@@ -17,8 +17,8 @@ const RELAY_URLS = ['wss://relay.brandvogel.com'], RELAY_URL = RELAY_URLS[0];
 
 // ---------- character looks ----------
 // The looks and the character model live in avatar_v*.js; they are passed on from here for the game file.
-export { LOOK, DEFAULT_LOOK, cleanLook, tintRainbow, buildAvatar, lookColors } from './avatar_v0.99.11-r1.js';
-import { cleanLook, tintRainbow, buildAvatar, pick, DEFAULT_LOOK } from './avatar_v0.99.11-r1.js';
+export { LOOK, DEFAULT_LOOK, cleanLook, tintRainbow, buildAvatar, lookColors } from './avatar_v0.99.11-r2.js';
+import { cleanLook, tintRainbow, buildAvatar, pick, DEFAULT_LOOK } from './avatar_v0.99.11-r2.js';
 const lookKey = l => Object.values(cleanLook(l)).join('|');
 const disposeGroup = g => g.traverse(m => { if (m.isMesh) { m.geometry.dispose(); m.material.dispose?.(); } });
 
@@ -83,7 +83,7 @@ async function relayHost(code, key, name) {
   try {
     const ws = await relayOpen(m => {
       if (m.r === 'ok') { if (!net.on) Object.assign(net, { on: true, host: true, code, col: COLS[0] }); hostStatus(`Hosting. Tell your friends the code ${code}`); }
-      else if (m.r === 'taken' && !net.on) host(name, net.quiet);
+      else if (m.r === 'taken') { if (!net.on) host(name, net.quiet); else setTimeout(() => { try { ws.close(); } catch (e) { } }, 2000); } // our old room is still there after a dropped connection: try again until it's gone
       else if (m.r === 'conn') {
         const c = fakeConn('r' + m.id, d => rsend({ r: 'to', id: m.id, d }), () => rsend({ r: 'kick', id: m.id }));
         rconns.set(m.id, c); if (net.peers.size >= MAX - 1) { c.send({ t: 'full' }); setTimeout(() => c.close(), 400); }
@@ -166,6 +166,7 @@ export async function join(code, name, admin = false) {
   let relayAnswer = false;
   if (RELAY_URL) {
     relayAnswer = await relayJoin(code, key);
+    if (relayAnswer === 'none' && mine === attempt) { await new Promise(r => setTimeout(r, 3000)); if (mine === attempt) relayAnswer = await relayJoin(code, key); } // the host may be reconnecting
     if (relayAnswer === true || mine !== attempt) return;
     if (relayAnswer === 'full') { leave(true, true); return setStatus('That game is full (5 players max).'); }
   }
