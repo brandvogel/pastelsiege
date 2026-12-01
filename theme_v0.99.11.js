@@ -4,8 +4,8 @@
 // The 3D world: a red and gold sky and haze, buildings recoloured in Soviet concrete and brick, propaganda posters on the
 // walls, red banners on tall buildings and gold stars on the ground. Music: a 1919 recording of the Internationale sung in
 // Russian (public domain: music/README.md). Remembered in this browser; nothing here touches saves or gameplay.
-import { THREE, scene, world, themeFx, setSky } from './world_v0.99.10-r2.js';
-import { music, musicMute } from './audio_v0.99.10-r2.js';
+import { THREE, scene, world, themeFx, setSky } from './world_v0.99.11.js';
+import { music, musicMute } from './audio_v0.99.11.js';
 const KEY = 'psTheme', RU_KEY = 'psThemeRu';
 
 // ---------- English: angry propaganda (kept short so buttons still fit) ----------
@@ -16,7 +16,7 @@ const EN = [
   ['Multiplayer', 'Collective'], ['Co-op', 'Collective'], ['Friends', 'Comrades'], ['Friend', 'Comrade'],
   ['Players', 'Comrades'], ['Player', 'Comrade'], ['Character', 'Worker'], ['Armory', 'Arsenal'],
   ['Awards', 'Medals'], ['Records', 'Five-Year Plan'], ['Bestiary', 'Class enemies'],
-  ['Settings', 'Committee'], ['Help', 'Manual'], ['Updates', 'Pravda'], ['Admin', 'Politburo'],
+  ['Settings', 'Committee'], ['Help', 'Manual'], ['Updates', 'Pravda'], ['Admin', 'Politburo'], ['Staff', 'Politburo'], ['Manage', 'Interrogate'],
   ['Shop', 'Commissary'], ['Cash', 'Rubles'], ['Money', 'Rubles'], ['Coins', 'Rubles'], ['Price', 'Ration'],
   ['Score', 'Quota'], ['Bosses', 'Oligarchs'], ['Boss', 'Oligarch'], ['Robots', 'Capitalist swine'],
   ['Robot', 'Capitalist pig'], ['Bots', 'Bourgeois pigs'], ['Bot', 'Bourgeois pig'], ['Enemies', 'Class enemies'], ['Enemy', 'Class enemy'],
@@ -54,7 +54,7 @@ const RU_WORDS = {
   achievements: 'подвиги', legendary: 'легендарный', badges: 'значки', badge: 'значок', records: 'пятилетка', rewards: 'награды',
   reward: 'награда', bestiary: 'враги народа', every: 'каждый', each: 'каждый', bot: 'буржуй', bots: 'буржуи', settings: 'ЦК',
   controls: 'управление', graphics: 'графика', sound: 'звук', audio: 'звук', help: 'устав', how: 'как', updates: 'правда', update: 'правда',
-  what: 'что', changed: 'изменено', version: 'версия', admin: 'политбюро', players: 'товарищи', player: 'товарищ', ranks: 'звания',
+  what: 'что', changed: 'изменено', version: 'версия', admin: 'политбюро', staff: 'политбюро', manage: 'допросить', players: 'товарищи', player: 'товарищ', ranks: 'звания',
   rank: 'звание', kick: 'изгнать', kicks: 'чистки', community: 'коммуна', discord: 'совет', terms: 'устав', cash: 'рубли', money: 'рубли',
   coins: 'рубли', price: 'паёк', cost: 'паёк', buy: 'изъять', sell: 'раздать', shop: 'госмагазин', damage: 'урон', dmg: 'урон',
   speed: 'скорость', range: 'дальность', fire: 'огонь', rate: 'темп', mag: 'магазин', reload: 'перезарядка', recoil: 'отдача',

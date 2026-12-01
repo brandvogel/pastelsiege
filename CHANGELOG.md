@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.99.11
+
+- **Messages and gifts from staff**: the Pastel Siege team can now send a message to your screen, or a gift like cash,
+  a heal or a special gun, straight into your game. Gifts that need a run wait for your next one.
+- **Staff panel**: the staff tools have a new name and more of them, so moderators can sort out problems faster.
+
 ## v0.99.10
 
 - **Join co-op games instantly**: joining a friend's game now connects straight away instead of trying another way for

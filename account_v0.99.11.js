@@ -14,8 +14,8 @@ export const RANK = { owner: 4, admin: 3, mod: 2, tester: 1 };
 export const ROLE_NAME = { owner: 'OWNER', admin: 'ADMIN', mod: 'MOD', tester: 'TESTER' };
 export const rank = r => RANK[r] || 0;
 function setRole(r) { account.role = RANK[r] ? r : ''; account.admin = rank(r) >= 3; account.mod = rank(r) >= 2; account.tester = r === 'tester'; }
-// staff can open the cheat panel in runs: owner, admins and bug testers. Moderators only get the kick button.
-export const staff = () => !!account.user && (account.admin || account.tester);
+// the staff panel in runs (the ` key): moderators and up get all of it; bug testers only the staff guns and weather
+export const staff = () => !!account.user && (account.mod || account.tester);
 
 // ---------- usernames ----------
 const BAD = ['fuck', 'shit', 'bitch', 'cunt', 'nigg', 'fag', 'slut', 'whore', 'dick', 'cock', 'pussy', 'porn', 'rape', 'nazi', 'hitler', 'penis', 'vagina', 'sex'];
@@ -346,6 +346,21 @@ export async function giveRole(name, role) {
   catch (e) { throw new Error(staffErr(e, name)); }
 }
 // kicks them out of their game (and any co-op game) and stops them playing for a while. minutes 0 lets them back in.
+// STAFF page, one player (docs/staff-panel.sql). A missing function means that SQL hasn't been run yet.
+const staffRpc = async (fn, body) => {
+  try { return await call('/rest/v1/rpc/' + fn, { method: 'POST', auth: true, body }); }
+  catch (e) { throw new Error(/could not find the function|PGRST202/i.test(e.message || '') ? 'Run docs/staff-panel.sql in Supabase first.' : (e.message || 'Something went wrong.')); }
+};
+export const staffPlayer = name => staffRpc('staff_player', { name });
+export const staffRename = (name, new_name) => staffRpc('staff_rename', { name, new_name });
+export const staffEmail = (name, new_email, confirmed) => staffRpc('staff_set_email', { name, new_email, confirmed: !!confirmed });
+export const staffConfirm = name => staffRpc('staff_confirm_email', { name });
+export const staffBan = (name, minutes) => staffRpc('staff_ban', { name, minutes });
+export const staffSignout = name => staffRpc('staff_signout', { name });
+export const staffClearScores = name => staffRpc('staff_clear_scores', { name });
+export const staffAct = (name, action, data = {}) => staffRpc('staff_act', { name, action, data });
+export const staffLog = () => staffRpc('staff_log_list', { lim: 80 });
+export async function myStaffActions() { if (!account.user) return []; try { return (await call('/rest/v1/rpc/my_staff_actions', { method: 'POST', auth: true, body: {} })) || []; } catch (e) { return []; } }
 export async function kick(name, minutes) {
   try { await call('/rest/v1/rpc/kick', { method: 'POST', auth: true, body: { name, minutes } }); }
   catch (e) { throw new Error(staffErr(e, name)); }

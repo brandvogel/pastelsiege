@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-import { parseChangelog, toHtml, highlights, newer, noteText } from '../updates_v0.99.10-r2.js';
+import { parseChangelog, toHtml, highlights, newer, noteText } from '../updates_v0.99.11.js';
 
 const read = f => readFileSync(new URL('../' + f, import.meta.url), 'utf8');
 const md = read('CHANGELOG.md');

@@ -1,31 +1,31 @@
 import { uiFont, THREE, renderer, scene, camera, world, loadMap, resolveCircle, groundAt, ceilingAt, lineOfSight, boxAt, insideSolid, openPoint, clamp, rand,
-  tracer, beam, sparks, shell, decal, smoke, explosionFx, flashLight, updateFx, updateAtmos, fxSettings, SND, ac, setQuality, SUN_DIR, setWeather, lightningBolt, skyFlash, WEATHER, underCover, rayWall, collidersNear, followShadow, updatePads, updateEdges, setNight, followGlow, setResScale, getResScale, setResPct, renderPct, QUALITY, quality, IS_MAC, RETINA, DEV, liteMats, WXU, WX_OPT, refreshWeather, arc, hitBreakable, blastBreakables, breakByIndex, onBreak, updateExtras, stepSplash, footprint, slideMark, APPLE_SI, CHIP, goreBurst, gibs, splat, bloodColor } from './world_v0.99.10-r2.js';
-import { setVolume, musicStart, musicLevel, musicSong, setMusicVolume, at3, setListener, audioSettings, setAmbience, ambienceLevel, ambienceTick, ambienceCover, setStepSurface, audioClock } from './audio_v0.99.10-r2.js';
-import { makePost } from './post_v0.99.10-r2.js';
-import { buildMail, BLANK as MAIL_BLANK } from './mail_v0.99.10-r2.js';
-import { themeOn, applyTheme, toggleTheme, ruRow } from './theme_v0.99.10-r2.js';
-import { XH_STYLES, XH_COLORS, XH_DEFAULT, XH_PRESETS, mountCrosshair, spreadCrosshair, crosshairSVG, crosshairCode, parseCrosshair } from './crosshair_v0.99.10-r2.js';
-import { generateMap } from './mapgen_v0.99.10-r2.js';
-import { byId, WEAPONS, drawSilhouette, PIP_TIERS, applyPipTier } from './weapons_v0.99.10-r2.js';
-import { buildGun, addArms, decorateGun, makeEnv } from './models_v0.99.10-r2.js';
-import { muzzleFlash, mergeChildren } from './gunkit_v0.99.10-r2.js';
-import { prepare as vmPrepare, reloadPose, flourishPose, FLOURISH, dropMag, updateMags, clearMags, makeHandShell, reloadTier, RELOAD_SPEED } from './vmanim_v0.99.10-r2.js';
-import { Bot, bots, ctx, guardProps, updateShots, clearBots, updateDebris, updateLOD, TYPES, SPAWN_EXTRA, mates, botByNid, ghostBolt, puppetStep, laserOf as botLaser } from './bots_v0.99.10-r2.js';
-import { Shop, compareBars, fineStats, ttk } from './shop_v0.99.10-r2.js';
-import { computeWeapon, attById, SLOT_NAMES, LASER_COLS, LASER_LV, laserCol } from './attachments_v0.99.10-r2.js';
-import { SKINS, skinById, prog, saveProg, sealSave, openSave, dropSave, tamper, levelOf, gunLevel, applyLevel, xpForLevel, MAX_LEVEL, TIER_COL } from './skins_v0.99.10-r2.js';
-import { CHARMS, charmById, buildCharm, updateCharm } from './charms_v0.99.10-r2.js';
+  tracer, beam, sparks, shell, decal, smoke, explosionFx, flashLight, updateFx, updateAtmos, fxSettings, SND, ac, setQuality, SUN_DIR, setWeather, lightningBolt, skyFlash, WEATHER, underCover, rayWall, collidersNear, followShadow, updatePads, updateEdges, setNight, followGlow, setResScale, getResScale, setResPct, renderPct, QUALITY, quality, IS_MAC, RETINA, DEV, liteMats, WXU, WX_OPT, refreshWeather, arc, hitBreakable, blastBreakables, breakByIndex, onBreak, updateExtras, stepSplash, footprint, slideMark, APPLE_SI, CHIP, goreBurst, gibs, splat, bloodColor } from './world_v0.99.11.js';
+import { setVolume, musicStart, musicLevel, musicSong, setMusicVolume, at3, setListener, audioSettings, setAmbience, ambienceLevel, ambienceTick, ambienceCover, setStepSurface, audioClock } from './audio_v0.99.11.js';
+import { makePost } from './post_v0.99.11.js';
+import { buildMail, BLANK as MAIL_BLANK } from './mail_v0.99.11.js';
+import { themeOn, applyTheme, toggleTheme, ruRow } from './theme_v0.99.11.js';
+import { XH_STYLES, XH_COLORS, XH_DEFAULT, XH_PRESETS, mountCrosshair, spreadCrosshair, crosshairSVG, crosshairCode, parseCrosshair } from './crosshair_v0.99.11.js';
+import { generateMap } from './mapgen_v0.99.11.js';
+import { byId, WEAPONS, drawSilhouette, PIP_TIERS, applyPipTier } from './weapons_v0.99.11.js';
+import { buildGun, addArms, decorateGun, makeEnv } from './models_v0.99.11.js';
+import { muzzleFlash, mergeChildren } from './gunkit_v0.99.11.js';
+import { prepare as vmPrepare, reloadPose, flourishPose, FLOURISH, dropMag, updateMags, clearMags, makeHandShell, reloadTier, RELOAD_SPEED } from './vmanim_v0.99.11.js';
+import { Bot, bots, ctx, guardProps, updateShots, clearBots, updateDebris, updateLOD, TYPES, SPAWN_EXTRA, mates, botByNid, ghostBolt, puppetStep, laserOf as botLaser } from './bots_v0.99.11.js';
+import { Shop, compareBars, fineStats, ttk } from './shop_v0.99.11.js';
+import { computeWeapon, attById, SLOT_NAMES, LASER_COLS, LASER_LV, laserCol } from './attachments_v0.99.11.js';
+import { SKINS, skinById, prog, saveProg, sealSave, openSave, dropSave, tamper, levelOf, gunLevel, applyLevel, xpForLevel, MAX_LEVEL, TIER_COL } from './skins_v0.99.11.js';
+import { CHARMS, charmById, buildCharm, updateCharm } from './charms_v0.99.11.js';
 prog.charms = prog.charms || ['none']; prog.charmOf = prog.charmOf || {};
-import { SUPPORT, support, hctx, buySupport, buyCharge, setSupport, useScan, slv, supById, supNextPrice, owned, deployTurret, launchStriker, updateSupport, floorChange, clearSupport } from './helpers_v0.99.10-r2.js';
-import { ABILITIES, abById, abNextPrice, abMax, AB } from './abilities_v0.99.10-r2.js';
-import { MUTATIONS, mutById, MUT_STEPS, nextStep, applyMuts, offers, MV, mutDesc, ROMAN, MAX_MLV } from './mutations_v0.99.10-r2.js';
-import { levelInfo, levelPerks, LEVEL_REWARDS, nextReward, XP_FOR, xpForFloor, ensureDaily, questById, markPlayed, streakXp, questTick, recordRun } from './meta_v0.99.10-r2.js';
-import { ACTIONS, NOBIND, setBinds, bindIn, rebind, keyLabel } from './controls_v0.99.10-r2.js';
-import { PLATFORM, allowed, enforce, sdkInit, sdkLoaded, playState, midAd, happy, audioGate, adBusy } from './platform_v0.99.10-r2.js';
-import * as NET from './net_v0.99.10-r2.js';
-import { account, staff, played, saveSig, progressSig, signIn, signUp, resendSignUp, sendMagicLink, sendReset, setPassword, signInWith, pickName, PROVIDERS, GOOGLE_CLIENT_ID, googleButton, changeEmail, refreshUser, confirmsEmail, finishLink, signOut, resume as resumeAccount, cloudGet, cloudPut, syncInfo, setSync, friendList, ping, addFriend, acceptFriend, removeFriend, testerList, setTester, playerList, mailInfo, mailSend, mailCancel, giveRole, kick as kickPlayer, mute as mutePlayer, muteInfo, submitScore, topScores, clearScores, rank, ROLE_NAME, roleOf } from './account_v0.99.10-r2.js';
-import { MODS, modById, doorOffers, CHARS, charById, charUnlocked, PERK, UPGRADES, upgCost, upgPoints, ACH, todayKey, dailySeed, mulberry, paintGoal } from './run_v0.99.10-r2.js';
-import { parseChangelog, toHtml, highlights, newer, noteText } from './updates_v0.99.10-r2.js';
+import { SUPPORT, support, hctx, buySupport, buyCharge, setSupport, useScan, slv, supById, supNextPrice, owned, deployTurret, launchStriker, updateSupport, floorChange, clearSupport } from './helpers_v0.99.11.js';
+import { ABILITIES, abById, abNextPrice, abMax, AB } from './abilities_v0.99.11.js';
+import { MUTATIONS, mutById, MUT_STEPS, nextStep, applyMuts, offers, MV, mutDesc, ROMAN, MAX_MLV } from './mutations_v0.99.11.js';
+import { levelInfo, levelPerks, LEVEL_REWARDS, nextReward, XP_FOR, xpForFloor, ensureDaily, questById, markPlayed, streakXp, questTick, recordRun } from './meta_v0.99.11.js';
+import { ACTIONS, NOBIND, setBinds, bindIn, rebind, keyLabel } from './controls_v0.99.11.js';
+import { PLATFORM, allowed, enforce, sdkInit, sdkLoaded, playState, midAd, happy, audioGate, adBusy } from './platform_v0.99.11.js';
+import * as NET from './net_v0.99.11.js';
+import { account, staff, played, saveSig, progressSig, signIn, signUp, resendSignUp, sendMagicLink, sendReset, setPassword, signInWith, pickName, PROVIDERS, GOOGLE_CLIENT_ID, googleButton, changeEmail, refreshUser, confirmsEmail, finishLink, signOut, resume as resumeAccount, cloudGet, cloudPut, syncInfo, setSync, friendList, ping, addFriend, acceptFriend, removeFriend, testerList, setTester, playerList, staffPlayer, staffRename, staffEmail, staffConfirm, staffBan, staffSignout, staffClearScores, staffAct, staffLog, myStaffActions, mailInfo, mailSend, mailCancel, giveRole, kick as kickPlayer, mute as mutePlayer, muteInfo, submitScore, topScores, clearScores, rank, ROLE_NAME, roleOf } from './account_v0.99.11.js';
+import { MODS, modById, doorOffers, CHARS, charById, charUnlocked, PERK, UPGRADES, upgCost, upgPoints, ACH, todayKey, dailySeed, mulberry, paintGoal } from './run_v0.99.11.js';
+import { parseChangelog, toHtml, highlights, newer, noteText } from './updates_v0.99.11.js';
 
 const $ = id => document.getElementById(id);
 const V3 = THREE.Vector3, lerp = THREE.MathUtils.lerp;
@@ -43,7 +43,7 @@ let frozenDrawn = false; // solo menus show one still frame (see the end of fram
 const stats = { kills: 0, fired: 0, hit: 0, heads: 0, earned: 0, bestStreak: 0 };
 const runXP = {};
 
-// version shown at the bottom of Settings, taken from this file's name (game_v0.99.10-r2.js -> v0.97.0) so it can't go out of date
+// version shown at the bottom of Settings, taken from this file's name (game_v0.99.11.js -> v0.97.0) so it can't go out of date
 const GAME_VERSION = (import.meta.url.match(/_(v\d+\.\d+\.\d+)(?:-r\d+)?\.js/) || [, 'dev'])[1]; // -r1, -r2…: a quiet re-release of the same version
 // ---------- settings (saved) ----------
 const SET_KEY = 'pastelSiegeSettings12';
@@ -2594,6 +2594,7 @@ function redeem(raw) {
   if (code === 'SLOWMO') { cheats.slow = !cheats.slow; if (cheats.slow) cheatRun = true; SND.code(); return cheats.slow ? 'Slow motion ON: the whole game runs at half speed.' : 'Slow motion OFF.'; }
   if (code === 'BOUNCY') { cheats.bouncy = !cheats.bouncy; if (cheats.bouncy) cheatRun = true; SND.code(); return cheats.bouncy ? 'Bouncy ON: low gravity, huge jumps.' : 'Bouncy OFF.'; }
   if (code === 'COMRADE') { const on = toggleTheme(); SND.code(); return on ? '☭ DEATH TO CAPITALISM! The whole game now belongs to the people. Russian is in Settings > Game. Type COMRADE again to go back.' : 'Back to pastel. The revolution is over.'; }
+  if (code === 'BOURGEOISIEPIG') { if (!themeOn()) return 'Nothing to undo: the game is already pastel.'; applyTheme(false); SND.code(); return 'Back to pastel. Capitalism wins this round.'; }
   if (code === 'CONFETTI') { cheats.confetti = !cheats.confetti; SND.code(); return cheats.confetti ? 'Confetti ON: bots pop into pastel confetti.' : 'Confetti OFF.'; }
   return `"${escH(String(raw).trim().toUpperCase())}" isn't a valid code.`;
 }
@@ -3098,7 +3099,7 @@ function openAccount(note = '', who = '') {
     if (account.user) {
       box.innerHTML = `<div class="savecard acctcard"><h3>Signed in as ${escH(account.name)}${account.role ? ` <em class="adm">${ROLE_NAME[account.role]}</em>` : ''}</h3>
         <p>Your progress saves to your account automatically. ${account.status === 'offline' ? 'Right now the account server can\'t be reached, so it will catch up when it can.' : account.syncedAt ? `Last saved online ${ago(account.syncedAt)}.` : ''}</p>
-        ${staff() ? `<p class="acnote">Press <kbd>&#96;</kbd> in a run to open the ${account.admin ? "admin" : "tester"} panel.${account.mod ? ' Give ranks on the ADMIN page in the menu.' : ''}</p>` : account.mod ? `<p class="acnote">You are a moderator: open ADMIN in the menu to kick players.</p>` : ""}
+        ${staff() ? `<p class="acnote">Press <kbd>&#96;</kbd> in a run to open the staff panel${account.mod ? '' : ' (staff guns and weather)'}.${account.mod ? ' Manage players on the STAFF page in the menu.' : ''}</p>` : ""}
         <div class="savebtns"><button class="go" id="acSync">${ic('save')}SAVE NOW</button><button class="go alt" id="acOut">${ic('exit')}SIGN OUT</button><button class="go ghost" id="acX">${ic('close')}CLOSE</button></div><p class="saveerr" id="acErr"></p></div>`;
       box.querySelector('#acSync').onclick = async () => { SND.ui(); setSync({ ...syncInfo(), sig: '' }); await (syncedFor === account.user?.id ? cloudPush() : cloudSync()); draw(); };
       box.querySelector('#acOut').onclick = async () => { SND.ui(); await leaveAccount(); close(); };
@@ -3358,8 +3359,9 @@ function openAdmin() {
   if (!staff()) return;
   admWas = state; if (state === 'playing') { stopCooking(); state = 'paused'; trigger = adsHeld = false; for (const k in keys) keys[k] = false; document.exitPointerLock?.(); }
   admBox = document.createElement('div'); admBox.className = 'savebox admbox';
-  const guest = NET.isGuest(), guns = WEAPONS.filter(w => w.admin || w.secret), tabs = [['cheats', 'Cheats'], ['guns', 'Admin guns'], ['world', 'Spawn & world'], ['weather', 'Weather']];
-  if (account.admin) tabs.push(['people', 'Testers']);
+  const guest = NET.isGuest(), guns = WEAPONS.filter(w => w.admin || w.secret), full = account.mod; // bug testers only get staff guns and weather
+  const tabs = full ? [['cheats', 'Cheats'], ['guns', 'Staff guns'], ['world', 'Spawn & world'], ['weather', 'Weather']] : [['guns', 'Staff guns'], ['weather', 'Weather']];
+  if (!tabs.some(t => t[0] === admTab)) admTab = tabs[0][0];
   const solo = coop ? 'disabled title="Solo runs only"' : '', hostOnly = guest ? 'disabled title="Only the host can spawn bots"' : '';
   const body = () => {
     if (admTab === 'guns') return `<p class="acnote">Click one to put it in your hands. They never show up in the shop or the armory.</p>
@@ -3386,44 +3388,42 @@ function openAdmin() {
       ${sl('splash', 'Splashes', 0, 2.5, .05, 'Rings and droplets where rain lands.')}
       <div class="savebtns admacts"><button class="go alt" data-wxact="soak">SOAK / SETTLE NOW</button><button class="go alt" data-wxact="dry">DRY OUT</button><button class="go alt" data-wxact="zap">LIGHTNING AT CROSSHAIR</button><button class="go ghost" data-wxact="reset">RESET SLIDERS</button></div>`;
     }
-    if (admTab === 'people') return `<p class="acnote">Testers get this panel too, but not this tab. You can also manage everyone from the ADMIN page in the menu.</p>
-      <div class="palsadd"><input id="tsName" maxlength="16" placeholder="Their username" spellcheck="false" autocomplete="off"><button class="go" id="tsAdd">${ic('plus')}MAKE TESTER</button></div>
-      <p class="palsmsg" id="tsMsg"></p><div class="tslist" id="tsList"><small>Loading...</small></div>`;
     return `<div class="admgrid">${ADM_SW.map(([k, n, d]) => `<button class="admsw${adm[k] ? ' on' : ''}" data-sw="${k}"><b>${n}</b><span>${d}</span></button>`).join('')}
         <button class="admsw${adm.speed > 1 ? ' on' : ''}" data-speed><b>Speed ×${adm.speed}</b><span>Click to change (×1 to ×5)</span></button></div>`;
   };
   const draw = () => {
-    admBox.innerHTML = `<div class="savecard admcard"><h3>${account.admin ? 'Admin' : 'Tester'} panel <em class="adm">${account.admin ? 'ADMIN' : 'TESTER'}</em></h3>
+    admBox.innerHTML = `<div class="savecard admcard"><h3>Staff panel <em class="adm">${ROLE_NAME[account.role] || 'STAFF'}</em></h3>
       <p class="acnote">Press \` or Esc to close. Anything you use here means this run will not give XP, badges or leaderboard spots.${coop ? ' In co-op only you get these, and the game keeps going while this is open.' : ''}</p>
       <div class="admtabs">${tabs.map(([k, n]) => `<button class="${admTab === k ? 'sel' : ''}" data-tab="${k}">${n}</button>`).join('')}</div>
       ${body()}
-      <div class="savebtns admacts"><button class="go ghost" data-act="off">ALL CHEATS OFF</button><button class="go ghost" data-act="close">CLOSE</button></div></div>`;
+      <div class="savebtns admacts">${full ? '<button class="go ghost" data-act="off">ALL CHEATS OFF</button>' : ''}<button class="go ghost" data-act="close">CLOSE</button></div></div>`;
     admBox.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { admTab = b.dataset.tab; SND.ui(); draw(); });
     admBox.querySelectorAll('[data-sw]').forEach(b => b.onclick = () => { adm[b.dataset.sw] = !adm[b.dataset.sw]; admApply(); SND.click(); draw(); });
     admBox.querySelector('[data-speed]')?.addEventListener('click', () => { adm.speed = adm.speed >= 5 ? 1 : adm.speed + 1; admApply(); SND.click(); draw(); });
-    admBox.querySelectorAll('[data-gun]').forEach(b => b.onclick = () => { giveSecret(b.dataset.gun); cheatRun = true; SND.code(); toast('ADMIN GUN', byId(b.dataset.gun).name, 'In your hands now', '🛠'); draw(); });
+    admBox.querySelectorAll('[data-gun]').forEach(b => b.onclick = () => { giveSecret(b.dataset.gun); cheatRun = true; SND.code(); toast('STAFF GUN', byId(b.dataset.gun).name, 'In your hands now', '🛠'); draw(); });
     admBox.querySelectorAll('[data-spawn]').forEach(b => b.onclick = () => {
       if (guest) return; cheatRun = true; SND.ui(); const k = b.dataset.spawn, taken = [];
       const one = (type, o = {}) => { const x = new Bot(type, spawnPoint(taken), o); taken.push(x.pos.clone()); bots.push(x); };
       if (k === 'boss' || k === 'titan' || BOSS_ORDER.includes(k)) one(k); else if (k === 'elite') for (let i = 0; i < 5; i++) one(['grunt', 'heavy', 'brawler', 'stalker', 'phantom'][i], { elite: true });
       else { const kinds = Object.keys(TYPES).filter(t => !['boss', 'titan', 'hydra'].includes(t) && !TYPES[t].boss); for (let i = 0; i < 12; i++) one(kinds[Math.floor(Math.random() * kinds.length)]); }
-      toast('ADMIN', 'Bots spawned', '', '🛠');
+      toast('STAFF', 'Bots spawned', '', '🛠');
     });
     admBox.querySelectorAll('[data-act]').forEach(b => b.onclick = () => {
       const a = b.dataset.act; SND.ui();
       if (a === 'close') return closeAdmin();
+      if (!full) return;
       if (a === 'off') { Object.assign(adm, ADM_OFF); admApply(); return draw(); }
       cheatRun = true;
-      if (a === 'cash') { player.cash += 10000; toast('ADMIN', '+$10,000', '', '🛠'); }
-      if (a === 'heal') { player.hp = player.maxHp; player.armor = Math.max(player.armor, 100); player.nades = Math.max(player.nades, 4); toast('ADMIN', 'Full health', '', '🛠'); }
-      if (a === 'maxab') { for (const x of ABILITIES) player.ab[x.id] = abMax(x); player.dashCh = AB(player.ab, 'dash', 'charges'); lastAbKey = ''; toast('ADMIN', 'Every ability maxed', '', '🛠'); }
+      if (a === 'cash') { player.cash += 10000; toast('STAFF', '+$10,000', '', '🛠'); }
+      if (a === 'heal') { player.hp = player.maxHp; player.armor = Math.max(player.armor, 100); player.nades = Math.max(player.nades, 4); toast('STAFF', 'Full health', '', '🛠'); }
+      if (a === 'maxab') { for (const x of ABILITIES) player.ab[x.id] = abMax(x); player.dashCh = AB(player.ab, 'dash', 'charges'); lastAbKey = ''; toast('STAFF', 'Every ability maxed', '', '🛠'); }
       if (a === 'tp') {
         const f = new V3(0, 0, -1).applyQuaternion(camera.quaternion), hit = rayWall(camera.position, f, 300);
         const t = hit ? hit.point.clone().addScaledVector(hit.normal, .6) : camera.position.clone().addScaledVector(f, 60);
         if (hit && hit.normal.y > .5) t.y = hit.point.y + .05; else t.y = Math.max(0, t.y - player.eyeH);
         player.pos.copy(t); player.vel.set(0, 0, 0); closeAdmin(); return;
       }
-      if (a === 'kill') { let n = 0; for (const x of [...bots]) if (x.alive) { x.damage(Math.min(lethal(x), 20000), { dir: new V3(0, 1, 0) }); n++; } toast('ADMIN', `${n} bots down`, guest ? 'The host still checks every hit' : '', '🛠'); }
+      if (a === 'kill') { let n = 0; for (const x of [...bots]) if (x.alive) { x.damage(Math.min(lethal(x), 20000), { dir: new V3(0, 1, 0) }); n++; } toast('STAFF', `${n} bots down`, guest ? 'The host still checks every hit' : '', '🛠'); }
       if ((a === 'floor' || a === 'goto') && !coop) {
         const to = a === 'floor' ? floorN + 1 : clamp(Math.round(+admBox.querySelector('#admFloor').value || 1), 1, 200);
         closeAdmin(); show('pause', false); clearBots(); wave = (to - 1) * 5; breakT = 0; nextWave(); return;
@@ -3446,12 +3446,6 @@ function openAdmin() {
       if (a === 'reset') { Object.assign(WX_OPT, { amount: 1, wind: 1, puddles: 1, snow: 1, fog: 1, splash: 1 }); refreshWeather(); }
       frozenDrawn = false; draw();
     });
-    if (admTab === 'people') {
-      const inp = admBox.querySelector('#tsName'), msg = admBox.querySelector('#tsMsg'), list = admBox.querySelector('#tsList');
-      const show = async () => { try { const L = await testerList(); if (!admBox) return; list.innerHTML = L.length ? L.map(n => `<span>${escH(n)}<button class="x" data-untest="${escH(n)}" title="Remove tester">${ic('close')}</button></span>`).join('') : '<small>No testers yet.</small>'; list.querySelectorAll('[data-untest]').forEach(b => b.onclick = async () => { SND.ui(); try { await setTester(b.dataset.untest, false); msg.textContent = `${b.dataset.untest} is not a tester any more.`; } catch (e) { msg.textContent = e.message; } show(); }); } catch (e) { list.innerHTML = '<small>Run the tester setup script in Supabase first (see the ADMIN page in the menu).</small>'; } };
-      const add = async () => { try { await setTester(inp.value, true); msg.textContent = `${inp.value.trim().toLowerCase()} is a tester now.`; inp.value = ''; SND.code(); } catch (e) { msg.textContent = e.message; SND.deny(); } show(); };
-      admBox.querySelector('#tsAdd').onclick = add; inp.addEventListener('keydown', e => { if (e.key === 'Enter') add(); }); show();
-    }
   };
   draw(); document.body.appendChild(admBox);
   for (const t of ['keydown', 'keyup', 'keypress', 'mousedown', 'mouseup']) admBox.addEventListener(t, e => { e.stopPropagation(); if (t === 'keydown' && (admKey(e) || e.code === 'Escape')) { e.preventDefault(); closeAdmin(); } });
@@ -3555,19 +3549,22 @@ function renderAdminPage() {
     <p class="palsmsg${P.err ? ' err' : ''}">${escH(P.err || P.msg)}</p>
     <div class="palsadd admtools"><input id="admQ" maxlength="16" placeholder="Search usernames" spellcheck="false" autocomplete="off" value="${escT(P.q)}">
       <label class="kicklen">Kick / mute for <select id="admMins">${KICK_MINS.map(([m, t]) => `<option value="${m}"${m === P.mins ? ' selected' : ''}>${t}</option>`).join('')}</select></label>
-      <button class="go alt" id="admRe">${ic('refresh')}REFRESH</button></div>
+      <button class="go alt" id="admRe">${ic('refresh')}REFRESH</button>${account.admin ? '<button class="go alt" id="admLog">STAFF LOG</button>' : ''}</div>
     <h3>${P.rows.length} players${P.live ? ` · ${nOn} online` : ''} · ${nStaff} staff · you are ${ROLE_NAME[account.role]}</h3>
     <div class="palslist admlist">${rows.length ? rows.map(r => `<div class="pal${P.live && online(r) ? ' on' : ''}${kicked(r) ? ' kicked' : ''}"><i class="dot"></i><b>${escT(r.username)}</b><span>${roleTag(roleOf(r))} ${note(r)}</span>
       <div class="admbtns">${account.admin && P.live && online(r) && r.room && r.username !== account.name ? `<button class="buy" data-join="${escT(r.room)}" data-who="${escT(r.username)}">JOIN</button>` : ''}
       ${account.admin && below(r) ? `<select data-rank="${escT(r.username)}" title="Rank">${gives.map(([k, t]) => `<option value="${k}"${(roleOf(r) || '') === k ? ' selected' : ''}>${t}</option>`).join('')}</select>` : ''}
       ${below(r) && !kicked(r) ? muted(r) ? `<button class="buy" data-mute="${escT(r.username)}" data-m="0">UNMUTE</button>` : `<button class="x" data-mute="${escT(r.username)}" ${P.setup ? "" : "disabled"}>MUTE</button>` : ""}
-      ${below(r) ? kicked(r) ? `<button class="buy" data-kick="${escT(r.username)}" data-m="0">UNKICK</button>` : `<button class="x" data-kick="${escT(r.username)}" ${P.setup ? '' : 'disabled'}>KICK</button>` : ''}</div></div>`).join('') : '<p class="gnote">Nobody matches that.</p>'}</div>
-    <p class="gnote">KICK sends them back to the menu within a minute (out of any co-op game too) and stops them starting a run until the time is up. MUTE stops their co-op chat messages getting through.${account.admin ? ' JOIN drops you into their game: a co-op game, or a solo run (they see a message that an admin joined).' : ''}</p>`;
+      ${below(r) ? kicked(r) ? `<button class="buy" data-kick="${escT(r.username)}" data-m="0">UNKICK</button>` : `<button class="x" data-kick="${escT(r.username)}" ${P.setup ? '' : 'disabled'}>KICK</button>` : ''}
+      ${below(r) || r.username === account.name ? `<button class="buy" data-manage="${escT(r.username)}">MANAGE</button>` : ''}</div></div>`).join('') : '<p class="gnote">Nobody matches that.</p>'}</div>
+    <p class="gnote">MANAGE opens everything about a player: details, renaming, email, bans, and sending staff guns, codes, cash, weather or messages to their game. KICK sends them back to the menu within a minute (out of any co-op game too) and stops them starting a run until the time is up. MUTE stops their co-op chat messages getting through.${account.admin ? ' JOIN drops you into their game: a co-op game, or a solo run (they see a message that an admin joined).' : ''}</p>`;
   const inp = $('admQ');
   for (const t of ['keydown', 'keyup', 'keypress', 'mousedown']) inp.addEventListener(t, e => e.stopPropagation());
   inp.addEventListener('input', () => { P.q = inp.value; renderAdminPage(); const i = $('admQ'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); });
   $('admMins').onchange = e => { P.mins = +e.target.value; };
   $('admRe').onclick = () => { SND.ui(); P.msg = ''; loadAdminPage(); };
+  if ($('admLog')) $('admLog').onclick = () => { SND.ui(); openStaffLog(); };
+  el.querySelectorAll('[data-manage]').forEach(b => b.onclick = () => { SND.ui(); openManage(b.dataset.manage); });
   wireCopy(el, () => { P.msg = 'Copied. Paste it into the Supabase SQL Editor and press Run, then press REFRESH here.'; renderAdminPage(); });
   el.querySelectorAll('[data-join]').forEach(b => b.onclick = async () => {
     // the list can be a little old and every run gets a new code, so look up their room right now first
@@ -3596,6 +3593,130 @@ function renderAdminPage() {
     loadAdminPage();
   });
 }
+// ---------- STAFF page: MANAGE one player (docs/staff-panel.sql) ----------
+// Moderators: details, rename, clear scores, kick / mute, and send things to their game. Admins and the owner: also
+// email, bans, sign-out, XP, floors and bosses. The database checks every one of these again.
+const STAFF_CODES = ['THERMONUCLEAR', 'PEACH0RECOIL9X3', 'SLOWMO', 'BOUNCY', 'CONFETTI', 'COMRADE', 'BOURGEOISIEPIG'];
+const STAFF_BOSSES = [['boss', 'Warden'], ['ravager', 'Ravager'], ['tesla', 'Tesla'], ['overseer', 'Overseer'], ['titan', 'Titan']];
+const BAN_MINS = [[60, '1 hour'], [1440, '1 day'], [10080, '1 week'], [43200, '30 days'], [5256000, 'Forever (10 years)']];
+let mgBox = null, mgMsg = '', mgErr = '';
+const when = t => t ? `${new Date(t).toLocaleString()} (${ago(new Date(t).getTime())})` : 'never';
+const until = t => t && new Date(t).getTime() > Date.now() ? leftTxt(t) + ' left' : '';
+function closeManage() { mgBox?.remove(); mgBox = null; }
+async function openManage(name) {
+  closeManage(); mgMsg = mgErr = '';
+  mgBox = document.createElement('div'); mgBox.className = 'savebox mgbox';
+  mgBox.innerHTML = `<div class="savecard mgcard"><h3>Loading ${escH(name)}…</h3></div>`;
+  for (const t of ['keydown', 'keyup', 'keypress', 'mousedown']) mgBox.addEventListener(t, e => { e.stopPropagation(); if (t === 'keydown' && e.key === 'Escape') closeManage(); });
+  mgBox.addEventListener('click', e => { if (e.target === mgBox) closeManage(); });
+  document.body.appendChild(mgBox);
+  let P; try { P = await staffPlayer(name); } catch (e) { mgBox.querySelector('.mgcard').innerHTML = `<h3>${escH(name)}</h3><p class="mailmsg err">${escH(e.message)}</p><div class="savebtns"><button class="go ghost" data-mx>CLOSE</button></div>`; mgBox.querySelector('[data-mx]').onclick = closeManage; return; }
+  drawManage(P);
+}
+function drawManage(P) {
+  if (!mgBox) return;
+  const A = account.admin, me = P.username === account.name, guns = WEAPONS.filter(w => w.admin || w.secret), on = online(P);
+  const opts = (list, sel) => list.map(([v, t]) => `<option value="${escH(v)}"${v === sel ? ' selected' : ''}>${escH(t)}</option>`).join('');
+  const row = (label, html) => `<div class="mgrow"><span>${label}</span><div>${html}</div></div>`;
+  const banned = until(P.banned_until), kicked = until(P.kicked_until), muted = until(P.muted_until);
+  mgBox.querySelector('.mgcard').innerHTML = `<h3>${escH(P.username)} ${roleTag(P.role || '')} <em class="adm">${on ? 'ONLINE' : 'OFFLINE'}</em></h3>
+    <p class="mailmsg${mgErr ? ' err' : ''}">${escH(mgErr || mgMsg)}</p>
+    <div class="mggrid">
+      <section><h4>Details</h4>
+        ${row('Email', `${escH(P.email || '(none)')} ${P.confirmed ? '<b class="mgok">confirmed</b>' : '<b class="mgbad">not confirmed</b>'}`)}
+        ${row('Signs in with', escH((P.providers || []).join(', ') || '?'))}
+        ${row('Joined', when(P.created_at))}${row('Last sign-in', when(P.last_sign_in))}${row('Last seen', when(P.last_seen))}
+        ${row('Best score', `${P.best ?? '-'} · ${P.runs} runs on the leaderboard`)}
+        ${row('Status', [banned && '⛔ Banned · ' + banned, kicked && 'Kicked · ' + kicked, muted && '🔇 Muted · ' + muted, P.room && (P.room[0] === '~' ? 'in a solo run' : 'hosting co-op')].filter(Boolean).join(' · ') || 'Fine')}
+        ${row('Waiting in their game', P.pending ? `${P.pending} thing(s) sent, not picked up yet` : 'nothing')}
+      </section>
+      <section><h4>Account</h4>
+        ${row('Username', `<div class="palsadd"><input data-mf="name" maxlength="16" value="${escH(P.username)}" spellcheck="false" autocomplete="off"><button class="buy" data-m="rename">RENAME</button></div>`)}
+        ${A ? row('Email', `<div class="palsadd"><input data-mf="email" type="email" value="${escH(P.email || '')}" spellcheck="false" autocomplete="off"><button class="buy" data-m="email">CHANGE</button></div>
+          <label class="mgchk"><input type="checkbox" data-mf="emailok" checked> mark it confirmed</label>${P.confirmed ? '' : ' <button class="x" data-m="confirm">CONFIRM CURRENT EMAIL</button>'}`) : ''}
+        ${A && !me ? row('Ban', banned ? `<button class="buy" data-m="unban">UNBAN</button>` : `<div class="palsadd"><select data-mf="ban">${opts(BAN_MINS.map(([m, t]) => [String(m), t]), '1440')}</select><button class="x" data-m="ban">BAN</button></div>`) : ''}
+        ${A ? row('Sessions', `<button class="x" data-m="signout">SIGN OUT EVERYWHERE</button>`) : ''}
+        ${row('Leaderboard', `<button class="x" data-m="scores">CLEAR THEIR SCORES</button>`)}
+        ${!me ? row('Kick / mute', `<div class="palsadd"><select data-mf="kmins">${opts(KICK_MINS.map(([m, t]) => [String(m), t]), '10')}</select>
+          ${kicked ? '<button class="buy" data-m="unkick">UNKICK</button>' : '<button class="x" data-m="kick">KICK</button>'}${muted ? '<button class="buy" data-m="unmute">UNMUTE</button>' : '<button class="x" data-m="mute">MUTE</button>'}</div>`) : ''}
+      </section>
+      <section class="mgwide"><h4>Send to their game</h4>
+        <p class="gnote">Their game picks these up within about 10 seconds while they're signed in. Gifts that need a run wait for their next run.</p>
+        ${row('Staff gun', `<div class="palsadd"><select data-mf="gun">${opts(guns.map(w => [w.id, w.name]))}</select><button class="buy" data-m="gun">GIVE</button></div>`)}
+        ${row('Code', `<div class="palsadd"><input data-mf="code" list="mgCodes" placeholder="Any code" spellcheck="false" autocomplete="off"><datalist id="mgCodes">${STAFF_CODES.map(c => `<option value="${c}">`).join('')}</datalist><button class="buy" data-m="code">ACTIVATE</button></div>`)}
+        ${row('Cash', `<div class="palsadd"><input data-mf="cash" type="number" min="1" max="1000000" value="10000"><button class="buy" data-m="cash">GIVE</button></div>`)}
+        ${row('Weather', `<div class="palsadd"><select data-mf="wx">${opts(Object.values(WEATHER).map(W => [W.id, W.name]))}</select><button class="buy" data-m="weather">SET</button></div>`)}
+        ${row('Message', `<div class="palsadd"><input data-mf="msg" maxlength="300" placeholder="Shows on their screen" autocomplete="off"><button class="buy" data-m="msg">SEND</button></div>`)}
+        ${row('Run', `<button class="buy" data-m="heal">FULL HEAL</button> <button class="x" data-m="end">END THEIR RUN</button>`)}
+        ${A ? row('Player XP', `<div class="palsadd"><input data-mf="xp" type="number" min="1" max="1000000" value="1000"><button class="buy" data-m="xp">GIVE</button></div>`) : ''}
+        ${A ? row('Floor', `<div class="palsadd"><input data-mf="floor" type="number" min="1" max="200" value="10"><button class="buy" data-m="floor">SEND THEM THERE</button></div>`) : ''}
+        ${A ? row('Boss', `<div class="palsadd"><select data-mf="boss">${opts(STAFF_BOSSES)}</select><button class="x" data-m="boss">SPAWN ON THEM</button></div>`) : ''}
+      </section>
+    </div>
+    <div class="savebtns"><button class="go alt" data-m="reload">${ic('refresh')}REFRESH</button><button class="go ghost" data-mx>CLOSE</button></div>`;
+  const v = k => mgBox.querySelector(`[data-mf="${k}"]`);
+  mgBox.querySelector('[data-mx]').onclick = closeManage;
+  mgBox.querySelectorAll('[data-m]').forEach(b => b.onclick = async () => {
+    const m = b.dataset.m, n = P.username; SND.ui(); mgErr = '';
+    try {
+      if (m === 'reload') { /* below */ }
+      else if (m === 'rename') { const to = v('name').value.trim().toLowerCase(); if (to === n) return; if (!confirm(`Rename ${n} to ${to}?`)) return; await staffRename(n, to); mgMsg = `Renamed to ${to}.`; P.username = to; }
+      else if (m === 'email') { const e = v('email').value.trim(); if (!confirm(`Change ${n}'s email to ${e}? They'll sign in with the new one.`)) return; await staffEmail(n, e, v('emailok').checked); mgMsg = 'Email changed.'; }
+      else if (m === 'confirm') { await staffConfirm(n); mgMsg = 'Email confirmed.'; }
+      else if (m === 'ban') { const mins = +v('ban').value; if (!confirm(`Ban ${n} for ${BAN_MINS.find(x => x[0] === mins)?.[1]}? They're signed out straight away.`)) return; await staffBan(n, mins); mgMsg = `${n} is banned.`; }
+      else if (m === 'unban') { await staffBan(n, 0); mgMsg = `${n} can sign in again.`; }
+      else if (m === 'signout') { if (!confirm(`Sign ${n} out on every device?`)) return; await staffSignout(n); mgMsg = 'Signed out everywhere (within the hour on devices that are open).'; }
+      else if (m === 'scores') { if (!confirm(`Delete all of ${n}'s leaderboard scores?`)) return; const k = await staffClearScores(n); mgMsg = `${k} score(s) removed.`; }
+      else if (m === 'kick' || m === 'unkick') { await kickPlayer(n, m === 'kick' ? +v('kmins').value : 0); mgMsg = m === 'kick' ? 'Kicked.' : 'Unkicked.'; }
+      else if (m === 'mute' || m === 'unmute') { await mutePlayer(n, m === 'mute' ? +v('kmins').value : 0); mgMsg = m === 'mute' ? 'Muted.' : 'Unmuted.'; }
+      else {
+        const data = { gun: { id: v('gun')?.value }, code: { code: (v('code')?.value || '').toUpperCase().replace(/[^A-Z0-9]/g, '') }, cash: { n: +v('cash')?.value || 0 },
+          weather: { id: v('wx')?.value }, msg: { text: v('msg')?.value || '' }, xp: { n: +v('xp')?.value || 0 }, floor: { n: +v('floor')?.value || 1 }, boss: { id: v('boss')?.value } }[m] || {};
+        if (m === 'code' && !data.code) throw new Error('Type a code.');
+        if (m === 'msg' && !data.text.trim()) throw new Error('Type a message.');
+        if (m === 'end' && !confirm(`End ${n}'s run?`)) return;
+        await staffAct(n, m, data); mgMsg = `Sent. ${n}'s game picks it up within about 10 seconds${on ? '' : ' (next time they sign in)'}.`;
+      }
+      if (P.username !== n) loadAdminPage();
+      drawManage(await staffPlayer(P.username));
+    } catch (e) { mgErr = e.message; mgMsg = ''; SND.deny?.(); drawManage(P); }
+  });
+}
+async function openStaffLog() {
+  closeManage(); mgBox = document.createElement('div'); mgBox.className = 'savebox mgbox';
+  mgBox.innerHTML = `<div class="savecard mgcard"><h3>Staff log</h3><div class="mglog">Loading…</div><div class="savebtns"><button class="go ghost" data-mx>CLOSE</button></div></div>`;
+  mgBox.querySelector('[data-mx]').onclick = closeManage; mgBox.addEventListener('click', e => { if (e.target === mgBox) closeManage(); });
+  document.body.appendChild(mgBox);
+  try { const L = await staffLog(); mgBox.querySelector('.mglog').innerHTML = L.length ? L.map(l => `<div><span>${ago(new Date(l.at).getTime())}</span><b>${escH(l.by_name || '?')}</b> ${escH(l.what)} <b>${escH(l.target_name || '')}</b> <small>${escH(l.detail || '')}</small></div>`).join('') : '<p class="gnote">Nothing yet.</p>'; }
+  catch (e) { mgBox.querySelector('.mglog').innerHTML = `<p class="mailmsg err">${escH(e.message)}</p>`; }
+}
+
+// ---------- things staff sent to this player's game ----------
+const staffWaiting = []; // gifts that need a run, until the next one starts
+const inRunNow = () => state !== 'menu' && state !== 'dead' && state !== 'over' && !training;
+function staffNotice(by, text) {
+  if (state === 'playing') { banner('FROM STAFF', escH(text)); toast('STAFF', escH(by), escH(text).slice(0, 80), '📣'); return; }
+  const box = document.createElement('div'); box.className = 'savebox';
+  box.innerHTML = `<div class="savecard"><h3>Message from staff</h3><p>${escH(text)}</p><p class="acnote">From ${escH(by)}</p><div class="savebtns"><button class="go">OK</button></div></div>`;
+  box.querySelector('button').onclick = () => box.remove(); document.body.appendChild(box);
+}
+function staffDo(a) {
+  const by = a.by || 'staff', d = a.data || {};
+  if (a.action === 'msg') return staffNotice(by, String(d.text || '').slice(0, 300));
+  if (a.action === 'xp') { const n = clamp(Math.round(+d.n || 0), 0, 1000000); const before = levelInfo(prog.pxp).lvl; prog.pxp = (prog.pxp || 0) + n; saveProg(); toast('STAFF GIFT', `+${n} player XP`, `From ${by}${levelInfo(prog.pxp).lvl > before ? ' · level ' + levelInfo(prog.pxp).lvl : ''}`, '🎁'); return; }
+  if (a.action === 'code') { const r = redeem(d.code); if (/start a run first/i.test(r)) return staffWaiting.push(a); return staffNotice(by, `${by} activated a code for you: ${r}`); }
+  if (a.action === 'end') { if (inRunNow()) { toMenu(); staffNotice(by, `${by} ended your run.`); } return; }
+  if (!inRunNow()) return staffWaiting.push(a);
+  if (a.action === 'gun' && byId(d.id) && (byId(d.id).admin || byId(d.id).secret)) { giveSecret(d.id); cheatRun = true; toast('STAFF GIFT', byId(d.id).name, `From ${by}`, '🎁'); }
+  if (a.action === 'cash') { const n = clamp(Math.round(+d.n || 0), 0, 1000000); player.cash += n; cheatRun = true; toast('STAFF GIFT', `+$${n.toLocaleString()}`, `From ${by}`, '🎁'); }
+  if (a.action === 'heal') { player.hp = player.maxHp; player.armor = Math.max(player.armor, 100); player.nades = Math.max(player.nades, 4); toast('STAFF GIFT', 'Full heal', `From ${by}`, '🎁'); }
+  if (a.action === 'weather' && WEATHER[d.id]) { applyWeather(d.id, true); toast('STAFF', WEATHER[d.id].name, `Weather from ${by}`, WEATHER[d.id].icon); }
+  if (a.action === 'floor' && !coop) { const to = clamp(Math.round(+d.n || 1), 1, 200); cheatRun = true; clearBots(); wave = (to - 1) * 5; breakT = 0; nextWave(); toast('STAFF', `Floor ${to}`, `Sent by ${by}`, '🛗'); }
+  if (a.action === 'boss' && !NET.isGuest()) { const t = STAFF_BOSSES.find(([k]) => k === d.id)?.[0] || 'boss'; bots.push(new Bot(t, spawnPoint([]))); cheatRun = true; toast('STAFF', 'Boss incoming', `Sent by ${by}`, '☠'); }
+}
+async function pollStaff() { if (!account.user) return; for (const a of await myStaffActions()) { try { staffDo(a); } catch (e) { console.warn('staff action', e); } } }
+setInterval(pollStaff, 10000);
+function flushStaff() { const L = staffWaiting.splice(0); for (const a of L) { try { staffDo(a); } catch (e) { } } }
 // ---------- friends ----------
 // The Friends page: add people by username, accept requests, see who's online and join their co-op game in one click.
 // While you're signed in, the game tells the server you're on about every 45 seconds (plus your co-op code if hosting).
@@ -3926,7 +4047,7 @@ document.addEventListener('fullscreenchange', fsLabel); document.addEventListene
 if (!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen)) { $('fsBtn').hidden = true; $('pauseFs').hidden = true; }
 fsLabel(); menuTitle();
 // ---------- update notes: What's new on Play, the Updates page, and a box after each update ----------
-// CHANGELOG.md is the one place update notes are written (updates_v0.99.10-r2.js reads it). The game fetches it fresh when it
+// CHANGELOG.md is the one place update notes are written (updates_v0.99.11.js reads it). The game fetches it fresh when it
 // starts (the saved copy when offline), so a release shows its notes with no extra step. A problem with the notes can
 // only hide them: everything here is wrapped so it can never break the menu.
 const upd = { list: null, loading: false, seen: null, want: false, box: null, timer: 0 };
@@ -4626,7 +4747,7 @@ function start(mode = 'run') {
   if (mode !== 'train' && !coopGuestStart) clearRun(); player.drawnGuns = new Set(); // every gun gets its first-draw flourish again
   try { reset(mode); } catch (e) { report("Starting game", e); return; }
   if (mode === 'daily') life('dailies');
-  state = 'playing'; ['menu', 'over', 'pause'].forEach(s => show(s, false)); $('hud').classList.add('on'); lock(); if (mode === 'run') quietHost(); if (mode === 'run' && !coop && NET.isHost() && NET.net.peers.size) coopHostBegin();
+  state = 'playing'; ['menu', 'over', 'pause'].forEach(s => show(s, false)); $('hud').classList.add('on'); lock(); if (mode === 'run') quietHost(); setTimeout(flushStaff, 1500); if (mode === 'run' && !coop && NET.isHost() && NET.net.peers.size) coopHostBegin();
   if (mode !== 'train') played(coopGuestStart || coop?.role === 'guest' ? 'coop-join' : NET.isHost() && NET.net.peers.size ? 'coop-host' : mode); // friends on the Friends screen come along
 }
 function pause() {

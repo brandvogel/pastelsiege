@@ -13,7 +13,7 @@ services:
     build: .
     restart: unless-stopped
     ports:
-      - "127.0.0.1:8080:8080"   # only this machine (and its tunnel) can reach it
+      - "8080:8080"   # this machine and others on the home network (the brandvogel.com tunnel runs on another machine)
     environment:
       ALLOWED_ORIGINS: https://pastelsiege.com,https://www.pastelsiege.com,https://brandvogel.com,https://www.brandvogel.com
       # ALLOW_PREVIEWS: "0"   # uncomment to turn away Vercel preview links and localhost
