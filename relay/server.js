@@ -1,6 +1,6 @@
 // Pastel Siege backup relay.
 // Players normally connect straight to each other. When a network blocks that (school Wi-Fi), the game talks through
-// this server instead, over a WebSocket. Behind a Cloudflare Tunnel it is reached as wss://relay.pastelsiege.com, which
+// this server instead, over a WebSocket. Behind a Cloudflare Tunnel it is reached as wss://relay.brandvogel.com, which
 // to the network looks like any secure website. It only passes messages along; the host's game still runs everything.
 //
 // Messages (JSON), matching the relay part of net_v*.js:
@@ -17,7 +17,7 @@ import { createServer } from 'node:http';
 const PORT = +process.env.PORT || 8080;
 // pages allowed to use the relay (the browser sends this as Origin; other websites are turned away)
 const ORIGINS = (process.env.ALLOWED_ORIGINS || 'https://pastelsiege.com,https://www.pastelsiege.com,https://brandvogel.com,https://www.brandvogel.com').split(',').map(s => s.trim()).filter(Boolean);
-const ALLOW_PREVIEWS = process.env.ALLOW_PREVIEWS !== '0'; // Vercel preview links and localhost, for testing
+const ALLOW_PREVIEWS = process.env.ALLOW_PREVIEWS !== '0'; // Vercel previews, localhost, beta.pastelsiege.com and home-network addresses, for testing
 const MAX_FRIENDS = 4, MAX_ROOMS = +process.env.MAX_ROOMS || 200, MAX_BYTES = 64 * 1024, MAX_PER_SEC = 120;
 const CODE = /^[a-z0-9]{2,12}$/;
 
@@ -25,7 +25,7 @@ export function originOk(o) {
   if (!o) return false;
   if (ORIGINS.includes(o)) return true;
   if (!ALLOW_PREVIEWS) return false;
-  try { const u = new URL(o); return /\.vercel\.app$/.test(u.hostname) || u.hostname === 'localhost' || u.hostname === '127.0.0.1'; } catch { return false; }
+  try { const u = new URL(o); return /\.vercel\.app$/.test(u.hostname) || u.hostname === 'localhost' || u.hostname === '127.0.0.1' || u.hostname === 'beta.pastelsiege.com' || /^(192\.168\.\d+\.\d+|10\.\d+\.\d+\.\d+)$/.test(u.hostname); } catch { return false; }
 }
 
 export function startRelay(port = PORT) {

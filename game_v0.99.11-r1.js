@@ -1,31 +1,31 @@
 import { uiFont, THREE, renderer, scene, camera, world, loadMap, resolveCircle, groundAt, ceilingAt, lineOfSight, boxAt, insideSolid, openPoint, clamp, rand,
-  tracer, beam, sparks, shell, decal, smoke, explosionFx, flashLight, updateFx, updateAtmos, fxSettings, SND, ac, setQuality, SUN_DIR, setWeather, lightningBolt, skyFlash, WEATHER, underCover, rayWall, collidersNear, followShadow, updatePads, updateEdges, setNight, followGlow, setResScale, getResScale, setResPct, renderPct, QUALITY, quality, IS_MAC, RETINA, DEV, liteMats, WXU, WX_OPT, refreshWeather, arc, hitBreakable, blastBreakables, breakByIndex, onBreak, updateExtras, stepSplash, footprint, slideMark, APPLE_SI, CHIP, goreBurst, gibs, splat, bloodColor } from './world_v0.99.11.js';
-import { setVolume, musicStart, musicLevel, musicSong, setMusicVolume, at3, setListener, audioSettings, setAmbience, ambienceLevel, ambienceTick, ambienceCover, setStepSurface, audioClock } from './audio_v0.99.11.js';
-import { makePost } from './post_v0.99.11.js';
-import { buildMail, BLANK as MAIL_BLANK } from './mail_v0.99.11.js';
-import { themeOn, applyTheme, toggleTheme, ruRow } from './theme_v0.99.11.js';
-import { XH_STYLES, XH_COLORS, XH_DEFAULT, XH_PRESETS, mountCrosshair, spreadCrosshair, crosshairSVG, crosshairCode, parseCrosshair } from './crosshair_v0.99.11.js';
-import { generateMap } from './mapgen_v0.99.11.js';
-import { byId, WEAPONS, drawSilhouette, PIP_TIERS, applyPipTier } from './weapons_v0.99.11.js';
-import { buildGun, addArms, decorateGun, makeEnv } from './models_v0.99.11.js';
-import { muzzleFlash, mergeChildren } from './gunkit_v0.99.11.js';
-import { prepare as vmPrepare, reloadPose, flourishPose, FLOURISH, dropMag, updateMags, clearMags, makeHandShell, reloadTier, RELOAD_SPEED } from './vmanim_v0.99.11.js';
-import { Bot, bots, ctx, guardProps, updateShots, clearBots, updateDebris, updateLOD, TYPES, SPAWN_EXTRA, mates, botByNid, ghostBolt, puppetStep, laserOf as botLaser } from './bots_v0.99.11.js';
-import { Shop, compareBars, fineStats, ttk } from './shop_v0.99.11.js';
-import { computeWeapon, attById, SLOT_NAMES, LASER_COLS, LASER_LV, laserCol } from './attachments_v0.99.11.js';
-import { SKINS, skinById, prog, saveProg, sealSave, openSave, dropSave, tamper, levelOf, gunLevel, applyLevel, xpForLevel, MAX_LEVEL, TIER_COL } from './skins_v0.99.11.js';
-import { CHARMS, charmById, buildCharm, updateCharm } from './charms_v0.99.11.js';
+  tracer, beam, sparks, shell, decal, smoke, explosionFx, flashLight, updateFx, updateAtmos, fxSettings, SND, ac, setQuality, SUN_DIR, setWeather, lightningBolt, skyFlash, WEATHER, underCover, rayWall, collidersNear, followShadow, updatePads, updateEdges, setNight, followGlow, setResScale, getResScale, setResPct, renderPct, QUALITY, quality, IS_MAC, RETINA, DEV, liteMats, WXU, WX_OPT, refreshWeather, arc, hitBreakable, blastBreakables, breakByIndex, onBreak, updateExtras, stepSplash, footprint, slideMark, APPLE_SI, CHIP, goreBurst, gibs, splat, bloodColor } from './world_v0.99.11-r1.js';
+import { setVolume, musicStart, musicLevel, musicSong, setMusicVolume, at3, setListener, audioSettings, setAmbience, ambienceLevel, ambienceTick, ambienceCover, setStepSurface, audioClock } from './audio_v0.99.11-r1.js';
+import { makePost } from './post_v0.99.11-r1.js';
+import { buildMail, BLANK as MAIL_BLANK } from './mail_v0.99.11-r1.js';
+import { themeOn, applyTheme, ruRow } from './theme_v0.99.11-r1.js';
+import { XH_STYLES, XH_COLORS, XH_DEFAULT, XH_PRESETS, mountCrosshair, spreadCrosshair, crosshairSVG, crosshairCode, parseCrosshair } from './crosshair_v0.99.11-r1.js';
+import { generateMap } from './mapgen_v0.99.11-r1.js';
+import { byId, WEAPONS, drawSilhouette, PIP_TIERS, applyPipTier } from './weapons_v0.99.11-r1.js';
+import { buildGun, addArms, decorateGun, makeEnv } from './models_v0.99.11-r1.js';
+import { muzzleFlash, mergeChildren } from './gunkit_v0.99.11-r1.js';
+import { prepare as vmPrepare, reloadPose, flourishPose, FLOURISH, dropMag, updateMags, clearMags, makeHandShell, reloadTier, RELOAD_SPEED } from './vmanim_v0.99.11-r1.js';
+import { Bot, bots, ctx, guardProps, updateShots, clearBots, updateDebris, updateLOD, TYPES, SPAWN_EXTRA, mates, botByNid, ghostBolt, puppetStep, laserOf as botLaser } from './bots_v0.99.11-r1.js';
+import { Shop, compareBars, fineStats, ttk } from './shop_v0.99.11-r1.js';
+import { computeWeapon, attById, SLOT_NAMES, LASER_COLS, LASER_LV, laserCol } from './attachments_v0.99.11-r1.js';
+import { SKINS, skinById, prog, saveProg, sealSave, openSave, dropSave, tamper, levelOf, gunLevel, applyLevel, xpForLevel, MAX_LEVEL, TIER_COL } from './skins_v0.99.11-r1.js';
+import { CHARMS, charmById, buildCharm, updateCharm } from './charms_v0.99.11-r1.js';
 prog.charms = prog.charms || ['none']; prog.charmOf = prog.charmOf || {};
-import { SUPPORT, support, hctx, buySupport, buyCharge, setSupport, useScan, slv, supById, supNextPrice, owned, deployTurret, launchStriker, updateSupport, floorChange, clearSupport } from './helpers_v0.99.11.js';
-import { ABILITIES, abById, abNextPrice, abMax, AB } from './abilities_v0.99.11.js';
-import { MUTATIONS, mutById, MUT_STEPS, nextStep, applyMuts, offers, MV, mutDesc, ROMAN, MAX_MLV } from './mutations_v0.99.11.js';
-import { levelInfo, levelPerks, LEVEL_REWARDS, nextReward, XP_FOR, xpForFloor, ensureDaily, questById, markPlayed, streakXp, questTick, recordRun } from './meta_v0.99.11.js';
-import { ACTIONS, NOBIND, setBinds, bindIn, rebind, keyLabel } from './controls_v0.99.11.js';
-import { PLATFORM, allowed, enforce, sdkInit, sdkLoaded, playState, midAd, happy, audioGate, adBusy } from './platform_v0.99.11.js';
-import * as NET from './net_v0.99.11.js';
-import { account, staff, played, saveSig, progressSig, signIn, signUp, resendSignUp, sendMagicLink, sendReset, setPassword, signInWith, pickName, PROVIDERS, GOOGLE_CLIENT_ID, googleButton, changeEmail, refreshUser, confirmsEmail, finishLink, signOut, resume as resumeAccount, cloudGet, cloudPut, syncInfo, setSync, friendList, ping, addFriend, acceptFriend, removeFriend, testerList, setTester, playerList, staffPlayer, staffRename, staffEmail, staffConfirm, staffBan, staffSignout, staffClearScores, staffAct, staffLog, myStaffActions, mailInfo, mailSend, mailCancel, giveRole, kick as kickPlayer, mute as mutePlayer, muteInfo, submitScore, topScores, clearScores, rank, ROLE_NAME, roleOf } from './account_v0.99.11.js';
-import { MODS, modById, doorOffers, CHARS, charById, charUnlocked, PERK, UPGRADES, upgCost, upgPoints, ACH, todayKey, dailySeed, mulberry, paintGoal } from './run_v0.99.11.js';
-import { parseChangelog, toHtml, highlights, newer, noteText } from './updates_v0.99.11.js';
+import { SUPPORT, support, hctx, buySupport, buyCharge, setSupport, useScan, slv, supById, supNextPrice, owned, deployTurret, launchStriker, updateSupport, floorChange, clearSupport } from './helpers_v0.99.11-r1.js';
+import { ABILITIES, abById, abNextPrice, abMax, AB } from './abilities_v0.99.11-r1.js';
+import { MUTATIONS, mutById, MUT_STEPS, nextStep, applyMuts, offers, MV, mutDesc, ROMAN, MAX_MLV } from './mutations_v0.99.11-r1.js';
+import { levelInfo, levelPerks, LEVEL_REWARDS, nextReward, XP_FOR, xpForFloor, ensureDaily, questById, markPlayed, streakXp, questTick, recordRun } from './meta_v0.99.11-r1.js';
+import { ACTIONS, NOBIND, setBinds, bindIn, rebind, keyLabel } from './controls_v0.99.11-r1.js';
+import { PLATFORM, allowed, enforce, sdkInit, sdkLoaded, playState, midAd, happy, audioGate, adBusy } from './platform_v0.99.11-r1.js';
+import * as NET from './net_v0.99.11-r1.js';
+import { account, staff, played, saveSig, progressSig, signIn, signUp, resendSignUp, sendMagicLink, sendReset, setPassword, signInWith, pickName, PROVIDERS, GOOGLE_CLIENT_ID, googleButton, changeEmail, refreshUser, confirmsEmail, finishLink, signOut, resume as resumeAccount, cloudGet, cloudPut, syncInfo, setSync, friendList, ping, addFriend, acceptFriend, removeFriend, testerList, setTester, playerList, staffPlayer, staffRename, staffEmail, staffConfirm, staffBan, staffSignout, staffClearScores, staffAct, staffLog, myStaffActions, mailInfo, mailSend, mailCancel, giveRole, kick as kickPlayer, mute as mutePlayer, muteInfo, submitScore, topScores, clearScores, rank, ROLE_NAME, roleOf } from './account_v0.99.11-r1.js';
+import { MODS, modById, doorOffers, CHARS, charById, charUnlocked, PERK, UPGRADES, upgCost, upgPoints, ACH, todayKey, dailySeed, mulberry, paintGoal } from './run_v0.99.11-r1.js';
+import { parseChangelog, toHtml, highlights, newer, noteText } from './updates_v0.99.11-r1.js';
 
 const $ = id => document.getElementById(id);
 const V3 = THREE.Vector3, lerp = THREE.MathUtils.lerp;
@@ -43,7 +43,7 @@ let frozenDrawn = false; // solo menus show one still frame (see the end of fram
 const stats = { kills: 0, fired: 0, hit: 0, heads: 0, earned: 0, bestStreak: 0 };
 const runXP = {};
 
-// version shown at the bottom of Settings, taken from this file's name (game_v0.99.11.js -> v0.97.0) so it can't go out of date
+// version shown at the bottom of Settings, taken from this file's name (game_v0.99.11-r1.js -> v0.97.0) so it can't go out of date
 const GAME_VERSION = (import.meta.url.match(/_(v\d+\.\d+\.\d+)(?:-r\d+)?\.js/) || [, 'dev'])[1]; // -r1, -r2…: a quiet re-release of the same version
 // ---------- settings (saved) ----------
 const SET_KEY = 'pastelSiegeSettings12';
@@ -2593,7 +2593,7 @@ function redeem(raw) {
   }
   if (code === 'SLOWMO') { cheats.slow = !cheats.slow; if (cheats.slow) cheatRun = true; SND.code(); return cheats.slow ? 'Slow motion ON: the whole game runs at half speed.' : 'Slow motion OFF.'; }
   if (code === 'BOUNCY') { cheats.bouncy = !cheats.bouncy; if (cheats.bouncy) cheatRun = true; SND.code(); return cheats.bouncy ? 'Bouncy ON: low gravity, huge jumps.' : 'Bouncy OFF.'; }
-  if (code === 'COMRADE') { const on = toggleTheme(); SND.code(); return on ? '☭ DEATH TO CAPITALISM! The whole game now belongs to the people. Russian is in Settings > Game. Type COMRADE again to go back.' : 'Back to pastel. The revolution is over.'; }
+  if (code === 'COMRADE') { if (themeOn()) return '☭ The revolution is already here, comrade. There is no going back.'; applyTheme(true); SND.code(); return '☭ DEATH TO CAPITALISM! The whole game now belongs to the people. Russian is in Settings > Game.'; }
   if (code === 'BOURGEOISIEPIG') { if (!themeOn()) return 'Nothing to undo: the game is already pastel.'; applyTheme(false); SND.code(); return 'Back to pastel. Capitalism wins this round.'; }
   if (code === 'CONFETTI') { cheats.confetti = !cheats.confetti; SND.code(); return cheats.confetti ? 'Confetti ON: bots pop into pastel confetti.' : 'Confetti OFF.'; }
   return `"${escH(String(raw).trim().toUpperCase())}" isn't a valid code.`;
@@ -3350,8 +3350,12 @@ function drawEsp() {
 }
 // the backtick key: on Australian/UK Mac keyboards it sits next to Z and the browser calls it IntlBackslash, not Backquote
 const admKey = e => e.code === 'Backquote' || e.code === 'IntlBackslash' || e.key === '`' || e.key === '~';
+// The STAFF page's player list and email form also show as tabs in the run panel: the same elements are moved in, then put back.
+const admHomes = {};
+function admBorrow(id, host) { const el = $(id); if (!el || !host) return; if (!admHomes[id]) admHomes[id] = { p: el.parentNode, next: el.nextSibling }; host.appendChild(el); }
+function admPark() { for (const id in admHomes) { const el = $(id), h = admHomes[id]; if (el && el.parentNode !== h.p) h.p.insertBefore(el, h.next); } }
 function closeAdmin() {
-  if (!admBox) return; admBox.remove(); admBox = null;
+  if (!admBox) return; admPark(); closeManage(); admBox.remove(); admBox = null;
   if (state === 'paused' && admWas === 'playing') { state = 'playing'; clock.getDelta(); lock(); }
 }
 function openAdmin() {
@@ -3360,10 +3364,11 @@ function openAdmin() {
   admWas = state; if (state === 'playing') { stopCooking(); state = 'paused'; trigger = adsHeld = false; for (const k in keys) keys[k] = false; document.exitPointerLock?.(); }
   admBox = document.createElement('div'); admBox.className = 'savebox admbox';
   const guest = NET.isGuest(), guns = WEAPONS.filter(w => w.admin || w.secret), full = account.mod; // bug testers only get staff guns and weather
-  const tabs = full ? [['cheats', 'Cheats'], ['guns', 'Staff guns'], ['world', 'Spawn & world'], ['weather', 'Weather']] : [['guns', 'Staff guns'], ['weather', 'Weather']];
+  const tabs = full ? [['cheats', 'Cheats'], ['guns', 'Staff guns'], ['world', 'Spawn & world'], ['weather', 'Weather'], ['players', 'Players'], ...(account.admin ? [['mail', 'Email everyone']] : [])] : [['guns', 'Staff guns'], ['weather', 'Weather']];
   if (!tabs.some(t => t[0] === admTab)) admTab = tabs[0][0];
   const solo = coop ? 'disabled title="Solo runs only"' : '', hostOnly = guest ? 'disabled title="Only the host can spawn bots"' : '';
   const body = () => {
+    if (admTab === 'players' || admTab === 'mail') return '<div id="admHost"></div>';
     if (admTab === 'guns') return `<p class="acnote">Click one to put it in your hands. They never show up in the shop or the armory.</p>
       <div class="admgrid">${guns.map(w => `<button class="admsw${cur()?.base.id === w.id ? ' on' : ''}" data-gun="${w.id}"><b>${w.name}</b><span>${w.desc}</span></button>`).join('')}</div>`;
     if (admTab === 'world') return `<div class="savebtns admacts">
@@ -3392,11 +3397,14 @@ function openAdmin() {
         <button class="admsw${adm.speed > 1 ? ' on' : ''}" data-speed><b>Speed ×${adm.speed}</b><span>Click to change (×1 to ×5)</span></button></div>`;
   };
   const draw = () => {
+    admPark();
     admBox.innerHTML = `<div class="savecard admcard"><h3>Staff panel <em class="adm">${ROLE_NAME[account.role] || 'STAFF'}</em></h3>
       <p class="acnote">Press \` or Esc to close. Anything you use here means this run will not give XP, badges or leaderboard spots.${coop ? ' In co-op only you get these, and the game keeps going while this is open.' : ''}</p>
       <div class="admtabs">${tabs.map(([k, n]) => `<button class="${admTab === k ? 'sel' : ''}" data-tab="${k}">${n}</button>`).join('')}</div>
       ${body()}
       <div class="savebtns admacts">${full ? '<button class="go ghost" data-act="off">ALL CHEATS OFF</button>' : ''}<button class="go ghost" data-act="close">CLOSE</button></div></div>`;
+    if (admTab === 'players') { admBorrow('adminBody', admBox.querySelector('#admHost')); loadAdminPage(); }
+    if (admTab === 'mail') { admBorrow('mailBlock', admBox.querySelector('#admHost')); loadMail(); }
     admBox.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { admTab = b.dataset.tab; SND.ui(); draw(); });
     admBox.querySelectorAll('[data-sw]').forEach(b => b.onclick = () => { adm[b.dataset.sw] = !adm[b.dataset.sw]; admApply(); SND.click(); draw(); });
     admBox.querySelector('[data-speed]')?.addEventListener('click', () => { adm.speed = adm.speed >= 5 ? 1 : adm.speed + 1; admApply(); SND.click(); draw(); });
@@ -3533,7 +3541,7 @@ function renderMailStatus() {
     ${I.jobs.length ? `<div class="mailjobs">${I.jobs.map(j => `<div><span><b>${escH(j.subject)}</b> · ${ago(new Date(j.created_at).getTime())}</span><span>${j.cancelled ? `stopped at ${j.sent} of ${j.total}` : j.sent >= j.total ? `sent to all ${j.total}` : `${j.sent} of ${j.total} sent`}${!j.cancelled && j.sent < j.total ? ` <button class="buy" data-mstop="${j.id}">STOP</button>` : ''}</span></div>`).join('')}</div>` : ''}` : ''}`;
   el.querySelectorAll('[data-mstop]').forEach(b => b.onclick = async () => { SND.ui(); try { await mailCancel(+b.dataset.mstop); } catch (e) { mailUI.err = e.message; } loadMail(); });
 }
-setInterval(() => { if (state === 'menu' && account.mod && $('panel-admin')?.classList.contains('on')) loadAdminPage(); }, 20000);
+setInterval(() => { if (account.mod && ((state === 'menu' && $('panel-admin')?.classList.contains('on')) || (admBox && admTab === 'players'))) loadAdminPage(); }, 20000);
 function renderAdminPage() {
   const el = $('adminBody'); if (!el) return;
   if (!account.mod) { el.innerHTML = '<p class="gnote">Only staff can see this page.</p>'; return; }
@@ -3571,6 +3579,7 @@ function renderAdminPage() {
     SND.ui(); b.disabled = true; const who = b.dataset.who; let room = b.dataset.join;
     try { const r = await playerList(); admPage.rows = r.rows; const p = r.rows.find(x => x.username === who); room = p && online(p) ? p.room || '' : ''; } catch (e) { }
     if (!room) { admPage.msg = `${who} isn't in a game right now (their run may have just ended).`; admPage.err = ''; return renderAdminPage(); }
+    if (admBox) { closeAdmin(); if (state !== 'menu') toMenu(); } // joining from the run panel leaves your own run first
     document.querySelector('#mnav [data-panel="friends"]').click();
     if (NET.net.on) NET.leave(true);
     $('mpJoinCode').value = room.replace('~', ''); NET.join(room, mpName(), true);
@@ -4047,7 +4056,7 @@ document.addEventListener('fullscreenchange', fsLabel); document.addEventListene
 if (!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen)) { $('fsBtn').hidden = true; $('pauseFs').hidden = true; }
 fsLabel(); menuTitle();
 // ---------- update notes: What's new on Play, the Updates page, and a box after each update ----------
-// CHANGELOG.md is the one place update notes are written (updates_v0.99.11.js reads it). The game fetches it fresh when it
+// CHANGELOG.md is the one place update notes are written (updates_v0.99.11-r1.js reads it). The game fetches it fresh when it
 // starts (the saved copy when offline), so a release shows its notes with no extra step. A problem with the notes can
 // only hide them: everything here is wrapped so it can never break the menu.
 const upd = { list: null, loading: false, seen: null, want: false, box: null, timer: 0 };

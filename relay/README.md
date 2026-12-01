@@ -2,7 +2,7 @@
 
 Players normally connect straight to each other. Some networks, like school Wi-Fi, block that. Players there connect through this relay instead.
 
-The relay runs on your homelab. A Cloudflare Tunnel makes it reachable as `wss://relay.pastelsiege.com` without opening any ports on your router. To the network it looks like an ordinary secure website. It only passes messages between players; the host's game still runs the game.
+The relay runs on your homelab. A Cloudflare Tunnel makes it reachable as `wss://relay.brandvogel.com` without opening any ports on your router. To the network it looks like an ordinary secure website. It only passes messages between players; the host's game still runs the game.
 
 ## Set it up
 
@@ -17,8 +17,8 @@ The relay runs on your homelab. A Cloudflare Tunnel makes it reachable as `wss:/
    It listens on `127.0.0.1:8080`, so only that machine and its tunnel can reach it.
 
    If you'd rather run the tunnel in Docker too, see the comment at the top of `docker-compose.yml`. Use only one tunnel connector for the same tunnel.
-4. **Check it.** Open `https://relay.pastelsiege.com` in a browser. It should say `Pastel Siege relay. 0 games open.`
-5. **Turn it on in the game.** `RELAY_URLS` near the top of `net_v*.js` lists the relay's addresses, tried in order (`wss://relay.brandvogel.com`, then `wss://relay.pastelsiege.com`). Each one is a public hostname on the same tunnel, pointing at `http://localhost:8080`. A new address also goes in `connect-src` in `vercel.json`.
+4. **Check it.** Open `https://relay.brandvogel.com` in a browser. It should say `Pastel Siege relay. 0 games open.`
+5. **Turn it on in the game.** `RELAY_URLS` near the top of `net_v*.js` lists the relay's addresses, tried in order (now just `wss://relay.brandvogel.com`). Its tunnel runs on another machine at home and points at this machine's home-network address, port 8080. A new address also goes in `connect-src` in `vercel.json`.
 
 ## Without Docker
 
