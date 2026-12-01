@@ -275,7 +275,7 @@ export const music = { level: 0, want: 0, vol: .55, on: false };
 let mBus, layers, step = 0, nextT = 0, timer = null, prog = 0;
 function musicInit() {
   ac(); if (mBus) return;
-  mBus = A.createGain(); mBus.gain.value = music.vol * .5; mBus.connect(master);
+  mBus = A.createGain(); mBus.gain.value = music.muted ? 0 : music.vol * .5; mBus.connect(master);
   layers = ['pad', 'keys', 'hat', 'kick', 'bass', 'snare', 'arp', 'lead'].reduce((o, k) => { const g = A.createGain(); g.gain.value = 0; g.connect(mBus); o[k] = g; return o; }, {});
 }
 const LAYER_LEVEL = { pad: 0, keys: 0, hat: 1, kick: 1, bass: 1, snare: 2, arp: 2, lead: 3 };
@@ -310,7 +310,9 @@ function tick() {
 export function musicStart() { musicInit(); if (music.on) return; music.on = true; nextT = A.currentTime + .1; setLayers(); timer = setInterval(tick, 30); }
 export function musicLevel(n) { music.want = n; }
 export function musicSong(n) { const s = SONGS[(n - 1) % SONGS.length]; if (s !== song) { song = s; prog = 0; } }
-export function setMusicVolume(v) { music.vol = v; if (mBus) mBus.gain.setTargetAtTime(v * .5, A.currentTime, .1); }
+export function setMusicVolume(v) { music.vol = v; if (mBus) mBus.gain.setTargetAtTime(music.muted ? 0 : v * .5, A.currentTime, .1); }
+// the COMRADE theme plays its own recording instead of the synth score
+export function musicMute(on) { music.muted = !!on; if (mBus) mBus.gain.setTargetAtTime(on ? 0 : music.vol * .5, A.currentTime, .2); }
 
 // all weather sound goes through one filter: under a roof it's muffled and quieter, like hearing rain from indoors
 let ambBus = null, ambLp = null, stepSurf = '';

@@ -1,9 +1,9 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js';
-import { makeBuilder } from './mapgen_v0.99.10-r1.js';
-import { Nav } from './nav_v0.99.10-r1.js';
-import { SND, ac, sfx } from './audio_v0.99.10-r1.js';
-import { makeEnv } from './gunkit_v0.99.10-r1.js';
-import { surfaces, ground, normalFrom, RELIEF } from './textures_v0.99.10-r1.js';
+import { makeBuilder } from './mapgen_v0.99.10-r2.js';
+import { Nav } from './nav_v0.99.10-r2.js';
+import { SND, ac, sfx } from './audio_v0.99.10-r2.js';
+import { makeEnv } from './gunkit_v0.99.10-r2.js';
+import { surfaces, ground, normalFrom, RELIEF } from './textures_v0.99.10-r2.js';
 export { THREE, SND, ac, sfx };
 
 export const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -447,6 +447,7 @@ export function loadMap(def) {
   if (extras) { extras.matrixAutoUpdate = true; extras.traverse(o => { o.matrixAutoUpdate = true; }); } // doors swing, so they keep updating
   setNight(false);
   clearFx();
+  themeFx.group = mapGroup; try { themeFx.onMap?.(mapGroup); } catch (e) { console.warn('theme', e); }
 }
 
 // ---------- surface detail ----------
@@ -983,8 +984,14 @@ export function clearFx() {
 const skyGeo = new THREE.SphereGeometry(300, 32, 16);
 const sky = new THREE.Mesh(skyGeo, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, fog: false, depthWrite: false }));
 sky.renderOrder = -10; sky.frustumCulled = false; scene.add(sky);
+// the secret COMRADE theme (theme_v….js): a red and gold sky and haze, and a hook after every map load
+export const themeFx = { on: false, onMap: null, last: [0x9cc5d6, false], fog: new THREE.Color(0xd8452b), group: null };
 export function setSky(bg, night = false) {
-  const base = new THREE.Color(bg), top = night ? base.clone() : base.clone().lerp(new THREE.Color(0x9cc5d6), .45), horizon = base.clone(); // horizon matches the fog so distant ground blends in
+  themeFx.last = [bg, night];
+  let red = false;
+  if (themeFx.on) { const hsl = new THREE.Color(bg).getHSL({ h: 0, s: 0, l: 0 }); red = night || hsl.l < .22 ? 'night' : 'day'; themeFx.fog.set(red === 'night' ? 0x3a0a08 : 0xd8452b); bg = themeFx.fog.getHex(); }
+  const base = new THREE.Color(bg), horizon = base.clone(); // horizon matches the fog so distant ground blends in
+  const top = red ? new THREE.Color(red === 'night' ? 0x6b0f0f : 0xffc93c) : night ? base.clone() : base.clone().lerp(new THREE.Color(0x9cc5d6), .45);
   const pos = skyGeo.attributes.position, cols = new Float32Array(pos.count * 3), c = new THREE.Color();
   for (let i = 0; i < pos.count; i++) { const h = pos.getY(i) / 300; c.copy(h > 0 ? horizon.clone().lerp(top, Math.min(1, h * 1.6)) : horizon.clone().lerp(base, Math.min(1, -h * 4))); cols.set([c.r, c.g, c.b], i * 3); }
   skyGeo.setAttribute('color', new THREE.BufferAttribute(cols, 3));
@@ -996,6 +1003,7 @@ const motes = new THREE.Points(moteGeo, new THREE.PointsMaterial({ color: 0xfffa
 motes.frustumCulled = false; scene.add(motes);
 let atmosT = 0;
 export function updateAtmos(dt) {
+  if (themeFx.on) { if (scene.fog) scene.fog.color.copy(themeFx.fog); if (scene.background?.isColor) scene.background.copy(themeFx.fog); }
   atmosT += dt; sky.position.copy(camera.position); driftClouds(dt); updateWeather(dt);
   if (!motes.visible || fxSettings.lite < .5) return;  // Potato and night skip the drifting dust
   const p = camera.position;
