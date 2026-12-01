@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.99.9
+
+- **News by email**: the Pastel Siege team can now send news, like a new address or a big update, straight to the
+  email on your account.
+
 ## v0.99.8
 
 - **Co-op connections hold on better**: if the backup connection behind a co-op game drops, the game quietly opens it

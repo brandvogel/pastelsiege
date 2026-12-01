@@ -1,8 +1,8 @@
 // First-person gun models. Each returns anchor points (grip, fore hand, mag well, sight line) so hands and attachments line up.
-import { kit, materials, frontPost, rearSight, redDot, holo, acog, scope, birdcage, slantBrake, arms } from './gunkit_v0.99.8.js';
-import { applySkin } from './skins_v0.99.8.js';
-import { pistol, revolver, minigun, launcher, railgun, doubleBarrel } from './models2_v0.99.8.js';
-export { makeEnv } from './gunkit_v0.99.8.js';
+import { kit, materials, frontPost, rearSight, redDot, holo, acog, scope, birdcage, slantBrake, arms } from './gunkit_v0.99.9.js';
+import { applySkin } from './skins_v0.99.9.js';
+import { pistol, revolver, minigun, launcher, railgun, doubleBarrel } from './models2_v0.99.9.js';
+export { makeEnv } from './gunkit_v0.99.9.js';
 
 // L receiver length, H height, B barrel, up upper style, hg handguard, st stock, mg magazine, mz muzzle device, irons [front, rear]
 const S = {

@@ -310,6 +310,14 @@ export const removeFriend = id => call(`/rest/v1/friends?or=(and(a.eq.${id},b.eq
 // ---------- bug testers (only the admin can change who's a tester; the database checks that, not the game) ----------
 export const testerList = () => call('/rest/v1/profiles?is_tester=eq.true&select=username&order=username', { auth: true }).then(r => (r || []).map(x => x.username));
 // every account, newest first, for the admin page. ready = false means the tester setup script hasn't been run yet
+// "Email everyone" (admins): docs/email-everyone.sql. A missing function means that SQL hasn't been run yet.
+const mailRpc = async (fn, body) => {
+  try { return await call('/rest/v1/rpc/' + fn, { method: 'POST', auth: true, body }); }
+  catch (e) { throw new Error(/could not find the function|PGRST202|does not exist/i.test(e.message || '') ? 'Email sending isn\'t set up yet: run docs/email-everyone.sql in Supabase.' : (e.message || 'Something went wrong.')); }
+};
+export const mailInfo = () => mailRpc('admin_mail_info', {});
+export const mailSend = (m, test) => mailRpc('admin_mail_send', { subject: m.subject, html: m.html, txt: m.text, test: !!test });
+export const mailCancel = job => mailRpc('admin_mail_cancel', { job });
 export async function playerList() {
   // admin_players() also says who's online and who's hosting (with their co-op code); only the admin may call it
   try { return { ready: true, live: true, rows: (await call('/rest/v1/rpc/admin_players', { method: 'POST', auth: true, body: {} })) || [] }; } catch (e) { }
