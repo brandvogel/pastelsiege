@@ -1,8 +1,8 @@
 // First-person gun models. Each returns anchor points (grip, fore hand, mag well, sight line) so hands and attachments line up.
-import { kit, materials, frontPost, rearSight, redDot, holo, acog, scope, birdcage, slantBrake, arms } from './gunkit_v0.99.12-r1.js';
-import { applySkin } from './skins_v0.99.12-r1.js';
-import { pistol, revolver, minigun, launcher, railgun, doubleBarrel } from './models2_v0.99.12-r1.js';
-export { makeEnv } from './gunkit_v0.99.12-r1.js';
+import { kit, materials, frontPost, rearSight, redDot, holo, acog, scope, birdcage, slantBrake, arms } from './gunkit_v0.99.13.js';
+import { applySkin } from './skins_v0.99.13.js';
+import { pistol, revolver, minigun, launcher, railgun, doubleBarrel } from './models2_v0.99.13.js';
+export { makeEnv } from './gunkit_v0.99.13.js';
 
 // L receiver length, H height, B barrel, up upper style, hg handguard, st stock, mg magazine, mz muzzle device, irons [front, rear]
 const S = {
@@ -74,8 +74,8 @@ export function buildGun(THREE, w, skin) {
   else if (kind === 'launcher') launcher(THREE, K, M, w, o);
   else if (kind === 'rail') railgun(THREE, K, M, w, o);
   else if (kind === 'double') doubleBarrel(THREE, K, M, w, o);
-  else if (S[w.id]?.bull) bullpup(THREE, K, M, w, o, S[w.id].bull);
-  else longGun(THREE, K, M, w, o, S[w.id] || S.viper);
+  else if (S[w.model.like || w.id]?.bull) bullpup(THREE, K, M, w, o, S[w.model.like || w.id].bull);
+  else longGun(THREE, K, M, w, o, S[w.model.like || w.id] || S.viper);
   o.K = K; o.M = M;
   return o;
 }
@@ -263,6 +263,16 @@ export function decorateGun(THREE, view, w) {
   const AL = { monolith: "suppressor", tankbrake: "brake", duckbill: "choke", ported: "comp", heavybarrel: "longbarrel", fluted: "match", rapid: "match", stubby: "vgrip", handstop: "agrip", jungle: "extmag", bigmag: "extmag", tacstock: "heavystock", recoilpad: "cheek", brace: "lightstock" };
   const a = {}; for (const k in w.att || {}) a[k] = AL[w.att[k]] || w.att[k];
   const K = view.K, M = view.M, by = view.boreY, f = view.fore, mg = view.mag, bk = view.back ?? .1;
+  if (w.melee) { // melee parts ride on the weapon itself, so they swing with it
+    const on = view.inner; if (!on) return;
+    const part = (geo, m, y) => { const p = new THREE.Mesh(geo, m); p.position.y = y; on.add(p); return p; };
+    const paint = (c, k = 0) => new THREE.MeshStandardMaterial({ color: c, roughness: .45, metalness: .3, emissive: k ? c : 0, emissiveIntensity: k });
+    if (a.edge) for (let i = 0; i < 3; i++) { const p = part(new THREE.ConeGeometry(.008, .05, 6), a.edge === 'honed' ? M.metal : M.brass, .1 + i * .035); p.position.z = -.024; p.rotation.x = -1.2; }
+    if (a.haft) part(new THREE.CylinderGeometry(.022, .022, .03, 16), a.haft === 'spring' ? M.brass : M.metal, -.078);
+    if (a.wrap) for (let i = 0; i < 4; i++) part(new THREE.TorusGeometry(.018, .0027, 6, 16), a.wrap === 'leatherwrap' ? paint(0xd6453d) : paint(0xcfb58a), -.045 + i * .022).rotation.x = Math.PI / 2;
+    if (a.core) part(new THREE.SphereGeometry(.018, 12, 10), paint({ embercore: 0xff7a2a, frostcore: 0x9fdcff, voltcore: 0x7dd3ff, boomcore: 0xffc83d, bloodcore: 0xe0457b }[a.core] || 0xffffff, 2.6), .062).position.x = .018;
+    return;
+  }
   if (a.barrel === 'longbarrel') { K.lathe([[.0095, view.muzzleZ + .01], [.0095, view.muzzleZ - .12]], M.metal, 0, by, 18); view.muzzleZ -= .12; }
   else if (a.barrel === 'match') K.lathe([[.012, view.muzzleZ + .05], [.0125, view.muzzleZ + .04], [.0125, view.muzzleZ + .01]], M.brass, 0, by, 18);
   const m0 = view.muzzleZ;
@@ -357,6 +367,23 @@ function meleeModel(THREE, K0, M, w, o) {
     blade([[.02, .58], [.02, .7], [-.05, .69], [-.13, .76], [-.15, .6], [-.13, .53], [-.05, .6]], .014, M.body);
     blade([[-.13, .76], [-.152, .768], [-.168, .6], [-.15, .6]], .004);
     blade([[.02, .6], [.12, .63], [.13, .645], [.02, .67]], .012, M.dark);
+  } else if (st === 'spear') { // a long shaft with a leaf-shaped head
+    K.cyl(.012, .86, 0, .34, 0, M.acc, 14, 'y'); K.cyl(.015, .12, 0, -.02, 0, M.rubber, 14, 'y'); K.cyl(.018, .035, 0, .77, 0, M.dark, 14, 'y');
+    blade([[.008, .78], [.034, .83], [.022, .9], [0, .98], [-.022, .9], [-.034, .83], [-.008, .78]], .008, M.body);
+    K.box(.003, .16, .012, 0, .87, 0, M.metal);
+  } else if (st === 'mace') { // steel haft, a core and six flanges
+    K.cyl(.013, .38, 0, .14, 0, M.acc, 14, 'y'); K.cyl(.016, .11, 0, -.01, 0, M.rubber, 14, 'y'); K.cyl(.03, .12, 0, .39, 0, M.body, 18, 'y');
+    for (let i = 0; i < 3; i++) { const a = i / 3 * Math.PI; K.box(.1, .09, .008, 0, .39, 0, M.metal).rotation.y = a; }
+    K.sphere(.018, 0, .46, 0, M.dark);
+  } else if (st === 'cleaver') {
+    K.cyl(.015, .11, 0, -.008, 0, M.acc, 16, 'y', .017); K.box(.034, .012, .026, 0, .052, 0, M.dark);
+    blade([[.012, .06], [.016, .26], [-.07, .27], [-.085, .25], [-.085, .09], [-.02, .06]], .007, M.body);
+  } else if (st === 'pan') {
+    K.cyl(.011, .2, 0, .05, 0, M.acc, 14, 'y'); K.cyl(.085, .02, 0, .24, 0, M.body, 28, 'x'); K.torus(.083, .006, .012, .24, 0, M.metal, Math.PI * 2, 'x');
+  } else if (st === 'glow') { // a hilt and a blade of light
+    K.cyl(.016, .18, 0, .02, 0, M.acc, 18, 'y'); K.cyl(.021, .014, 0, .115, 0, M.metal, 18, 'y'); K.cyl(.019, .02, 0, -.075, 0, M.brass, 16, 'y');
+    const lit = new THREE.MeshStandardMaterial({ color: w.model.color, emissive: w.model.color, emissiveIntensity: 2.4, roughness: .3 });
+    K.cyl(.0105, .66, 0, .455, 0, lit, 14, 'y'); K.sphere(.0105, 0, .785, 0, lit);
   } else { // scythe
     K.cyl(.013, .95, 0, .41, 0, M.acc, 14, 'y'); K.cyl(.02, .03, 0, .87, 0, M.dark, 14, 'y');
     blade([[.01, .86], [-.06, .9], [-.22, .9], [-.42, .8], [-.26, .84], [-.08, .84], [.0, .82]], .006, M.body);

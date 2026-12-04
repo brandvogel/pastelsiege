@@ -365,6 +365,53 @@ WEAPONS.push(
   W({ ...MEL, id: 'fireaxe', name: 'Fire Axe', price: 1900, dmg: 175, rpm: 60, reach: 3.1, arc: .7, cleave: 4, back: 2, knock: 20, mobility: .98, draw: .45, two: true,
     model: { kind: 'melee', style: 'fireaxe', color: 0xd6453d, accent: 0xb5734a } }),
 );
+WEAPONS.push(
+  W({ ...MEL, id: 'spear', name: 'Boarding Spear', price: 1400, dmg: 115, rpm: 85, reach: 4.4, arc: .35, cleave: 3, back: 2, lunge: 3, draw: .4, two: true,
+    model: { kind: 'melee', style: 'spear', color: 0xc9ced6, accent: 0x8a5a3a } }),
+  W({ ...MEL, id: 'mace', name: 'Flanged Mace', price: 1700, dmg: 150, rpm: 70, reach: 2.8, arc: .65, cleave: 3, back: 1.5, knock: 24, stun: .6, mobility: 1.02, draw: .4,
+    model: { kind: 'melee', style: 'mace', color: 0x6d7280, accent: 0x5b4a3a } }),
+  W({ ...MEL, id: 'cleaver', name: 'Butcher Cleaver', price: 1100, dmg: 105, rpm: 105, reach: 2.4, arc: .7, cleave: 2, back: 2.5, heal: 2, draw: .28,
+    model: { kind: 'melee', style: 'cleaver', color: 0xd9dde3, accent: 0x7a3b2e } }),
+  W({ ...MEL, id: 'pan', name: 'Frying Pan', price: 700, dmg: 72, rpm: 115, reach: 2.5, arc: .75, cleave: 2, back: 1.5, knock: 26, stun: .35, draw: .28,
+    model: { kind: 'melee', style: 'pan', color: 0x3a3d47, accent: 0x2b2d42 } }),
+  W({ ...MEL, id: 'glowblade', name: 'Glow Blade', price: 4200, dmg: 165, rpm: 125, reach: 3.4, arc: .8, cleave: 5, back: 2, lunge: 5, draw: .35, two: true,
+    model: { kind: 'melee', style: 'glow', color: 0x7dffe0, accent: 0x3d405b } }),
+  // ---- unique melee: unlocked by playing or found in a chest (see uniques_v*.js)
+  W({ ...MEL, id: 'starfall', name: 'Starfall Blade', unique: true, stat: 'wardens', goal: 5, how: 'Beat 5 floor bosses', price: 3600, dmg: 150, rpm: 120, reach: 3.5, arc: .85, cleave: 5, back: 2.5, lunge: 6, innate: ['arc'], draw: .3, two: true,
+    model: { kind: 'melee', style: 'glow', color: 0x8fb8ff, accent: 0xd4a73a } }),
+  W({ ...MEL, id: 'frostspear', name: 'Icicle Lance', unique: true, stat: 'floor', goal: 10, how: 'Reach floor 10', price: 3200, dmg: 155, rpm: 90, reach: 4.7, arc: .4, cleave: 5, back: 2, lunge: 4, innate: ['cryo'], draw: .35, two: true,
+    model: { kind: 'melee', style: 'spear', color: 0xbfe8ff, accent: 0x5b7fa6 } }),
+  W({ ...MEL, id: 'dragonmaul', name: 'Dragon Maul', unique: true, stat: 'titans', goal: 1, how: 'Beat a Titan', price: 4800, dmg: 290, rpm: 48, reach: 3.3, arc: .75, cleave: 6, back: 1.5, knock: 42, slam: true, innate: ['incendiary'], mobility: .95, draw: .5, two: true,
+    model: { kind: 'melee', style: 'sledge', color: 0xb5372b, accent: 0xd4a73a } }),
+);
+// ---- unique guns: the same deal
+WEAPONS.push(
+  W({ id: 'sunburst', name: 'Sunburst AR', unique: true, stat: 'kills', goal: 500, how: 'Get 500 kills', cat: 'Rifle', slot: 'primary', price: 4200, dmg: 38, rpm: 720, modes: ['auto', 'burst'], mag: 40, reserve: 200, reload: 2.1,
+    hip: .028, ads: .003, bloom: .004, recoilV: .016, recoilH: .006, range: 55, falloff: 130, scope: 'holo', zoom: 52, innate: ['incendiary'], snd: S(420, 90, .6, .11), model: { kind: 'rifle', like: 'kestrel', color: 0xf2a33d, accent: 0xd6453d } }),
+  W({ id: 'lullaby', name: 'Lullaby DMR', unique: true, stat: 'heads', goal: 200, how: 'Land 200 headshots', cat: 'Marksman', slot: 'primary', price: 4600, dmg: 74, head: 2.6, rpm: 300, modes: ['semi'], mag: 20, reserve: 80, reload: 2.3,
+    hip: .04, ads: .001, bloom: .015, recoilV: .032, recoilH: .006, range: 90, falloff: 180, minMult: .85, scope: '4x', zoom: 17, innate: ['cryo'], quiet: true, snd: S(190, 60, .3, .14), model: { kind: 'long', like: 'hawkeye', color: 0x9b8cff, accent: 0xfffaf0 } }),
+  W({ id: 'gumball', name: 'Gumball SMG', unique: true, stat: 'doors', goal: 10, how: 'Go through 10 elevator doors', cat: 'SMG', slot: 'primary', price: 3000, dmg: 24, rpm: 1000, modes: ['auto', 'burst'], mag: 45, reserve: 225, reload: 1.7,
+    hip: .02, ads: .007, bloom: .003, recoilV: .007, recoilH: .004, range: 28, falloff: 60, scope: 'dot', zoom: 56, innate: ['ricochet'], mobility: 1.02, snd: S(760, 200, .3, .06), model: { kind: 'smg', like: 'hornet', color: 0xff8fc7, accent: 0x7dd3ff } }),
+  W({ id: 'confetti', name: 'Confetti Cannon', unique: true, stat: 'paints', goal: 3, how: 'Fill the paint meter 3 times', cat: 'Shotgun', slot: 'primary', price: 4000, pellets: 9, dmg: 16, head: 1.5, rpm: 140, modes: ['semi'], mag: 8, reserve: 48, reload: 2.6,
+    hip: .062, ads: .048, bloom: 0, recoilV: .055, kick: 1.1, range: 11, falloff: 30, minMult: .25, innate: ['volatile'], zoom: 62, snd: S(180, 50, .95, .3), model: { kind: 'shotgun', like: 'storm', color: 0x7bd8b5, accent: 0xff8fab, mag: 'drum' } }),
+  W({ id: 'fortune', name: 'Fortune .44', unique: true, stat: 'chests', goal: 3, how: 'Open 3 treasure chests', cat: 'Pistol', slot: 'secondary', price: 2400, dmg: 105, head: 2.4, rpm: 160, modes: ['semi'], mag: 8, chamber: false, reserve: 48, reload: 1.9,
+    hip: .018, ads: .0018, bloom: .025, recoilV: .05, recoilH: .008, kick: 1, zoom: 58, range: 55, innate: ['vampire'], snd: S(240, 40, .85, .24), model: { kind: 'revolver', color: 0xd4a73a, accent: 0xfff1c0 } }),
+);
+Object.assign(DESC, {
+  spear: 'Very long thrusts that punch through 3 bots in a line.',
+  mace: 'Heavy flanged head. Staggers whatever it hits.',
+  cleaver: 'Short, nasty chops that heal you a little.',
+  pan: 'Bonk. Knocks bots back and dazes them.',
+  glowblade: 'A blade of light: fast, wide and it lunges.',
+  starfall: 'UNIQUE. Every hit arcs lightning into nearby bots.',
+  frostspear: 'UNIQUE. A huge reach, and everything it touches slows to a crawl.',
+  dragonmaul: 'UNIQUE. Slams the ground and sets bots alight.',
+  sunburst: 'UNIQUE. A rifle that sets bots on fire.',
+  lullaby: 'UNIQUE. Silenced marksman rifle that slows what it hits.',
+  gumball: 'UNIQUE. Bullets bounce off walls into bots.',
+  confetti: 'UNIQUE. A shotgun whose kills go off like fireworks.',
+  fortune: 'UNIQUE. A golden revolver that heals you on kills.',
+});
 Object.assign(DESC, {
   knife: 'Free in every run. Quick stabs, and triple damage from behind.',
   machete: 'Wide chop that hits up to 3 bots at once.',
@@ -474,6 +521,11 @@ export function drawSilhouette(cv, w) {
     if (st === 'bat') { R(.05, -.05, .7, .1, body); R(.75, -.025, .25, .05, acc); return; }
     if (st === 'sledge') { R(.05, -.12, .16, .24, body); R(.21, -.02, .7, .04, acc); return; }
     if (st === 'scythe') { R(.05, -.16, .06, .36, body, -.5); R(.08, -.02, .85, .035, acc); return; }
+    if (st === 'spear') { R(.0, -.015, .85, .03, acc); R(.85, -.055, .2, .11, body, 0); return; }
+    if (st === 'mace') { R(.05, -.13, .18, .26, body); R(.23, -.025, .65, .05, acc); return; }
+    if (st === 'cleaver') { R(.05, -.12, .38, .2, body); R(.43, -.025, .3, .06, acc); return; }
+    if (st === 'pan') { R(.05, -.16, .34, .3, body); R(.39, -.025, .45, .05, acc); return; }
+    if (st === 'glow') { R(.02, -.025, .75, .05, body); R(.77, -.08, .04, .16, ink); R(.81, -.035, .22, .07, acc); return; }
     if (st === 'claws') { for (let i = 0; i < 3; i++) R(.1, -.07 + i * .05, .35, .02, body, -.15); R(.45, -.08, .2, .16, acc); return; }
     R(.05, -.04, bl, .07, body); R(.05 + bl, -.07, .03, .14, ink); R(.08 + bl, -.03, st === 'katana' ? .3 : .2, .06, acc); return; }
   R(0, -H * .3, B, m.kind === 'launcher' ? .12 : .035, m.kind === 'rail' ? '#4fd1c5' : ink);

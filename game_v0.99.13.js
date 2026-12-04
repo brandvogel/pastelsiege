@@ -1,31 +1,37 @@
 import { uiFont, THREE, renderer, scene, camera, world, loadMap, resolveCircle, groundAt, ceilingAt, lineOfSight, boxAt, insideSolid, openPoint, clamp, rand,
-  tracer, beam, sparks, shell, decal, smoke, explosionFx, flashLight, updateFx, updateAtmos, fxSettings, SND, ac, setQuality, SUN_DIR, setWeather, lightningBolt, skyFlash, WEATHER, underCover, rayWall, collidersNear, followShadow, updatePads, updateEdges, setNight, followGlow, setResScale, getResScale, setResPct, renderPct, QUALITY, quality, IS_MAC, RETINA, DEV, liteMats, WXU, WX_OPT, refreshWeather, arc, hitBreakable, blastBreakables, breakByIndex, onBreak, updateExtras, stepSplash, footprint, slideMark, APPLE_SI, CHIP, goreBurst, gibs, splat, bloodColor } from './world_v0.99.12-r1.js';
-import { setVolume, musicStart, musicLevel, musicSong, setMusicVolume, at3, setListener, audioSettings, setAmbience, ambienceLevel, ambienceTick, ambienceCover, setStepSurface, audioClock } from './audio_v0.99.12-r1.js';
-import { makePost } from './post_v0.99.12-r1.js';
-import { buildMail, BLANK as MAIL_BLANK } from './mail_v0.99.12-r1.js';
-import { themeOn, applyTheme, ruRow } from './theme_v0.99.12-r1.js';
-import { XH_STYLES, XH_COLORS, XH_DEFAULT, XH_PRESETS, mountCrosshair, spreadCrosshair, crosshairSVG, crosshairCode, parseCrosshair } from './crosshair_v0.99.12-r1.js';
-import { generateMap } from './mapgen_v0.99.12-r1.js';
-import { byId, WEAPONS, drawSilhouette, PIP_TIERS, applyPipTier } from './weapons_v0.99.12-r1.js';
-import { buildGun, addArms, decorateGun, makeEnv } from './models_v0.99.12-r1.js';
-import { muzzleFlash, mergeChildren } from './gunkit_v0.99.12-r1.js';
-import { prepare as vmPrepare, reloadPose, flourishPose, FLOURISH, dropMag, updateMags, clearMags, makeHandShell, reloadTier, RELOAD_SPEED } from './vmanim_v0.99.12-r1.js';
-import { Bot, bots, ctx, guardProps, updateShots, clearBots, updateDebris, updateLOD, TYPES, SPAWN_EXTRA, mates, botByNid, ghostBolt, puppetStep, laserOf as botLaser } from './bots_v0.99.12-r1.js';
-import { Shop, compareBars, fineStats, ttk } from './shop_v0.99.12-r1.js';
-import { computeWeapon, attById, SLOT_NAMES, LASER_COLS, LASER_LV, laserCol } from './attachments_v0.99.12-r1.js';
-import { SKINS, skinById, prog, saveProg, sealSave, openSave, dropSave, tamper, levelOf, gunLevel, applyLevel, xpForLevel, MAX_LEVEL, TIER_COL } from './skins_v0.99.12-r1.js';
-import { CHARMS, charmById, buildCharm, updateCharm } from './charms_v0.99.12-r1.js';
+  tracer, beam, sparks, shell, decal, smoke, explosionFx, flashLight, updateFx, updateAtmos, fxSettings, SND, ac, setQuality, SUN_DIR, setWeather, lightningBolt, skyFlash, WEATHER, underCover, rayWall, collidersNear, followShadow, updatePads, updateEdges, setNight, followGlow, setResScale, getResScale, setResPct, renderPct, QUALITY, quality, IS_MAC, RETINA, DEV, liteMats, WXU, WX_OPT, refreshWeather, arc, hitBreakable, blastBreakables, breakByIndex, onBreak, updateExtras, stepSplash, footprint, slideMark, APPLE_SI, CHIP, goreBurst, gibs, splat, bloodColor } from './world_v0.99.13.js';
+import { setVolume, musicStart, musicLevel, musicSong, setMusicVolume, at3, setListener, audioSettings, setAmbience, ambienceLevel, ambienceTick, ambienceCover, setStepSurface, audioClock } from './audio_v0.99.13.js';
+import { makePost } from './post_v0.99.13.js';
+import { buildMail, BLANK as MAIL_BLANK } from './mail_v0.99.13.js';
+import { themeOn, applyTheme, ruRow } from './theme_v0.99.13.js';
+import { XH_STYLES, XH_COLORS, XH_DEFAULT, XH_PRESETS, mountCrosshair, spreadCrosshair, crosshairSVG, crosshairCode, parseCrosshair } from './crosshair_v0.99.13.js';
+import { generateMap, MAP_NAMES, seedFor } from './mapgen_v0.99.13.js';
+import { BANANA_GUNS, bananaPetting, bananaReady, pickMul, spawnBanana, clearBanana, updateBanana, bananaPrompt, spinWheel, clearWheel } from './banana_v0.99.13.js';
+import { COURSES, courseById, rangeMap, makeCourse, tickCourse, rangeRay, targets, courseShot, courseHit, courseMiss, courseHud, clearTargets, updateTargets, fmtResult, better, RANGE_SQL } from './range_v0.99.13.js';
+import { byId, WEAPONS, drawSilhouette, PIP_TIERS, applyPipTier } from './weapons_v0.99.13.js';
+import { buildGun, addArms, decorateGun, makeEnv } from './models_v0.99.13.js';
+import { muzzleFlash, mergeChildren } from './gunkit_v0.99.13.js';
+import { prepare as vmPrepare, reloadPose, flourishPose, FLOURISH, dropMag, updateMags, clearMags, makeHandShell, reloadTier, RELOAD_SPEED } from './vmanim_v0.99.13.js';
+import { Bot, bots, ctx, guardProps, updateShots, clearBots, updateDebris, updateLOD, TYPES, SPAWN_EXTRA, mates, botByNid, ghostBolt, puppetStep, laserOf as botLaser } from './bots_v0.99.13.js';
+import { Shop, compareBars, fineStats, ttk } from './shop_v0.99.13.js';
+import { computeWeapon, attById, SLOT_NAMES, LASER_COLS, LASER_LV, laserCol } from './attachments_v0.99.13.js';
+import { SKINS, skinById, prog, saveProg, sealSave, openSave, dropSave, tamper, levelOf, gunLevel, applyLevel, xpForLevel, MAX_LEVEL, TIER_COL } from './skins_v0.99.13.js';
+import { CHARMS, charmById, buildCharm, updateCharm } from './charms_v0.99.13.js';
 prog.charms = prog.charms || ['none']; prog.charmOf = prog.charmOf || {};
-import { SUPPORT, support, hctx, buySupport, buyCharge, setSupport, useScan, slv, supById, supNextPrice, owned, deployTurret, launchStriker, updateSupport, floorChange, clearSupport } from './helpers_v0.99.12-r1.js';
-import { ABILITIES, abById, abNextPrice, abMax, AB } from './abilities_v0.99.12-r1.js';
-import { MUTATIONS, mutById, MUT_STEPS, nextStep, applyMuts, offers, MV, mutDesc, ROMAN, MAX_MLV } from './mutations_v0.99.12-r1.js';
-import { levelInfo, levelPerks, LEVEL_REWARDS, nextReward, XP_FOR, xpForFloor, ensureDaily, questById, markPlayed, streakXp, questTick, recordRun } from './meta_v0.99.12-r1.js';
-import { ACTIONS, NOBIND, setBinds, bindIn, rebind, keyLabel } from './controls_v0.99.12-r1.js';
-import { PLATFORM, allowed, enforce, sdkInit, sdkLoaded, playState, midAd, happy, audioGate, adBusy } from './platform_v0.99.12-r1.js';
-import * as NET from './net_v0.99.12-r1.js';
-import { account, staff, played, saveSig, progressSig, signIn, signUp, resendSignUp, sendMagicLink, sendReset, setPassword, signInWith, pickName, PROVIDERS, GOOGLE_CLIENT_ID, googleButton, changeEmail, refreshUser, confirmsEmail, finishLink, signOut, resume as resumeAccount, cloudGet, cloudPut, syncInfo, setSync, friendList, ping, addFriend, acceptFriend, removeFriend, testerList, setTester, playerList, staffPlayer, staffRename, staffEmail, staffConfirm, staffBan, staffSignout, staffClearScores, staffAct, staffLog, myStaffActions, mailInfo, mailSend, mailCancel, giveRole, kick as kickPlayer, mute as mutePlayer, muteInfo, submitScore, topScores, clearScores, rank, ROLE_NAME, roleOf } from './account_v0.99.12-r1.js';
-import { MODS, modById, doorOffers, CHARS, charById, charUnlocked, PERK, UPGRADES, upgCost, upgPoints, ACH, todayKey, dailySeed, mulberry, paintGoal } from './run_v0.99.12-r1.js';
-import { parseChangelog, toHtml, highlights, newer, noteText } from './updates_v0.99.12-r1.js';
+import { SUPPORT, support, hctx, buySupport, buyCharge, setSupport, useScan, slv, supById, supNextPrice, owned, deployTurret, launchStriker, updateSupport, floorChange, clearSupport } from './helpers_v0.99.13.js';
+import { ABILITIES, abById, abNextPrice, abMax, AB } from './abilities_v0.99.13.js';
+import { MUTATIONS, mutById, MUT_STEPS, nextStep, applyMuts, offers, MV, mutDesc, ROMAN, MAX_MLV } from './mutations_v0.99.13.js';
+import { levelInfo, levelPerks, LEVEL_REWARDS, nextReward, XP_FOR, xpForFloor, ensureDaily, questById, markPlayed, streakXp, questTick, recordRun } from './meta_v0.99.13.js';
+import { ACTIONS, NOBIND, setBinds, bindIn, rebind, keyLabel } from './controls_v0.99.13.js';
+import { PLATFORM, allowed, enforce, sdkInit, sdkLoaded, playState, midAd, happy, audioGate, adBusy } from './platform_v0.99.13.js';
+import * as NET from './net_v0.99.13.js';
+import { submitRange, topRange, championRuns, account, staff, played, saveSig, progressSig, signIn, signUp, resendSignUp, sendMagicLink, sendReset, setPassword, signInWith, pickName, PROVIDERS, GOOGLE_CLIENT_ID, googleButton, changeEmail, refreshUser, confirmsEmail, finishLink, signOut, resume as resumeAccount, cloudGet, cloudPut, syncInfo, setSync, friendList, ping, addFriend, acceptFriend, removeFriend, testerList, setTester, playerList, staffPlayer, staffRename, staffEmail, staffConfirm, staffBan, staffSignout, staffClearScores, staffAct, staffLog, myStaffActions, mailInfo, mailSend, mailCancel, giveRole, kick as kickPlayer, mute as mutePlayer, muteInfo, submitScore, topScores, clearScores, rank, ROLE_NAME, roleOf } from './account_v0.99.13.js';
+import { MODS, modById, doorOffers, CHARS, charById, charUnlocked, PERK, UPGRADES, upgCost, upgPoints, ACH, todayKey, dailySeed, mulberry, paintGoal } from './run_v0.99.13.js';
+import { parseChangelog, toHtml, highlights, newer, noteText } from './updates_v0.99.13.js';
+
+import { ARMOUR, UGEAR, armourById, ugearById, unlocked, unlockText, uniquePool, rollChest } from './uniques_v0.99.13.js';
+import { chests, OPEN_TIME, spawnChests, clearChests, openedChests, updateChests, allies, summonAlly, clearAllies, updateAllies } from './loot_v0.99.13.js';
+import { makeChampion } from './champion_v0.99.13.js';
 
 const $ = id => document.getElementById(id);
 const V3 = THREE.Vector3, lerp = THREE.MathUtils.lerp;
@@ -43,7 +49,7 @@ let frozenDrawn = false; // solo menus show one still frame (see the end of fram
 const stats = { kills: 0, fired: 0, hit: 0, heads: 0, earned: 0, bestStreak: 0 };
 const runXP = {};
 
-// version shown at the bottom of Settings, taken from this file's name (game_v0.99.12-r1.js -> v0.97.0) so it can't go out of date
+// version shown at the bottom of Settings, taken from this file's name (game_v0.99.13.js -> v0.97.0) so it can't go out of date
 const GAME_VERSION = (import.meta.url.match(/_(v\d+\.\d+\.\d+)(?:-r\d+)?\.js/) || [, 'dev'])[1]; // -r1, -r2…: a quiet re-release of the same version
 // ---------- settings (saved) ----------
 const SET_KEY = 'pastelSiegeSettings12';
@@ -126,7 +132,7 @@ function applySettings() {
 applySettings();
 
 // ---------- player ----------
-const player = { pos: new V3(), vel: new V3(), yaw: 0, pitch: 0, hp: 100, maxHp: 100, spdMul: 1, armor: 0, onGround: true, crouch: 0, crouchOn: false, eyeH: 1.7, camOff: 0,
+const player = { kit: { armour: null, armOwn: [], own: {}, charges: {}, sel: null, found: {} }, safeUntil: 0, pos: new V3(), vel: new V3(), yaw: 0, pitch: 0, hp: 100, maxHp: 100, spdMul: 1, armor: 0, onGround: true, crouch: 0, crouchOn: false, eyeH: 1.7, camOff: 0,
   cash: 800, nades: 1, slots: { primary: null, secondary: null, melee: null }, locker: {}, cur: 'secondary', prev: 'primary', switchT: 0, adsT: 0, breath: 4, exhale: 0,
   recoilDebt: 0, yawDebt: 0, bloom: 0, sinceShot: 9, sprayN: 0, burstLeft: 0, semiReady: true, spin: 0, kick: 0, shake: 0, sprinting: false, sprintRecover: 0,
   lagX: 0, lagY: 0, bob: 0, cooking: false, cookT: 0, lean: 0, slideT: 0, slideCd: 0, slideQ: false,
@@ -326,9 +332,10 @@ function placePlayer() {
   const [sx, sz] = mapDef.spawn; player.pos.set(sx, 0, sz); player.vel.set(0, 0, 0); player.yaw = 0; player.pitch = 0; player.mantle = null;
   camera.position.set(sx, 1.7, sz); camera.rotation.set(0, 0, 0); camera.updateMatrixWorld();
 }
+let forcedSeed = null; // staff map picker: the next floor uses this seed
 function enterFloor(f) {
   floorN = f;
-  clearAll(); mapDef = dailyRun ? generateMap(f, dailySeed() + f * 7919) : generateMap(f); loadMap(mapDef); placePlayer(); floorChange();
+  clearAll(); mapDef = forcedSeed != null ? generateMap(f, forcedSeed) : dailyRun ? generateMap(f, dailySeed() + f * 7919) : generateMap(f); forcedSeed = null; loadMap(mapDef); placePlayer(); floorChange(); placeChests();
   if (coop?.role !== 'guest') applyWeather(rollWeather(f, dailyRun ? mulberry(dailySeed() + f * 31) : Math.random));
   if (coop?.role === "host") NET.toFriends({ t: "cfloor", floor: f, seed: mapDef.seed, mod: floorMod.id, wx: weather });
   if (floorMod.id !== 'blood') player.hp = Math.min(player.maxHp, player.hp + 25);
@@ -341,6 +348,91 @@ function enterFloor(f) {
 document.querySelectorAll('#diff button').forEach(b => b.onclick = () => {
   document.querySelectorAll('#diff button').forEach(x => x.classList.remove('sel')); b.classList.add("sel"); diffKey = b.dataset.d; diff = ctx.diff = DIFF[diffKey]; SND.ui();
 });
+
+// ---------- unique finds, armour suits, chests and gadgets ----------
+// Everything here lasts one run (kit), except unlocks: those are saved for good in prog.found.
+const newKit = () => ({ armour: null, armOwn: [], own: {}, charges: {}, sel: null, found: {} });
+const suit = () => armourById(player.kit?.armour) || null;
+// yours to buy: earned, found for good, or found earlier in this run
+const canUse = item => !!player.kit.found[item.id] || unlocked(item, prog);
+const chestsAllowed = () => !training && !rangeC;
+function placeChests(opened) { if (chestsAllowed()) spawnChests(mapDef.chests || [], opened || []); }
+function gadgetList() { return UGEAR.filter(g => g.active && (player.kit.charges[g.id] || 0) > 0); }
+function useGadget() {
+  const K = player.kit, list = gadgetList(); if (!list.length || player.down) return SND.deny();
+  const g = list.find(x => x.id === K.sel) || list[0];
+  if (g.id !== 'winter') {
+    if (allies.length >= 4) { toast('SQUAD IS FULL', 'Wait for one to leave', '', g.icon); return SND.deny(); }
+    if (g.id === 'beacon') { summonAlly('trooper'); summonAlly('trooper'); } else summonAlly('captain');
+    banner(g.id === 'beacon' ? 'SQUAD INBOUND' : 'THE CAPTAIN ANSWERS', 'THEY FIGHT FOR YOU UNTIL THEIR TIME RUNS OUT'); SND.deploy();
+  } else {
+    for (const b of bots) if (b.alive && b.pos.distanceTo(player.pos) < 22) {
+      if (b.t.boss) { b.slowT = 4.5; b.slowK = .5; } else b.stunT = Math.max(b.stunT || 0, 4.5);
+      arc(b.center(), .6, 0xbdeeff); sparks(b.center(), 0xbdeeff, 12, 3);
+    }
+    ringFx(player.pos.clone().setY(.2), 22, 0xbdeeff, .7); banner('POCKET WINTER', 'EVERYTHING NEARBY FREEZES'); SND.shatter();
+  }
+  K.charges[g.id]--; if (!K.charges[g.id]) K.sel = gadgetList()[0]?.id || null; else K.sel = g.id;
+  lastKit = ''; saveRun();
+}
+function wearArmour(id) {
+  const A = armourById(id); if (!A) return;
+  player.kit.armour = id; if (!player.kit.armOwn.includes(id)) player.kit.armOwn.push(id); lastKit = '';
+}
+// a unique thing out of a chest: unlocked for good (not in runs that used cheats) and put in your hands for this run
+function grantUnique(what, id) {
+  const K = player.kit; K.found[id] = true;
+  if (!cheatRun) { (prog.found ||= {})[id] ||= Date.now(); saveProg(); }
+  if (what === 'weapon') { if (!player.locker[id] && !Object.values(player.slots).some(s => s?.base.id === id)) player.locker[id] = inst(id); return 'In your run locker (buy menu)'; }
+  if (what === 'gear') { const g = ugearById(id); if (g.active) { K.charges[id] = Math.min(g.max, (K.charges[id] || 0) + 1); K.sel ||= id; return `Press ${keyLabel('gadget')} to use it`; } K.own[id] = true; return 'Working for the rest of this run'; }
+  K.armOwn.includes(id) || K.armOwn.push(id); if (!K.armour) { wearArmour(id); player.armor = Math.max(player.armor, armourById(id).plate); return 'You put it on'; }
+  return 'Wear it from the buy menu';
+}
+function openChest(c) {
+  life('chests');
+  const loot = rollChest(prog, WEAPONS), p = new V3(c.x, c.y, c.z);
+  if (loot.kind === 'ammo') {
+    for (const k of ['primary', 'secondary']) { const it = player.slots[k]; if (it) { it.reserve = Math.max(it.reserve, it.w.reserve); it.mag = Math.max(it.mag, it.w.mag); } }
+    player.nades = Math.min(MAX_NADES, player.nades + 2); banner('CHEST: AMMO', 'FULL AMMO AND 2 GRENADES');
+  } else if (loot.kind === 'health') {
+    player.hp = player.maxHp; player.armor = Math.max(player.armor, Math.min(200, player.armor + 60)); banner('CHEST: HEALTH', 'FULL HEALTH AND ARMOUR PLATES');
+  } else {
+    const how = grantUnique(loot.what, loot.id);
+    banner(`UNIQUE FIND: ${loot.name.toUpperCase()}`, how.toUpperCase()); toast(loot.fresh ? 'UNLOCKED FOR GOOD' : 'TREASURE', loot.name, how, '💎'); happy();
+  }
+  at3(p, () => SND.code()); score += 500; lastKit = lastSlotsKey = ''; saveRun();
+}
+function updateKit(dt) {
+  const A = suit(); if (A?.regen && !player.down && player.hp > 0 && player.hp < player.maxHp) player.hp = Math.min(player.maxHp, player.hp + A.regen * dt);
+  updateAllies(dt);
+  const { near, done } = updateChests(dt, player); if (done) openChest(done);
+  const br = updateBanana(dt, player, keys); bananaPrompt(br, keyLabel('leanL'), keyLabel('leanR')); if (br.done) bananaBlessing();
+  const el = $('chestPrompt'); el.classList.toggle('on', !!near); if (near) el.querySelector('u').style.width = `${Math.min(100, near.hold / OPEN_TIME * 100)}%`;
+}
+// a full stroke of the banana (once a day): a cash multiplier for this run, then the wheel picks a rare gun
+function bananaBlessing() {
+  if (!bananaReady(prog, todayKey())) return;
+  prog.banana = todayKey(); saveProg();
+  bananaMul = pickMul(); SND.cash(); happy?.();
+  banner('SIDNEY KIRK IS PLEASED', `×${bananaMul} CASH FOR THIS WHOLE RUN · SPINNING THE WHEEL...`);
+  const names = BANANA_GUNS.map(id => byId(id)?.name || id);
+  spinWheel(names, { tick: () => SND.ui(), win: () => SND.code() }).then(i => {
+    if (state === 'menu' || state === 'dead') return;
+    const id = BANANA_GUNS[i]; if (!byId(id)) return;
+    if (!player.slots.primary) { player.slots.primary = inst(id); player.hadPrimary = true; player.prev = player.cur; player.cur = 'primary'; equipView(); }
+    else if (!player.locker[id]) player.locker[id] = inst(id);
+    banner(`THE WHEEL GIVES YOU: ${names[i].toUpperCase()}`, player.slots.primary?.base.id === id ? 'IN YOUR HANDS FOR THIS RUN' : 'IN YOUR RUN LOCKER (BUY MENU)');
+    lastSlotsKey = ''; saveRun();
+  });
+}
+let lastKit = '';
+function renderKit() {
+  const A = suit(), list = gadgetList(), g = list.find(x => x.id === player.kit.sel) || list[0], passive = UGEAR.filter(x => player.kit.own[x.id]);
+  const key = [A?.id, g?.id, g && player.kit.charges[g.id], passive.map(x => x.id), allies.length, keyLabel('gadget')].join();
+  if (key === lastKit) return; lastKit = key;
+  $('kitchips').innerHTML = (A ? `<span>${A.icon} ${A.name}</span>` : '') + (g ? `<span class="act"><kbd>${keyLabel('gadget')}</kbd> ${g.icon} ${g.name} ×${player.kit.charges[g.id]}</span>` : '')
+    + passive.map(x => `<span>${x.icon}</span>`).join('') + (allies.length ? `<span>🤖 ×${allies.length}</span>` : '');
+}
 
 // ---------- pickups / grenades ----------
 const pickups = [], nades = [];
@@ -553,7 +645,8 @@ function updateStorm(dt) {
   for (let i = zaps.length - 1; i >= 0; i--) {
     const z = zaps[i]; z.t -= dt;
     z.ring.material.opacity = .4 + .5 * Math.abs(Math.sin(z.t * 18)); z.ring.scale.setScalar(1 + (1 - z.t / .9) * .3);
-    if (z.t <= 0) { if (z.m?.mortar) explode(z.p.clone().setY(z.p.y + .2), 4.2, z.m.dmg, { from: z.m.from, noBots: true, name: z.m.from?.t?.boss ? z.m.from.t.name : 'Mortar' }); else if (z.m?.tesla) { lightningBolt(z.p); const dd = z.p.distanceTo(camera.position); SND.thunder(dd); explode(z.p.clone().setY(z.p.y + .3), 3.8, z.m.dmg, { from: z.m.from, noBots: true, name: 'Tesla' }); } else strike(z.p, z.remote); scene.remove(z.ring); z.ring.geometry.dispose(); z.ring.material.dispose(); zaps.splice(i, 1); }
+    if (z.t <= 0) { if (z.m?.frost && Math.hypot(player.pos.x - z.p.x, player.pos.z - z.p.z) < 4.2) ctx.zapped(1.8);
+      if (z.m?.mortar) explode(z.p.clone().setY(z.p.y + .2), 4.2, z.m.dmg, { from: z.m.from, noBots: true, name: z.m.from?.t?.boss ? z.m.from.t.name : 'Mortar' }); else if (z.m?.tesla) { lightningBolt(z.p); const dd = z.p.distanceTo(camera.position); SND.thunder(dd); explode(z.p.clone().setY(z.p.y + .3), 3.8, z.m.dmg, { from: z.m.from, noBots: true, name: 'Tesla' }); } else strike(z.p, z.remote); scene.remove(z.ring); z.ring.geometry.dispose(); z.ring.material.dispose(); zaps.splice(i, 1); }
   }
   if (!storm || coop?.role === 'guest' || (zapT -= dt) > 0) return;
   zapT = rand(4, 8);
@@ -569,6 +662,7 @@ function zapAt(p, remote, m) {
   ring.rotation.x = -Math.PI / 2; ring.position.set(p.x, p.y + .06, p.z); scene.add(ring);
   if (m?.mortar) { ring.material.color.set(0xff8c42).multiplyScalar(2.5); ring.scale.setScalar(1); SND.whoosh?.(); }
   if (m?.tesla) ring.material.color.set(0x9fd4ff).multiplyScalar(2.5);
+  if (m?.frost) ring.material.color.set(0xbdeeff).multiplyScalar(2.5);
   zaps.push({ p, ring, t: m?.t ?? (m?.mortar ? 1.4 : .9), remote, m }); if (!m) SND.click();
 }
 function strike(p, remote) {
@@ -754,13 +848,14 @@ function staTick(dt, moving) {
   if (player.sprinting && moving) { player.sta -= STA.sprint * dt; player.staT = 0; if (player.sta <= 0) { player.sta = 0; player.tired = true; } }
   if (player.wallT > 0) { player.sta -= STA.wallrun * dt; player.staT = 0; if (player.sta <= 0) { player.sta = 0; player.tired = true; } }
   player.staT += dt;
-  if (player.staT > .8) player.sta = Math.min(player.maxSta, player.sta + upgStaRegen() * (player.onGround ? 1 : .5) * dt);
+  if (player.staT > .8) player.sta = Math.min(player.maxSta, player.sta + upgStaRegen() * (1 + (suit()?.stamina || 0)) * (player.onGround ? 1 : .5) * dt);
   if (player.tired && player.sta >= player.maxSta * .25) player.tired = false;
 }
 let floorMod = MODS[0], paint = 0, paintFills = 0, frenzyT = 0, dailyRun = false, training = null, runChar = 'rookie';
+let rangeC = null, rangeWant = 'speed', rangeEndT = 0; // the shooting range: the course being run
 const perk = () => PERK[runChar] || {};
 const isTitanFloor = fl => fl % 10 === 0;
-const moveMul = () => (perk().speed || 1) * (player.spdMul || 1) * (floorMod.id === "over" ? 1.35 : 1) * comboMul() * wxMove() * adm.speed * (player.zapT > 0 ? .62 : 1); // zapped by an Arc Walker: slowed
+const moveMul = () => (perk().speed || 1) * (player.spdMul || 1) * (1 + (suit()?.speed || 0)) * (floorMod.id === "over" ? 1.35 : 1) * comboMul() * wxMove() * adm.speed * (player.zapT > 0 ? .62 : 1); // zapped by an Arc Walker: slowed
 // movement combos: every move you chain (slides, hops, wall runs, dashes, vaults...) adds to the combo and makes you
 // faster, ULTRAKILL style: +16% speed per move, so x5 is +80%, x10 is +160%, and x19 caps at +300% (4x speed). It lasts as long as you keep moving.
 // Slow down (under walking pace) for a tenth of a second and it's gone; go 0.6 s without a move and it drains very fast (a full x19 is gone in about 1 s).
@@ -778,7 +873,9 @@ function comboTick(dt, hs) {
 }
 // ECON: everything you earn in a run is scaled by this. .6 = 40% less than before, so guns and upgrades take real saving up.
 const ECON = .6;
-const cashMul = () => ECON * floorMod.cash * (perk().cash || 1);
+// the banana (banana file): its cash multiplier lasts the run
+let bananaMul = 1;
+const cashMul = () => ECON * floorMod.cash * (perk().cash || 1) * (player.kit.own.coin ? 1.25 : 1) * bananaMul;
 // lifetime stats drive achievements
 // player XP and daily quests both feed off the same lifetime stats
 let runPXP = 0;
@@ -897,8 +994,11 @@ function mutKill(it, head, bot, o) {
   it.mk++;
   if (MUT_STEPS.includes(it.mk)) { it.pend++; medal(`${it.base.name.toUpperCase()} CAN MUTATE · ${keyLabel('mutate')}`, '✦', 0, 'lv'); SND.levelUp(); lastSlotsKey = ''; }
 }
+let hitStopT = 0;
 function onKill(bot, head, weaponName, o) {
   stats.kills++; if (head) stats.heads++;
+  // kill punch: hit-stop (longer for headshots, longest for bosses) and a small camera kick
+  if (!o.helper) { hitStopT = Math.max(hitStopT, bot.t.boss ? .22 : head ? .065 : o.blast ? .03 : .045); player.shake += bot.t.boss ? 1.2 : head ? .35 : .2; }
   if (cheats.confetti) { const c = bot.center(); [0xff8fab, 0x7bd8b5, 0x8fb8ff, 0xffc86b, 0xc49bff].forEach(col => sparks(c, col, 10, 8)); }
   const pts = bot.t.pts + (head ? 50 : 0) + wave * 10, cash = Math.round((bot.t.cash + (head ? 100 + (perk().headCash || 0) : 0)) * diff.cash);
   const now = runTime, dist = bot.pos.distanceTo(player.pos);
@@ -940,7 +1040,7 @@ function onKill(bot, head, weaponName, o) {
   if (floorMod.id === 'chain' && !bot.t.kamikaze && !o.vol) { const c = bot.center(); setTimeout(() => explode(c, 4.5, 55, { from: bot, vol: true, name: 'Chain Reaction' }), 110); }
   addPaint(bot.alt ? 1 : 2.5 + (head ? 2 : 0) + (o.blast ? 2 : 0) + (bot.t.boss ? 25 : 0));
   if (bot.t.kamikaze) { const c = bot.center(); setTimeout(() => explode(c, 5, 80, { from: bot }), 120); }
-  if (bot.t.boss) { banner(bot.t.titan ? 'TITAN DESTROYED' : 'WARDEN DOWN', `+$${Math.round(cash * cashMul())}`); dropPickup(bot.pos, 'hp'); dropPickup(bot.pos.clone().add(new V3(1.5, 0, 0)), 'ammo'); }
+  if (bot.t.boss) { banner(bot.t.titan ? 'TITAN DESTROYED' : `${bot.t.name.toUpperCase()} DOWN`, `+$${Math.round(cash * cashMul())}`); dropPickup(bot.pos, 'hp'); dropPickup(bot.pos.clone().add(new V3(1.5, 0, 0)), 'ammo'); }
 }
 function addXP(id, n) {
   const before = levelOf(prog.xp[id] || 0).level;
@@ -999,8 +1099,14 @@ function goreScreen(base, n) {
   while (host.children.length > 14) host.firstChild.remove();
 }
 function hurt(dmg, src, self) {
-  if (!liveNow() || godmode || player.down) return;
+  if (!liveNow() || godmode || player.down || runTime < player.safeUntil) return;
   dmg *= (perk().dmgTaken || 1) * (floorMod.id === 'glass' ? 3 : 1);
+  const A = suit();
+  if (A) {
+    // thorns: a bot that hit you from close by gets some of it back
+    if (A.thorns && !self && src) { const b = bots.find(x => x.alive && Math.hypot(x.pos.x - src.x, x.pos.z - src.z) < 1 && x.pos.distanceTo(player.pos) < 8); if (b) { const back = dmg * A.thorns; setTimeout(() => { if (b.alive) damageBot(b, back, false, b.center(), A.name, new V3(0, 1, 0), { helper: true }); }, 0); } }
+    dmg *= (1 - A.dr) * (self ? 1 - (A.blast || 0) : 1);
+  }
   if (player.armor > 0) { let ab = dmg * .5; ab = Math.min(ab, player.armor); player.armor -= ab; dmg -= ab; }
   player.hp -= dmg; player.floorHit = true; skillEvent("hurt", dmg); SND.hurt(); player.streak = 0; post.uniforms.hurt.value = Math.min(1.2 * settings.hurtFx, post.uniforms.hurt.value + (.35 + dmg / 30) * settings.hurtFx);
   if (dmg > 3) bloodScreen(dmg);
@@ -1012,6 +1118,10 @@ function hurt(dmg, src, self) {
     const dd = $('dmgdir'); dd.style.transform = `rotate(${-rel}rad)`; dd.style.opacity = 1; clearTimeout(hurt.t); hurt.t = setTimeout(() => dd.style.opacity = 0, 600);
   }
   if (training) player.hp = Math.max(player.hp, 15);
+  if (player.hp <= 0 && player.kit.own.phoenix) { // Phoenix Charm: one more chance
+    delete player.kit.own.phoenix; player.hp = Math.round(player.maxHp / 2); player.safeUntil = runTime + 2.5; lastKit = '';
+    ringFx(player.pos.clone().setY(.2), 9, 0xff8c42, .8); banner('PHOENIX CHARM', 'BACK ON YOUR FEET'); SND.levelUp(); saveRun(); return;
+  }
   if (player.hp <= 0) { if (coop && (coop.role === 'host' ? mates.some(m => m.alive) : teamUp())) goDown(); else gameOver(); }
 }
 
@@ -1068,6 +1178,7 @@ const SWINGS = {
 };
 // the combo each weapon plays, one swing per click (starts over if you stop swinging for 1.2 s)
 const SWING_SEQ = { knife: ['rl', 'lr', 'stab', 'down'], machete: ['rl', 'lr', 'down', 'up'], claws: ['rl', 'lr', 'up', 'stab'], bat: ['rl', 'down', 'lr', 'up'],
+  spear: ['stab', 'stab', 'rl', 'stab'], mace: ['down', 'rl', 'down', 'lr'], cleaver: ['down', 'rl', 'lr'], pan: ['rl', 'lr', 'down'], glow: ['rl', 'lr', 'down', 'up', 'stab'],
   sledge: ['down', 'rl', 'up', 'lr'], katana: ['rl', 'lr', 'down', 'up', 'stab'], scythe: ['rl', 'lr', 'up', 'down'],
   axe: ['down', 'rl', 'down', 'lr'], crowbar: ['rl', 'down', 'lr'], kukri: ['rl', 'lr', 'down', 'stab'], baton: ['rl', 'lr', 'down', 'stab'], fireaxe: ['down', 'rl', 'down', 'up'] };
 function swingPose(keys, q) {
@@ -1098,9 +1209,9 @@ function meleeHit(it, w) {
   hits.forEach(({ b, c, to }, i) => {
     const bf = new V3(Math.sin(b.yaw), 0, Math.cos(b.yaw)), toMe = player.pos.clone().sub(b.pos).setY(0).normalize();
     const behind = bf.dot(toMe) < -.35, h = b.eye ? b.eye() : c, head = i === 0 && fwd.angleTo(h.clone().sub(camera.position)) < .14;
-    const dmg = w.dmg * (behind ? w.back || 1 : 1) * (head ? w.head : 1) * (i ? .8 : 1);
+    const dmg = w.dmg * (behind ? w.back || 1 : 1) * (head ? w.head : 1) * (i ? .8 : 1) * (1 + (suit()?.melee || 0));
     if (behind && i === 0) medal('BACKSTAB', '🗡', 0, 'lv');
-    damageBot(b, dmg, head, c, w.name, to, { weaponId: w.id, melee: true, force: w.knock ? 4 : 1.5 });
+    damageBot(b, dmg, head, c, w.name, to, { weaponId: w.id, melee: true, force: w.knock ? 4 : 1.5, ml: w.ml });
     sparks(c, w.model.style === 'scythe' ? 0xb388ff : 0xfff1c0, 7, 4);
     if (w.knock && pushable(b)) b.knock = { x: to.x * w.knock, z: to.z * w.knock, t: .25 };
     if (w.stun && b.alive && !b.t.boss) { b.stunT = w.stun; arc(c, .6); arc(c, .5); } // shock baton: locks them up for a moment
@@ -1256,6 +1367,25 @@ function trace(origin, dir, w, muzzle, pellet) {
   raycaster.set(origin, dir); raycaster.far = wall ? wall.d : 320;
   const botObjs = bots.filter(b => b.alive && b.pos.distanceToSquared(origin) < 330 * 330).map(b => b.group);
   const hits = raycaster.intersectObjects(botObjs, true).filter(h => h.object.isMesh && !h.object.userData.ui);
+  if (rangeC) { // shooting range: targets are tested directly; only the course gun counts
+    const counts = cur()?.base.id === courseById(rangeC.id).gun && !pellet && courseShot(rangeC);
+    const rh = rangeRay(origin, dir, wall ? wall.d : 320);
+    if (rh) { if (counts) courseHit(rangeC, rh); if (rh.head) medal('HEADSHOT', '◉', 0); SND.hit?.(); tracer(muzzle, rh.point, w.cat === 'Sniper' ? 0xfff1c0 : 0xffc46b, .06); return true; }
+    if (counts) courseMiss(rangeC);
+  }
+  if (pvpLive()) { // PvP: a player in front of the first bot (and the wall) takes the shot
+    let pv = null;
+    for (const T of NET.targets()) { const r = rayPlayer(origin, dir, T.pos, T.c); if (r && (!pv || r.t < pv.t)) pv = { ...r, id: T.id }; }
+    if (pv && pv.t < Math.min(wall ? wall.d : 320, hits[0] ? hits[0].distance : Infinity)) {
+      const fall = pv.t <= w.range ? 1 : Math.max(w.minMult, 1 - (1 - w.minMult) * (pv.t - w.range) / (w.falloff - w.range));
+      const pt = origin.clone().addScaledVector(dir, pv.t);
+      pvpHit(pv.id, Math.min(PVP_CAP, w.dmg * fall * PVP_MUL * (pv.head ? 1.6 : 1)), pv.head, pt);
+      sparks(pt, 0xd6453d, 4, 3);
+      if (pellet < 3) tracer(muzzle, pt, 0xffc46b, .05);
+      if (pellet === 0 && NET.net.on) NET.shot(muzzle, pt, mapDef?.id);
+      return true;
+    }
+  }
   let end = wall ? wall.point : origin.clone().addScaledVector(dir, 320), pierced = 0, any = false, stopped = false;
   const seen = new Set(), force = 2 + w.kick * 3 + (ml.hollow ? ml.hollow : 0), keep = ml.drill ? MV('drill', ml.drill, 'dm') : .75;
   for (const h of hits) {
@@ -1889,7 +2019,7 @@ function poseView(dt, it, w, speed, sliding) {
     view.group.quaternion.slerp(qd, e); gp.lerp(_dp.copy(DETAIL_POS).sub(c), e);
   }
   if (view.armsG) view.armsG.visible = view.detT < .5;
-  view.group.visible = !(magnified(w) && player.adsT > .9);
+  view.group.visible = !(magnified(w) && player.adsT > .9) && !bananaPetting(); // the gun goes down while you pet the banana
   if (view.spinner) view.spinner.rotation.z += dt * 40 * player.spin;
   // pistol slide blows back and locks open on an empty mag
   // Pistol slide, like the real thing: slams back its full travel (about a third of its length) in a few hundredths of
@@ -2096,13 +2226,15 @@ function spawnWave(n) {
   if (M === 'hard') hpMul *= 1.7;
   // co-op: more players, more and tougher bots
   const team = coop?.role === 'host' ? mates.length : 0; if (team && !titan) { count = Math.min(Math.round(count * (1 + .55 * team)), 60); hpMul *= 1 + .2 * team; }
-  const eliteP = R ? 0 : Math.min((n >= 6 ? .04 * (n - 5) + skill.eff * .2 : 0) + (tough - 1) * .5, .6);
+  const eliteP = R ? 0 : Math.min((n >= 6 ? .04 * (n - 5) + skill.eff * .2 : 0) + (tough - 1) * .5 + .05 * team, .6); // co-op: a few more elites per player
   const type = () => R ? (Math.random() < .3 ? 'scout' : Math.random() < .25 ? 'brawler' : 'grunt') : M === 'alley' && Math.random() < .65 ? 'sniper' : titan ? (Math.random() < .5 ? 'drone' : 'grunt') : pickType(n + ahead);
   const taken = []; stragglerT = 0;
   const add = b => { bots.push(tuneBot(b)); return b; };
   for (let i = 0; i < count; i++) add(new Bot(type(), spawnPoint(taken), { elite: Math.random() < eliteP, hpMul }));
-  if (titan) { const b = add(new Bot('titan', spawnPoint(taken), { hpMul: 1 + (fl / 10 - 1) * .6 })); b.phase = 1; b.stompT = 6; }
-  else if (bossWave) add(new Bot(bossFor(fl), spawnPoint(taken), { hpMul: (1 + .35 * (n / 5 - 1)) * (1 + (fl - 1) * .08) * (M === 'hard' ? 1.4 : 1) }));
+  // bosses and the Titan get +65% health per extra player, so a full team doesn't melt them in seconds
+  const bossTeam = 1 + .65 * team;
+  if (titan) { const b = add(new Bot('titan', spawnPoint(taken), { hpMul: (1 + (fl / 10 - 1) * .6) * bossTeam })); b.phase = 1; b.stompT = 6; }
+  else if (bossWave) add(new Bot(bossFor(fl), spawnPoint(taken), { hpMul: (1 + .35 * (n / 5 - 1)) * (1 + (fl - 1) * .08) * (M === 'hard' ? 1.4 : 1) * bossTeam }));
   // bots spawn unaware: they patrol until they see or hear you
   const tag = M !== 'calm' ? ` · ${floorMod.name.toUpperCase()}` : '';
   if (R && newFloor) { banner(`FLOOR ${fl}: RAMPAGE`, `EASY KILLS · BOTTOMLESS AMMO · +50% DAMAGE · ${count} BOTS`); $('hud').classList.add('rampage'); }
@@ -2125,11 +2257,11 @@ function spawnWave(n) {
 //  Ravager  shotgun up close, CHARGES straight at you (sidestep), and from phase 2 SLAMS the ground (jump the shockwave)
 //  Tesla    chain lightning at long range, LIGHTNING STRIKES all around you, and from phase 3 an electric nova up close
 //  Overseer flies; rapid fire, and a burning LASER SWEEP across the ground (two crossing sweeps from phase 2)
-const BOSS_ORDER = ['boss', 'ravager', 'tesla', 'overseer'];
+const BOSS_ORDER = ['boss', 'ravager', 'glacier', 'tesla', 'overseer'];
 const bossFor = fl => BOSS_ORDER[(fl - 1) % BOSS_ORDER.length];
-const BOSS_LINE = { boss: 'THE WARDEN · WATCH FOR THE MISSILE RAIN RINGS', ravager: 'THE RAVAGER · SIDESTEP THE CHARGE · JUMP THE SLAMS', tesla: 'TESLA · LIGHTNING STRIKES WHERE THE GROUND GLOWS · KEEP MOVING', overseer: 'THE OVERSEER · DODGE THE LASER SWEEP' };
-const BOSS_PHASE = { boss: ['MISSILE RAIN DOUBLES', 'ENDLESS BARRAGE'], ravager: ['IT SLAMS NOW: JUMP!', 'BERSERK: CHARGES BACK TO BACK'], tesla: ['THE STORM GROWS', 'OVERLOAD: DON\'T GET CLOSE'], overseer: ['TWIN LASERS', 'IT CALLS THE SWARM'] };
-const BOSS_HELP = { boss: ['heavy', 'grunt'], ravager: ['brawler', 'berserker'], tesla: ['arcwalker', 'drone'], overseer: ['hornet', 'hornet'] };
+const BOSS_LINE = { glacier: 'GLACIER · DODGE THE ICE RINGS · STAY OUT OF ITS FROST', boss: 'THE WARDEN · WATCH FOR THE MISSILE RAIN RINGS', ravager: 'THE RAVAGER · SIDESTEP THE CHARGE · JUMP THE SLAMS', tesla: 'TESLA · LIGHTNING STRIKES WHERE THE GROUND GLOWS · KEEP MOVING', overseer: 'THE OVERSEER · DODGE THE LASER SWEEP' };
+const BOSS_PHASE = { glacier: ['ICE ARMOUR: WAIT IT OUT', 'WHITEOUT: THE STORM NEVER STOPS'], boss: ['MISSILE RAIN DOUBLES', 'ENDLESS BARRAGE'], ravager: ['IT SLAMS NOW: JUMP!', 'BERSERK: CHARGES BACK TO BACK'], tesla: ['THE STORM GROWS', 'OVERLOAD: DON\'T GET CLOSE'], overseer: ['TWIN LASERS', 'IT CALLS THE SWARM'] };
+const BOSS_HELP = { glacier: ['mite', 'bulwark'], boss: ['heavy', 'grunt'], ravager: ['brawler', 'berserker'], tesla: ['arcwalker', 'drone'], overseer: ['hornet', 'hornet'] };
 const bossPower = () => 1 + (floorN - 1) * .12;
 function updateBosses(dt) {
   if (coop?.role === 'guest') return; // the host runs the fight
@@ -2146,7 +2278,8 @@ function updateBosses(dt) {
     }
     // a charge or a laser sweep in progress
     if (b.rush) bossRush(b, dt, P); if (b.sweep) bossSweep(b, dt, P);
-    if (!b.sees || b.rush || b.sweep || (b.spT -= dt * Math.sqrt(P)) > 0) continue;
+    bossExtra(b, dt, P);
+    if (!b.sees || b.rush || b.sweep || b.leap || b.pull || (b.spT -= dt * Math.sqrt(P)) > 0) continue;
     const ph = b.phase, dm = diff.dmg * P, pl = player.pos;
     if (id === 'boss') { // missile rain: rings around you, the first on where you're heading
       const n = 3 + ph * 2 + Math.floor(P * 1.5);
@@ -2162,6 +2295,11 @@ function updateBosses(dt) {
       for (let i = 0; i < n; i++) { const a = rand(0, 6.28), r = i ? rand(1.5, 7) : 0, p = new V3(pl.x + player.vel.x * .6 + Math.cos(a) * r, 0, pl.z + player.vel.z * .6 + Math.sin(a) * r);
         zapAt(p, false, { tesla: true, dmg: 34 * dm, from: b, t: .9 + i * .18 }); }
       b.spT = 6.5 / (1 + (ph - 1) * .35);
+    } else if (id === 'glacier') { // icicle storm: rings that slow you if they catch you
+      const n = 4 + ph * 2 + Math.floor(P);
+      for (let i = 0; i < n; i++) { const a = rand(0, 6.28), r = i ? rand(2, 9) : 0, p = new V3(pl.x + player.vel.x * .7 + Math.cos(a) * r, 0, pl.z + player.vel.z * .7 + Math.sin(a) * r);
+        zapAt(p, false, { mortar: true, frost: true, dmg: 24 * dm, from: b, t: 1.2 + i * (ph >= 3 ? .07 : .13) }); }
+      b.spT = (ph >= 3 ? 4.5 : 8) / (1 + (ph - 1) * .2);
     } else if (id === 'overseer') { // laser sweep across where you stand
       b.sweep = { t: 0, dur: 1.9, lines: [] };
       for (let k = 0; k < (ph >= 2 ? 2 : 1); k++) { const a = rand(0, 6.28) + k * 1.57, d = new V3(Math.cos(a), 0, Math.sin(a)); b.sweep.lines.push([new V3(pl.x, 0, pl.z).addScaledVector(d, -9), new V3(pl.x, 0, pl.z).addScaledVector(d, 9)]); }
@@ -2176,6 +2314,40 @@ function updateBosses(dt) {
       b.novaT = 3.2; const c = b.center(); for (let i = 0; i < 10; i++) arc(c, rand(2, 5)); flashLight(c, 0x9fd4ff, 20, 10, .15);
       const d = c.distanceTo(camera.position); if (d < 7.5) { hurt(16 * diff.dmg * bossPower(), b.pos); ctx.zapped(.8); } at3(c, () => SND.thunder(d));
     }
+  }
+}
+// A second set of tricks for every boss, on its own timer.
+//  Warden BULWARK (a shield that soaks most damage) · Ravager LEAP (jumps on you) · Tesla MAGNET (drags you in)
+//  Overseer BOMB RUN (a line of shells) · Glacier FROST NOVA up close, and ICE ARMOUR from phase 2
+function bossGuard(b, time, k, color) {
+  b.guard = { t: time, dr: b.t.dr }; b.t.dr = k;
+  const m = new THREE.Mesh(new THREE.SphereGeometry(1.25, 20, 14), new THREE.MeshBasicMaterial({ color, transparent: true, opacity: .22, depthWrite: false })); m.position.y = 1.35; m.raycast = () => {}; m.userData.ui = true; b.group.add(m); b.guard.m = m;
+}
+function bossExtra(b, dt, P) {
+  const id = b.type, pl = player.pos, dm = diff.dmg * P, d = Math.hypot(pl.x - b.pos.x, pl.z - b.pos.z);
+  if (b.guard && (b.guard.t -= dt) <= 0) { if (b.guard.dr == null) delete b.t.dr; else b.t.dr = b.guard.dr; b.group.remove(b.guard.m); b.guard = null; }
+  if (b.leap) { // in the air: an arc to where you were, then a slam
+    const L = b.leap; L.t += dt; const k = Math.min(1, L.t / L.dur);
+    b.pos.x = L.a.x + (L.b.x - L.a.x) * k; b.pos.z = L.a.z + (L.b.z - L.a.z) * k; b.group.position.set(b.pos.x, Math.sin(k * Math.PI) * 7, b.pos.z);
+    if (k >= 1) { b.leap = null; b.group.position.y = 0; shockwave(b.pos, 8, 30 * dm); }
+    return;
+  }
+  if (b.pull) { // magnet: drags you toward it while it can see you
+    b.pull -= dt; if (b.pull <= 0) b.pull = 0;
+    if (b.sees && d > 4 && d < 34) { const f = 38 * dt / Math.max(d, 1); player.vel.x += (b.pos.x - pl.x) * f; player.vel.z += (b.pos.z - pl.z) * f; if (Math.random() < .6) arc(camera.position.clone().setY(camera.position.y - .8), .5); beam(b.center(), camera.position.clone().setY(camera.position.y - .6), 0x7fd4ff, .03, .06); }
+  }
+  if (!b.sees || b.rush || b.sweep || (b.x2T = (b.x2T ?? 7) - dt) > 0) return;
+  const ph = b.phase; b.x2T = Math.max(6, 13 - ph * 2) + rand(0, 2);
+  const say = (t, s) => { banner(`${b.t.name.toUpperCase()}: ${t}`, s); at3(b.pos, () => SND.boss()); };
+  if (id === 'boss') { bossGuard(b, 3.5 + ph * .5, .2, 0xff8c42); say('BULWARK', 'ITS SHIELD SOAKS MOST DAMAGE · TAKE COVER'); }
+  else if (id === 'ravager') { const to = new V3(pl.x, 0, pl.z); if (!world.nav.free(to.x, to.z)) { b.x2T = 2; return; } b.leap = { t: 0, dur: 1.1, a: b.pos.clone(), b: to }; beam(to.clone(), to.clone().setY(12), 0xff3b30, .9, 1.1); say('LEAP', 'GET OUT FROM UNDER IT'); }
+  else if (id === 'tesla') { b.pull = 1.4 + ph * .25; say('MAGNET', 'IT IS DRAGGING YOU IN · BREAK LINE OF SIGHT'); }
+  else if (id === 'overseer') { const dir = new V3(pl.x - b.pos.x, 0, pl.z - b.pos.z).normalize(), n = 6 + ph * 2;
+    for (let i = 0; i < n; i++) { const s = (i - n / 2) * 3.2; zapAt(new V3(pl.x + dir.x * s, 0, pl.z + dir.z * s), false, { mortar: true, dmg: 28 * dm, from: b, t: .9 + i * .12 }); } say('BOMB RUN', 'STEP SIDEWAYS OUT OF THE LINE'); }
+  else if (id === 'glacier') {
+    if (d < 11) { ringFx(b.pos.clone().setY(.2), 11, 0xbdeeff, .6); for (let i = 0; i < 14; i++) arc(b.center(), rand(2, 6), 0xbdeeff); hurt(22 * dm, b.pos); ctx.zapped(2.5); say('FROST NOVA', 'YOU ARE FROZEN STIFF · BACK OFF NEXT TIME'); }
+    else if (ph >= 2) { bossGuard(b, 4, .35, 0xbdeeff); b.hp = Math.min(b.hp0, b.hp + b.hp0 * .04); b.setBar(); say('ICE ARMOUR', 'IT IS PATCHING ITSELF UP BEHIND THE ICE'); }
+    else b.x2T = 1.5;
   }
 }
 // Ravager charge: a straight run at where you were, fast, sparks off its feet; it hurts and throws you if it connects
@@ -2222,6 +2394,10 @@ function titanPhase(b) {
   SND.boss(); player.shake += 1.5;
 }
 function updateTitan(dt) {
+  // rocket volley: a fan of rockets, more of them in later phases
+  for (const b of bots) if (b.alive && b.t.titan && !b.puppet && b.sees && !(b.stunT > 0) && (b.volleyT = (b.volleyT ?? 8) - dt) <= 0) {
+    b.volleyT = 11 - (b.phase || 1) * 1.5; for (let i = 0; i < 2 + (b.phase || 1); i++) b.bolt(.07, { rocket: true, quiet: i > 0 });
+  }
   for (const b of bots) if (b.alive && b.t.titan && b.phase >= 2) {
     b.stompT = (b.stompT ?? 6) - dt;
     if (b.stompT <= .9 && !b.warned) { b.warned = true; beam(new V3(b.pos.x, 0, b.pos.z), new V3(b.pos.x, 14, b.pos.z), 0xff3b30, 1.2, .9); at3(b.pos, () => SND.boss()); }
@@ -2260,6 +2436,61 @@ function renderTraining() {
   el.innerHTML = `<div class="tb-h">TRAINING · ${Math.min(training.step, TRAIN.length)}/${TRAIN.length}</div>` + TRAIN.map(([what, how], i) =>
     `<div class="tb-r${i < training.step ? ' done' : i === training.step ? ' cur' : ''}"><i>${i < training.step ? '✓' : i + 1}</i><div><b>${what}</b>${i === training.step ? `<span>${how()}</span>` : ''}</div></div>`).join('');
 }
+// ---------- the shooting range ----------
+function renderRange() {
+  $('hud').classList.toggle('inrange', !!rangeC);
+  let el = $('rangebox'); if (!rangeC) { el?.remove(); return; }
+  if (!el) { el = document.createElement('div'); el.id = 'rangebox'; $('hud').appendChild(el); }
+  const h = courseHud(rangeC); el.innerHTML = `<b>${h.big}</b><span>${h.sub}</span>`;
+}
+function updateRange(dt) {
+  const c = rangeC; updateTargets(dt);
+  for (const k of ['primary', 'secondary']) if (player.slots[k]) player.slots[k].reserve = 999; // bottomless ammo crates on the range
+  player.hp = player.maxHp;
+  if (!c.done) { tickCourse(c, dt); renderRange(); if (c.done) rangeDone(c); return; }
+  if ((rangeEndT -= dt) <= 0 && state === 'playing') { const id = c.id; toMenu(); openRange(id); }
+}
+function rangeDone(c) {
+  const C = courseById(c.id), res = { score: c.score, ms: c.ms, at: Date.now() }, mine = (prog.range ||= {})[c.id];
+  const best = better(c.id, res, mine); if (best) { prog.range[c.id] = res; saveProg(); }
+  const acc = c.shots ? Math.round(c.hits / c.shots * 100) : 0;
+  banner(best ? `NEW BEST: ${fmtResult(c.id, res)}` : `${C.name.toUpperCase()}: ${fmtResult(c.id, res)}`, `${acc}% ACCURACY · BEST ${fmtResult(c.id, prog.range[c.id])}${account.user ? '' : ' · SIGN IN FOR THE ONLINE BOARD'}`);
+  best ? SND.boss?.() : SND.wave?.(); rangeEndT = 5;
+  if (account.user && !cheatRun && !admOn() && (c.id !== 'speed' || c.left <= 0)) submitRange(c.id, res.score, res.ms).then(() => { rangeBoards[c.id] = null; }).catch(() => {});
+}
+// the range menu: pick a course, see your best and the online board for each
+const rangeBoards = {}; let rangeBox = null, rangeTab = 'speed';
+async function openRange(tab = rangeTab) {
+  rangeTab = tab; rangeBox?.remove();
+  const box = rangeBox = document.createElement('div'); box.className = 'savebox';
+  box.innerHTML = `<div class="savecard acctcard rgcard"><h3>${ic('target')}Shooting Range</h3><div id="rgBody"></div><div class="savebtns"><button class="go ghost" id="rgX">${ic('close')}CLOSE</button></div></div>`;
+  box.querySelector('#rgX').onclick = () => { SND.ui(); box.remove(); if (rangeBox === box) rangeBox = null; };
+  for (const t of ['keydown', 'keyup', 'keypress', 'mousedown']) box.addEventListener(t, e => e.stopPropagation());
+  box.addEventListener('keydown', e => { if (e.key === 'Escape') box.querySelector('#rgX').click(); });
+  document.body.appendChild(box);
+  drawRange();
+  if (account.user && !rangeBoards[tab]) { try { rangeBoards[tab] = await topRange(tab); } catch (e) { rangeBoards[tab] = { ready: true, rows: [], err: e.message }; } drawRange(); }
+}
+function drawRange() {
+  const el = rangeBox && rangeBox.querySelector('#rgBody'); if (!el) return;
+  const C = courseById(rangeTab), mine = prog.range?.[rangeTab], B = rangeBoards[rangeTab];
+  const board = !account.user ? '<p class="gnote">Sign in to see the online leaderboard.</p>'
+    : !B ? '<p class="gnote">Loading…</p>'
+    : !B.ready ? (account.role === 'owner' ? sqlBox('Turn on the range leaderboards:', RANGE_SQL) : '<p class="gnote">The online board isn\'t switched on yet.</p>')
+    : B.err ? `<p class="gnote">${escH(B.err)}</p>`
+    : !B.rows.length ? '<p class="gnote">No scores yet. Be the first!</p>'
+    : `<ol class="rgboard">${B.rows.slice(0, 10).map((r, i) => `<li class="${r.username === account.name ? 'me' : ''}"><i>${i + 1}</i><span>${escH(r.username)}</span><b>${fmtResult(rangeTab, r)}</b></li>`).join('')}</ol>`;
+  el.innerHTML = `<div class="rgtabs">${COURSES.map(c => `<button data-c="${c.id}" class="${c.id === rangeTab ? 'sel' : ''}">${c.icon} ${c.name}</button>`).join('')}</div>
+    <p class="rgblurb">${C.blurb}<br><small>Gun: ${byId(C.gun).name} · Your best: <b>${fmtResult(C.id, mine)}</b></small></p>
+    <button class="go rggo" id="rgGo">START ${C.name.toUpperCase()}</button>
+    <h4 class="rgh">Top 10</h4>${board}`;
+  el.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { SND.ui(); openRange(b.dataset.c); }); wireCopy(el, () => toast('COPIED', 'Range SQL', 'Paste it in Supabase → SQL Editor and press Run.', '📋'));
+  el.querySelector('#rgGo').onclick = () => { rangeWant = rangeTab; rangeBox?.remove(); rangeBox = null; start('range'); };
+}
+// home-network test hook (DEV only: localhost and LAN addresses): lets a headless browser play the range without a mouse
+let devHold = false; // DEV test hook: keeps a headless browser (no mouse lock) from pausing
+if (DEV) window.psDev = { state: () => state, play: () => { state = 'playing'; devHold = true; aimHint(false); }, range: () => rangeC && { ...rangeC }, targets: () => targets().map(t => ({ kind: t.kind, x: t.x, y: t.y, z: t.z, alive: t.alive, up: t.up })),
+  shoot: (x, y, z) => { const o = camera.position.clone(), d = new V3(x, y, z).sub(o).normalize(); return trace(o, d, cur().w, o, 0); }, key: (k, v) => { keys[k] = v; }, bless: () => bananaBlessing(), tp: (x, z, yaw = 0, pitch = 0) => { player.pos.set(x, 0, z); player.vel.set(0, 0, 0); player.yaw = yaw; player.pitch = pitch; }, banana: () => ({ mul: bananaMul, gun: player.slots.primary?.base.id, cash: player.cash }) };
 function updateTraining(dt) {
   const t = training; t.moved += player.pos.distanceTo(t.last); t.last.copy(player.pos);
   t.kills = stats.kills - t.k0;
@@ -2433,6 +2664,7 @@ function reticleSVG(sc) {
 let segs = null;
 let lastCash = null;
 function updateHUD(dt) {
+  renderKit();
   const it = cur(), w = it.w;
   $('score').textContent = score.toLocaleString();
   if (player.cash !== lastCash) { const up = lastCash != null && player.cash > lastCash; lastCash = player.cash; $('cash').textContent = '$' + player.cash.toLocaleString(); if (up) { const c = $('cashchip'); c.classList.remove('gain'); void c.offsetWidth; c.classList.add('gain'); } }
@@ -2531,6 +2763,7 @@ function drawMinimap() {
   const P = (x, z) => [(x - cx) * k, (z - cz) * k];
   const dot = (x, z, r, fill, ring) => { const [a, b] = P(x, z); mm.fillStyle = fill; mm.beginPath(); mm.arc(a, b, r, 0, 7); mm.fill(); if (ring) { mm.strokeStyle = ring; mm.lineWidth = 1.5; mm.stroke(); } };
   for (const p of pickups) dot(p.mesh.position.x, p.mesh.position.z, 3, p.kind === 'hp' ? '#81b29a' : '#e8a33d', '#2b2d42');
+  if (player.kit.own.compass) for (const c of chests) if (!c.open) { const [a, b] = P(c.x, c.z), lim = Sz / 2 - 9, dd = Math.hypot(a, b), k2 = !big && dd > lim ? lim / dd : 1; mm.fillStyle = '#ffd34d'; mm.strokeStyle = '#2b2d42'; mm.lineWidth = 1.8; mm.beginPath(); mm.rect(a * k2 - 4.5, b * k2 - 3.5, 9, 7); mm.fill(); mm.stroke(); }
   for (const t of support.turrets) dot(t.g.position.x, t.g.position.z, 3.5, '#f2cc8f', '#2b2d42');
   const pulse = 1 + Math.sin(performance.now() / 180) * .25;
   for (const b of bots) if (b.alive && (b.sees || b.revealed || support.scanT > 0 || b.pos.distanceTo(player.pos) < 18)) {
@@ -3023,8 +3256,8 @@ end $$;
 grant execute on function public.clear_scores(text) to authenticated;
 notify pgrst, 'reload schema';`;
 // the yellow "run this in Supabase" box, used on the ADMIN page and the leaderboard
-const sqlBox = title => `<div class="admsql"><b>${title}</b> Open Supabase → SQL Editor → New query, paste this, and press Run (running it again later is fine):<pre>${SETUP_SQL.replace(/</g, '&lt;')}</pre><button class="go alt" data-copy="1">${ic('paste')}COPY SQL</button></div>`;
-const wireCopy = (el, done) => el.querySelectorAll('[data-copy]').forEach(b => b.onclick = () => navigator.clipboard?.writeText(SETUP_SQL).then(done));
+const sqlBox = (title, sql = SETUP_SQL) => `<div class="admsql"><b>${title}</b> Open Supabase → SQL Editor → New query, paste this, and press Run (running it again later is fine):<pre>${sql.replace(/</g, '&lt;')}</pre><button class="go alt" data-copy="${sql === SETUP_SQL ? 1 : 'range'}">${ic('paste')}COPY SQL</button></div>`;
+const wireCopy = (el, done) => el.querySelectorAll('[data-copy]').forEach(b => b.onclick = () => navigator.clipboard?.writeText(b.dataset.copy === 'range' ? RANGE_SQL : SETUP_SQL).then(done));
 const roleTag = r => ROLE_NAME[r] ? `<em class="adm r-${r}">${ROLE_NAME[r]}</em>` : '';
 // ---------- the global leaderboard (Records page) ----------
 // Everyone's best runs. Only signed-in players can see it; finished runs go up when you die, unless you used cheats,
@@ -3041,7 +3274,11 @@ async function loadBoard(force) {
 }
 function renderGlobalBoard() {
   const el = $('globalBoard'); if (!el) return;
-  document.querySelectorAll('#lbTabs [data-lb]').forEach(b => b.classList.toggle('sel', b.dataset.lb === lb.tab));
+  const champion = makeChampion($('champBody'), {
+  account, topScores, championRuns, localRuns: () => prog.board || [], esc: t => escT(t), when: ms => ago(ms), sound: () => SND.ui(),
+});
+document.querySelector('#mnav [data-panel="champ"]').addEventListener('click', () => setTimeout(() => champion.open(), 0));
+document.querySelectorAll('#lbTabs [data-lb]').forEach(b => b.classList.toggle('sel', b.dataset.lb === lb.tab));
   $('lbAll').hidden = lb.tab !== 'all'; $('lbMine').hidden = lb.tab !== 'mine';
   if (!account.user) {
     el.innerHTML = `<div class="lbgate"><b>${ic('lock')} Sign in to see the leaderboard</b><span>Everyone's best runs show up here for signed-in players. An account is free and keeps your progress online too.</span><button class="go" id="lbSignIn">${ic('login')}SIGN IN</button></div>`;
@@ -3364,7 +3601,7 @@ function openAdmin() {
   admWas = state; if (state === 'playing') { stopCooking(); state = 'paused'; trigger = adsHeld = false; for (const k in keys) keys[k] = false; document.exitPointerLock?.(); }
   admBox = document.createElement('div'); admBox.className = 'savebox admbox';
   const guest = NET.isGuest(), guns = WEAPONS.filter(w => w.admin || w.secret), full = account.mod; // bug testers only get staff guns and weather
-  const tabs = full ? [['cheats', 'Cheats'], ['guns', 'Staff guns'], ['world', 'Spawn & world'], ['weather', 'Weather'], ['players', 'Players'], ...(account.admin ? [['mail', 'Email everyone']] : [])] : [['guns', 'Staff guns'], ['weather', 'Weather']];
+  const tabs = full ? [['cheats', 'Cheats'], ['guns', 'Staff guns'], ['world', 'Spawn & world'], ['maps', 'Maps'], ['weather', 'Weather'], ['players', 'Players'], ...(account.admin ? [['mail', 'Email everyone']] : [])] : [['guns', 'Staff guns'], ['weather', 'Weather']];
   if (!tabs.some(t => t[0] === admTab)) admTab = tabs[0][0];
   const solo = coop ? 'disabled title="Solo runs only"' : '', hostOnly = guest ? 'disabled title="Only the host can spawn bots"' : '';
   const body = () => {
@@ -3375,9 +3612,12 @@ function openAdmin() {
         <button class="go" data-act="cash">+ $10,000</button><button class="go alt" data-act="heal">FULL HEAL</button><button class="go alt" data-act="maxab">MAX ALL ABILITIES</button>
         <button class="go alt" data-act="tp">TELEPORT TO CROSSHAIR</button><button class="go alt" data-act="kill">KILL ALL BOTS</button></div>
       <h3 class="tsh">Spawn bots</h3><div class="savebtns admacts">
-        <button class="go alt" data-spawn="boss" ${hostOnly}>WARDEN</button><button class="go alt" data-spawn="ravager" ${hostOnly}>RAVAGER</button><button class="go alt" data-spawn="tesla" ${hostOnly}>TESLA</button><button class="go alt" data-spawn="overseer" ${hostOnly}>OVERSEER</button><button class="go alt" data-spawn="titan" ${hostOnly}>TITAN</button>
+        <button class="go alt" data-spawn="boss" ${hostOnly}>WARDEN</button><button class="go alt" data-spawn="ravager" ${hostOnly}>RAVAGER</button><button class="go alt" data-spawn="tesla" ${hostOnly}>TESLA</button><button class="go alt" data-spawn="glacier" ${hostOnly}>GLACIER</button><button class="go alt" data-spawn="overseer" ${hostOnly}>OVERSEER</button><button class="go alt" data-spawn="titan" ${hostOnly}>TITAN</button>
         <button class="go alt" data-spawn="horde" ${hostOnly}>HORDE OF 12</button><button class="go alt" data-spawn="elite" ${hostOnly}>5 ELITES</button></div>
       <h3 class="tsh">Floors</h3><div class="palsadd"><input id="admFloor" type="number" min="1" max="200" value="${floorN + 1}"><button class="go" data-act="goto" ${solo}>GO TO FLOOR</button><button class="go alt" data-act="floor" ${solo}>NEXT FLOOR</button></div>`;
+    if (admTab === 'maps') return `<p class="acnote">Jump to any map type, the new ones included. It loads as floor ${floorN + 1} (huge deserts need floor 3 or higher). Solo runs only. This floor: <b>${mapDef.name}</b>, ${(mapDef.chests || []).length} chest(s).</p>
+      <div class="admgrid">${MAP_NAMES.map(n => `<button class="admsw${mapDef.name === n ? ' on' : ''}" data-map="${n}" ${solo}><b>${n}</b><span>${['Hillside Village', 'Crystal Caverns', 'Underground Line'].includes(n) ? 'New map' : 'Load this map'}</span></button>`).join('')}</div>
+      <div class="savebtns admacts"><button class="go alt" data-act="chest">TELEPORT TO A CHEST</button><button class="go alt" data-act="uniq">UNLOCK ALL UNIQUES THIS RUN</button></div>`;
     if (admTab === 'weather') {
       const sl = (k, n, min, max, step, note) => `<div class="set admset"><span>${n}</span><input type="range" data-wxo="${k}" min="${min}" max="${max}" step="${step}" value="${WX_OPT[k]}"><output>${(+WX_OPT[k]).toFixed(2)}×</output></div><p class="shelp">${note}</p>`;
       return `<p class="acnote">Changes the weather right now (only on your screen in co-op). Puddles, wet ground and snow build up over time; use SOAK to skip ahead.</p>
@@ -3422,6 +3662,11 @@ function openAdmin() {
       if (!full) return;
       if (a === 'off') { Object.assign(adm, ADM_OFF); admApply(); return draw(); }
       cheatRun = true;
+      if (a === 'uniq') { for (const u of uniquePool(WEAPONS)) player.kit.found[u.item.id] = true; toast('STAFF', 'Every unique item', 'Buy them from the menu this run', '🛠'); }
+      if (a === 'chest') {
+        const c = chests.find(x => !x.open); if (!c) return toast('STAFF', 'No unopened chest on this floor', 'Try another map', '🛠');
+        player.pos.set(c.x, c.y + .05, c.z); player.vel.set(0, 0, 0); closeAdmin(); return;
+      }
       if (a === 'cash') { player.cash += 10000; toast('STAFF', '+$10,000', '', '🛠'); }
       if (a === 'heal') { player.hp = player.maxHp; player.armor = Math.max(player.armor, 100); player.nades = Math.max(player.nades, 4); toast('STAFF', 'Full health', '', '🛠'); }
       if (a === 'maxab') { for (const x of ABILITIES) player.ab[x.id] = abMax(x); player.dashCh = AB(player.ab, 'dash', 'charges'); lastAbKey = ''; toast('STAFF', 'Every ability maxed', '', '🛠'); }
@@ -3436,6 +3681,10 @@ function openAdmin() {
         const to = a === 'floor' ? floorN + 1 : clamp(Math.round(+admBox.querySelector('#admFloor').value || 1), 1, 200);
         closeAdmin(); show('pause', false); clearBots(); wave = (to - 1) * 5; breakT = 0; nextWave(); return;
       }
+    });
+    admBox.querySelectorAll('[data-map]').forEach(b => b.onclick = () => {
+      if (coop || training || rangeC) return; const to = clamp(Math.max(floorN + 1, MAP_NAMES.indexOf(b.dataset.map) >= 0 && /Dunes|Canyon/.test(b.dataset.map) ? 3 : 2), 1, 200);
+      const seed = seedFor(b.dataset.map, to); if (seed == null) return; cheatRun = true; closeAdmin(); show('pause', false); clearBots(); forcedSeed = seed; wave = (to - 1) * 5; breakT = 0; nextWave();
     });
     admBox.querySelectorAll('[data-wx]').forEach(b => b.onclick = () => { cheatRun = true; if (admWxLock) admWxLock = b.dataset.wx; applyWeather(b.dataset.wx, true); SND.click(); draw(); });
     admBox.querySelector('[data-wxlock]')?.addEventListener('click', () => { admWxLock = admWxLock ? null : weather; SND.click(); draw(); });
@@ -4015,6 +4264,7 @@ function renderMeta() {
 }
 $('dailyBtn').onclick = () => start('daily');
 $('trainBtn').onclick = () => start('train');
+$('rangeBtn').onclick = () => openRange();
 document.querySelectorAll('#mnav button').forEach(b => b.onclick = () => {
   document.querySelectorAll('#mnav button').forEach(x => x.classList.toggle('sel', x === b));
   document.querySelectorAll('.mpanel').forEach(p => p.classList.toggle('on', p.id === 'panel-' + b.dataset.panel));
@@ -4056,7 +4306,7 @@ document.addEventListener('fullscreenchange', fsLabel); document.addEventListene
 if (!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen)) { $('fsBtn').hidden = true; $('pauseFs').hidden = true; }
 fsLabel(); menuTitle();
 // ---------- update notes: What's new on Play, the Updates page, and a box after each update ----------
-// CHANGELOG.md is the one place update notes are written (updates_v0.99.12-r1.js reads it). The game fetches it fresh when it
+// CHANGELOG.md is the one place update notes are written (updates_v0.99.13.js reads it). The game fetches it fresh when it
 // starts (the saved copy when offline), so a release shows its notes with no extra step. A problem with the notes can
 // only hide them: everything here is wrapped so it can never break the menu.
 const upd = { list: null, loading: false, seen: null, want: false, box: null, timer: 0 };
@@ -4157,15 +4407,20 @@ function quietHost() { try { if (MP_OK && account.user && !NET.net.on && !coop &
 const coopLive = () => NET.net.on && !(NET.net.quiet && !NET.net.peers.size); // a real co-op game (not an empty hidden room)
 const myRoom = () => NET.net.on && NET.net.host ? (NET.net.quiet ? '~' : '') + NET.net.code : '';
 let lastRoom = '';
+// PvP: the host's choice (remembered), and the one in force in this game (friends get it from the host)
+let pvpPref = (() => { try { return localStorage.getItem('psPvp') === '1'; } catch (e) { return false; } })(), pvp = false;
 function renderFriends() {
   const n = NET.net;
   $('mpStatus').textContent = n.status; $('mpCode').textContent = n.on && n.host && !n.quiet ? n.code : '';
+  if (!n.on || n.host) pvp = n.quiet ? false : pvpPref; // the host's choice; friends get theirs from the host
+  const pv = $('mpPvp'); if (pv) { $('mpPvpRow').style.display = n.on && !n.quiet ? '' : 'none'; pv.checked = pvp; pv.disabled = !n.host; $('mpPvpNote').textContent = n.host ? 'Only you, the host, can change this.' : 'The host chooses this.'; }
   const room = myRoom(); if (room !== lastRoom) { lastRoom = room; pingNow(); } // friends see your co-op code (and a JOIN button)
   const L = NET.players();
   $("mpList").innerHTML = n.on ? L.map((p, i) => `<span><i style="background:#${p.col.toString(16).padStart(6, "0")}"></i>${p.name}${p.me ? " (you)" : ""}${(n.host ? p.me : i === 1) ? " · host" : ""}</span>`).join("") : "";
   $('mpHostGo').style.display = n.on && n.host ? '' : 'none'; $('mpGuest').style.display = n.on && !n.host ? '' : 'none';
   $('mpHost').disabled = $('mpJoin').disabled = n.on;
 }
+$('mpPvp').onchange = e => { SND.ui(); if (NET.isHost()) setPvp(e.target.checked); else renderFriends(); };
 NET.net.onChange = renderFriends; renderFriends();
 // ---------- co-op chat ----------
 // Press T in a game to type (Enter sends, Esc closes); in the menu the box is always there while you're in a co-op
@@ -4268,9 +4523,41 @@ const coopOn = () => !!coop;
 // in co-op the fight never stops: the shop, pause menu and mutation picker don't freeze the world
 const liveNow = () => state === 'playing' || (!!coop && (state === 'shop' || state === 'paused' || state === 'mutate'));
 const inRun = () => ['playing', 'paused', 'shop', 'mutate', 'elevator'].includes(state);
+// ---------- PvP (the host turns it on in the party menu): players' bullets hit each other ----------
+// Each shooter checks their own bullets against the other players' avatars and tells the host; the host passes the hit
+// on to that player, whose game takes the damage. Hits are scaled down and capped so a fight lasts more than one shot.
+const PVP_MUL = .4, PVP_CAP = 40;
+const pvpLive = () => pvp && !!coop && NET.net.on && !training;
+const pvpRate = new Map();
+// a ray against a player standing at pos (feet): a head sphere and three body spheres, shorter when crouched
+function rayPlayer(o, dir, pos, c) {
+  const k = 1 - .35 * c; let best = null;
+  for (const [y, r, head] of [[1.6 * k, .25, true], [1.22 * k, .36, false], [.85 * k, .36, false], [.45, .3, false]]) {
+    const cx = pos.x - o.x, cy = pos.y + y - o.y, cz = pos.z - o.z, t = cx * dir.x + cy * dir.y + cz * dir.z;
+    if (t < .4) continue;
+    const d2 = cx * cx + cy * cy + cz * cz - t * t; if (d2 > r * r) continue;
+    const tt = t - Math.sqrt(r * r - d2); if (!best || tt < best.t) best = { t: tt, head };
+  }
+  return best;
+}
+function pvpHit(id, dmg, head, pt) {
+  dmg = Math.round(dmg * 10) / 10; if (!(dmg > 0)) return;
+  hitmark(head, false); dmgNumber(pt, dmg, head, false);
+  const m = { d: dmg, h: head ? 1 : 0, x: +player.pos.x.toFixed(1), z: +player.pos.z.toFixed(1) };
+  if (coop.role === 'host') NET.toFriend(id, { t: 'pvph', by: NET.net.id, ...m }); else NET.toHost({ t: 'pvp', to: id, ...m });
+}
+function pvpHurt(d, by) {
+  if (!pvpLive() || player.down) return;
+  hurt(clamp(+d.d || 0, 0, PVP_CAP), { x: +d.x || 0, z: +d.z || 0 }, false);
+  if (player.down) banner('KNOCKED DOWN', `${String(NET.nameOf(by)).toUpperCase()} GOT YOU · A FRIEND CAN STILL REVIVE YOU`);
+}
+function setPvp(on) {
+  pvpPref = pvp = !!on; try { localStorage.setItem('psPvp', on ? '1' : '0'); } catch (e) { }
+  NET.toFriends({ t: 'pvpset', on: on ? 1 : 0 }); renderFriends();
+}
 // the hidden room for staff only exists during a solo run: close it once the run is over (death, game over, or any way out)
 setInterval(() => { if (NET.net.quiet && !NET.net.peers.size && !inRun()) NET.leave(true); }, 3000);
-const cstartMsg = late => ({ t: 'cstart', floor: floorN, seed: mapDef.seed, diff: diffKey, mod: floorMod.id, w: wave, late: late ? 1 : 0, wx: weather });
+const cstartMsg = late => ({ t: 'cstart', pvp: pvp ? 1 : 0, floor: floorN, seed: mapDef.seed, diff: diffKey, mod: floorMod.id, w: wave, late: late ? 1 : 0, wx: weather });
 function coopHostStart() {
   if (!NET.isHost() || !NET.net.peers.size) return SND.deny();
   start('run'); // a normal run with friends connected turns into a co-op run by itself
@@ -4279,9 +4566,11 @@ function coopHostBegin() {
   coop = { role: 'host' }; mates.length = 0; mateObjs.clear();
   NET.toFriends(cstartMsg(false));
   banner('CO-OP RUN', `${NET.players().length} PLAYERS · BOTS CHASE WHOEVER IS CLOSEST · STAND NEXT TO A DOWNED FRIEND TO REVIVE`);
+  if (pvp) toast('PVP IS ON', 'Players can shoot each other', '', '⚔');
 }
 // host: someone joined while you're mid-run, so bring them in (a solo run becomes co-op)
 NET.net.onJoin = (id, name, admin) => {
+  NET.toFriend(id, { t: 'pvpset', on: pvp ? 1 : 0 });
   if (!inRun() || training || !mapDef) { if (NET.net.quiet) NET.leave(true); return; } // a hidden room left over from a run that's over: close it
   if (!coop) { coop = { role: 'host' }; mates.length = 0; mateObjs.clear(); }
   if (coop.role !== 'host') return;
@@ -4293,12 +4582,14 @@ NET.net.onJoin = (id, name, admin) => {
 function lateCash(w) { let c = 0; for (let i = 1; i <= w; i++) c += 400 + i * 100 + (i % 5 === 0 ? 1500 * floorOf(i) : 0); return Math.round(c * 1.4); }
 function coopGuestJoin(d) {
   if (state !== 'menu') { if (coop) coop = null; toMenu(); }
+  if ('pvp' in d) pvp = !!d.pvp;
   coopGuestStart = d; if (DIFF[d.diff]) { diffKey = d.diff; diff = ctx.diff = DIFF[d.diff]; }
   start('run');
   coop = { role: 'guest', lastBt: 0 }; coopGuestStart = null; wave = d.w || 0; renderPips();
   applyWeather(d.wx || 'clear');
   if (d.late && d.w > 0) { const c = lateCash(d.w); player.cash += c; SND.cash(); banner('JOINED MID-RUN', `FLOOR ${d.floor} · WAVE ${d.w} · +$${c.toLocaleString()} TO CATCH UP · ${keyLabel('shop')} TO SHOP`); }
   else banner('CO-OP RUN', 'YOU JOINED YOUR FRIEND · YOUR KILLS AND CASH ARE YOUR OWN');
+  if (pvp) toast('PVP IS ON', 'Players can shoot each other', '', '⚔');
 }
 function coopEnd(hostLeft) {
   const was = coop; coop = null; mates.length = 0; mateObjs.clear(); player.down = false;
@@ -4308,7 +4599,7 @@ function coopEnd(hostLeft) {
 // guest: build the floor the host is on
 function coopFloor(d) {
   floorN = d.floor; if (d.mod) floorMod = modById(d.mod) || MODS[0]; renderModChip?.();
-  clearAll(); mapDef = generateMap(d.floor, d.seed); loadMap(mapDef); placePlayer(); floorChange();
+  clearAll(); mapDef = generateMap(d.floor, d.seed); loadMap(mapDef); placePlayer(); floorChange(); placeChests();
   applyWeather(d.wx || 'clear');
   if (floorMod.id !== 'blood') player.hp = Math.min(player.maxHp, player.hp + 25);
   $('mmlabel').textContent = `${mapDef.name.toUpperCase()} · ${mapDef.sizeLabel || ''} · ${mapDef.size * 2}M`;
@@ -4413,9 +4704,18 @@ function hitOk(from, d) {
 }
 function coopMsg(d, from) {
   // only the host runs the game: from a friend, the host accepts hits and nothing else (a fake "cstart" used to take over the host's game)
-  if (from != null && d.t !== 'hit') return;
+  if (from != null && d.t !== 'hit' && d.t !== 'pvp') return;
+  if (d.t === 'pvpset') { pvp = !!d.on; renderFriends(); if (coop && inRun()) toast(pvp ? 'PVP IS ON' : 'PVP IS OFF', pvp ? 'Players can shoot each other' : 'No more friendly fire', '', '⚔'); return; }
   if (d.t === 'cstart') return coopGuestJoin(d);
   if (!coop) return;
+  if (d.t === 'pvp') { // host: a friend shot another player (or me)
+    if (coop.role !== 'host' || !pvpLive()) return;
+    const now = performance.now(), r = pvpRate.get(from) || { t: now, n: 0 }; if (now - r.t > 1000) { r.t = now; r.n = 0; } pvpRate.set(from, r); if (++r.n > 40) return;
+    const m = { d: clamp(+d.d || 0, 0, PVP_CAP), h: d.h ? 1 : 0, x: +d.x || 0, z: +d.z || 0 }; if (!m.d) return;
+    if (d.to === NET.net.id) pvpHurt(m, from); else if (d.to !== from) NET.toFriend(d.to, { t: 'pvph', by: from, ...m });
+    return;
+  }
+  if (d.t === 'pvph') { if (coop.role === 'guest') pvpHurt(d, d.by); return; }
   if (coop.role === 'host') {
     if (d.t === 'hit') {
       if (!hitOk(from, d)) return;
@@ -4432,7 +4732,13 @@ function coopMsg(d, from) {
   else if (d.t === 'brk') breakByIndex(d.i);
   else if (d.t === 'acwarn') banner('🛡 ANTI-CHEAT', `${escH(String(d.name).slice(0, 14))} MAY BE CHEATING (${escH(String(d.why).slice(0, 24).toUpperCase())}) · THE HOST IS BLOCKING IT`);
   else if (d.t === 'bd') { const b = botByNid(d.n); if (b && b.alive) { b.hp = 0; b.die({ head: !!d.h, blast: !!d.bl }); } }
-  else if (d.t === 'bb') ghostBolt(new V3(...d.f), new V3(...d.v), d.c, !!d.r, !!d.hv);
+  else if (d.t === 'bb') ghostBolt(new V3(...d.f), new V3(...d.v), d.c, !!d.r, !!d.hv, d.tg && d.tg === NET.net.id ? clamp(+d.dm || 0, 0, 200) : 0);
+  else if (d.t === 'bfx' && Array.isArray(d.a) && Array.isArray(d.b)) {
+    const a = new V3(...d.a.map(Number)), b = new V3(...d.b.map(Number)); if (![a.x, a.y, a.z, b.x, b.y, b.z].every(Number.isFinite)) return;
+    if (d.k === 'tr') tracer(a, b, 0xff4b4b, .25);
+    else if (d.k === 'zap') { beam(a, b, 0x9fd4ff, .025, .1); beam(a, b, 0xd9b8ff, .025, .1); arc(a, .35); arc(b, .5); }
+    else if (d.k === 'drain') beam(a, b, 0xe056fd, .035, .14);
+  }
   else if (d.t === 'hurt') { if (!player.down) hurt(d.d, { x: d.x, z: d.z }, false); if (d.h && state === 'playing') medalHead(); }
   else if (d.t === 'kill') { const b = botByNid(d.n); if (b) { try { const o = b.lastHit || { weaponId: cur()?.base.id, name: cur()?.w.name }; onKill(b, !!d.h, o.name || 'Gun', o); } catch (e) { console.warn(e); } } }
   else if (d.t === 'over') { if (state !== 'dead' && state !== 'menu') { banner('EVERYONE IS DOWN', 'The co-op run is over'); gameOver(); } }
@@ -4454,7 +4760,10 @@ function coopSnap(d) {
 }
 // host side hooks from the bots
 ctx.onDie = (b, hit) => { if (coop?.role === 'host' && !b.puppet) NET.toFriends({ t: 'bd', n: b.nid, h: hit?.head ? 1 : 0, bl: hit?.blast ? 1 : 0 }); };
-ctx.onBolt = (from, vel, col, rocket, heavy) => { if (coop?.role === 'host') NET.toFriends({ t: 'bb', f: [from.x, from.y, from.z].map(v => +v.toFixed(2)), v: [vel.x, vel.y, vel.z].map(v => +v.toFixed(2)), c: col, r: rocket ? 1 : 0, hv: heavy ? 1 : 0 }); };
+ctx.onBolt = (from, vel, col, rocket, heavy, tg, dm) => { if (coop?.role === 'host') NET.toFriends({ t: 'bb', f: [from.x, from.y, from.z].map(v => +v.toFixed(2)), v: [vel.x, vel.y, vel.z].map(v => +v.toFixed(2)), c: col, r: rocket ? 1 : 0, hv: heavy ? 1 : 0, ...(tg ? { tg, dm: Math.round(dm * 10) / 10 } : {}) }); };
+// a bot's instant attacks (sniper shot, zap, leech tether) drawn on friends' screens too, so damage never comes from nowhere
+const v3a = v => [v.x, v.y, v.z].map(x => +x.toFixed(2));
+ctx.onFx = (k, a, b) => { if (coop?.role === 'host' && NET.net.peers.size) NET.toFriends({ t: 'bfx', k, a: v3a(a), b: v3a(b) }); };
 // guest side: hits on the host's bots go to the host
 ctx.puppetHit = (b, n, hit) => { if (coop?.role === 'guest') NET.toHost({ t: 'hit', n: b.nid, d: Math.round(n * 10) / 10, h: hit.head ? 1 : 0, bl: hit.blast ? 1 : 0 }); };
 NET.net.onMsg = coopMsg;
@@ -4470,11 +4779,29 @@ const shop = new Shop($('shop'), {
   buyWeapon: id => {
     const w = byId(id), old = player.slots[w.slot], have = player.locker[id];
     if (old && old.base.id === id) return;
+    if (w.unique && !have && !canUse(w)) return SND.deny();
     if (!have) { if (player.cash < w.price) return; player.cash -= w.price; }
     if (old) player.locker[old.base.id] = old;
     delete player.locker[id]; player.slots[w.slot] = have || inst(id); switchTo(w.slot, true); have ? SND.ui() : SND.buy();
   },
   inLocker: id => !!player.locker[id],
+  canUse: item => canUse(item), unlockText: item => unlockText(item, prog), kit: () => player.kit, gadgetKey: () => keyLabel('gadget'),
+  buyUGear: id => {
+    const g = ugearById(id), K = player.kit; if (!g || !canUse(g) || player.cash < g.price) return SND.deny();
+    if (g.active ? (K.charges[id] || 0) >= g.max : K.own[id]) return SND.deny();
+    player.cash -= g.price; if (g.active) { K.charges[id] = (K.charges[id] || 0) + 1; K.sel = id; } else K.own[id] = true; lastKit = ''; SND.buy(); saveRun();
+  },
+  selectGear: id => { player.kit.sel = id; lastKit = ''; SND.click(); saveRun(); },
+  buyArmour: id => {
+    const A = armourById(id), K = player.kit; if (!A) return;
+    const owned = K.armOwn.includes(id);
+    if (!owned && (!canUse(A) || A.chestOnly && !K.found[id] && !prog.found?.[id] || player.cash < A.price)) return SND.deny();
+    if (!owned) { player.cash -= A.price; wearArmour(id); player.armor = Math.max(player.armor, A.plate); SND.buy(); } else { wearArmour(id); SND.ui(); }
+    saveRun();
+  },
+  // new plates for the suit you're wearing
+  repairArmour: () => { const A = suit(); if (!A || player.armor >= A.plate) return SND.deny(); const price = Math.round(A.price * .3); if (player.cash < price) return SND.deny(); player.cash -= price; player.armor = A.plate; SND.buy(); saveRun(); },
+  armorNow: () => Math.ceil(player.armor),
   gearStatus: id => {
     if (id === 'armor') { const cap = perk().armorCap || 100; return { text: `Armour ${Math.ceil(player.armor)}/${cap}`, full: player.armor >= cap }; }
     if (id === 'medkit') return { text: `Health ${Math.ceil(player.hp)}/${player.maxHp}`, full: player.hp >= player.maxHp };
@@ -4547,7 +4874,7 @@ const shop = new Shop($('shop'), {
   thumb: (cv, w) => gunThumb(cv, w),
   close: () => closeShop(),
 });
-function openShop() { if (state !== 'playing' || player.down) return; if (training) training.shopped = true; if (coop) banner('THE FIGHT KEEPS GOING', 'In co-op the game does not pause while you shop'); state = 'shop'; trigger = adsHeld = false; player.cooking = false; document.exitPointerLock?.(); shop.open(); SND.ui(); }
+function openShop() { if (state !== 'playing' || player.down || rangeC) return; if (training) training.shopped = true; if (coop) banner('THE FIGHT KEEPS GOING', 'In co-op the game does not pause while you shop'); state = 'shop'; trigger = adsHeld = false; player.cooking = false; document.exitPointerLock?.(); shop.open(); SND.ui(); }
 function closeShop() { shop.close(); state = 'playing'; clock.getDelta(); lock(); saveRun(); }
 
 // ---------- weapon mutations: the picker ----------
@@ -4599,14 +4926,14 @@ function itemLoad(s) {
 // loaded, so the run in memory must not be written over it on the way out.
 let guestRun = false, reloading = false;
 function saveRun() {
-  if (!['playing', 'paused', 'shop', 'mutate', 'elevator'].includes(state) || player.hp <= 0 || !mapDef || training || coop || guestRun || reloading) return; // co-op runs can't be continued later
+  if (!['playing', 'paused', 'shop', 'mutate', 'elevator'].includes(state) || player.hp <= 0 || !mapDef || training || rangeC || coop || guestRun || reloading) return; // co-op runs can't be continued later
   const p = player, data = {
-    v: 1, when: Date.now(), diff: diffKey, floorN, wave, breakT, seed: mapDef.seed, score, runTime, stragglerT, cheat: cheatRun, skill: skill.target, pipTier: player.pipTier || 0, stats: { ...stats }, runXP: { ...runXP }, runPXP, night: nightWave, floorHit: !!player.floorHit,
+    v: 1, when: Date.now(), kit: p.kit, chests: openedChests(), diff: diffKey, floorN, wave, breakT, seed: mapDef.seed, score, runTime, stragglerT, cheat: cheatRun, skill: skill.target, pipTier: player.pipTier || 0, stats: { ...stats }, runXP: { ...runXP }, runPXP, night: nightWave, floorHit: !!player.floorHit,
     p: { hp: p.hp, armor: p.armor, cash: p.cash, nades: p.nades, nvg: !!p.nvg, x: p.pos.x, y: p.pos.y, z: p.pos.z, yaw: p.yaw, pitch: p.pitch, cur: p.cur, prev: p.prev },
     slots: { primary: itemSave(p.slots.primary), secondary: itemSave(p.slots.secondary), melee: itemSave(p.slots.melee) },
     locker: Object.fromEntries(Object.entries(p.locker).map(([k, it]) => [k, itemSave(it)])), hadPrimary: !!p.hadPrimary,
     sup: { lv: { ...support.lv }, stock: { ...support.stock }, scanT: support.scanT }, ab: { ...player.ab },
-    mod: floorMod.id, wx: weather, modCash: floorMod.cash, paint, paintFills, char: runChar, daily: dailyRun ? todayKey() : null,
+    mod: floorMod.id, wx: weather, modCash: floorMod.cash, paint, paintFills, char: runChar, daily: dailyRun ? todayKey() : null, banana: bananaMul,
     bots: bots.filter(b => b.alive).map(b => ({ type: b.type, x: b.pos.x, z: b.pos.z, hp: b.hp, elite: b.elite, hpMul: b.hpMul, revealed: !!b.revealed, phase: b.phase || 0 })),
   };
   try { sealSave(RUN_KEY, data); } catch (e) { }
@@ -4631,7 +4958,7 @@ function renderContinue() {
   $('continue').onclick = continueRun;
 }
 function resetPlayer() {
-  player.down = false; player.revT = 0; Object.assign(player, { mc: 0, mcT: -9, mcStill: 0, slamBounce: 0, slideBuf: 0, coyote: 0, jumpBuf: 0, sinceDash: 9, groundT: 0 }); cheatRun = acHit || admOn(); cheats.slow = cheats.bouncy = cheats.confetti = false;
+  player.down = false; player.revT = 0; player.kit = newKit(); player.safeUntil = 0; lastKit = ''; Object.assign(player, { mc: 0, mcT: -9, mcStill: 0, slamBounce: 0, slideBuf: 0, coyote: 0, jumpBuf: 0, sinceDash: 9, groundT: 0 }); cheatRun = acHit || admOn(); cheats.slow = cheats.bouncy = cheats.confetti = false;
   player.detail = false; player.jCharge = 0; $('hud').classList.remove('inspecting'); $('inspectDetail').classList.remove('on');
   Object.assign(player, { maxHp: upgHp(), spdMul: upgSpd(), hp: upgHp(), maxSta: upgSta(), sta: upgSta(), staT: 9, tired: false, armor: 0, cash: 800, nades: 1, nvg: false, nvgOn: true, yaw: 0, pitch: 0, adsT: 0, recoilDebt: 0, yawDebt: 0, bloom: 0, kick: 0, shake: 0, spin: 0, crouch: 0, crouchOn: false,
     cur: 'secondary', prev: 'primary', switchT: 0, burstLeft: 0, semiReady: true, cooking: false, cookT: 0, breath: 4, exhale: 0, camOff: 0, lean: 0, slideT: 0, slideCd: 0, slideQ: false,
@@ -4651,7 +4978,7 @@ function continueRun() {
     diffKey = DIFF[d.diff] ? d.diff : 'normal'; diff = ctx.diff = DIFF[diffKey];
     document.querySelectorAll('#diff button').forEach(x => x.classList.toggle('sel', x.dataset.d === diffKey));
     floorN = d.floorN; mapDef = generateMap(floorN, d.seed); loadMap(mapDef); floorMod = MODS[0];
-    resetSkill(d.skill); player.pipTier = d.pipTier || 0;
+    resetSkill(d.skill); player.pipTier = d.pipTier || 0; player.kit = Object.assign(newKit(), d.kit || {}); placeChests(d.chests);
     applyHeat(Math.max(1, d.wave)); $("hud").classList.toggle("rampage", !!diff.rampage);
     $('mmlabel').textContent = `${mapDef.name.toUpperCase()} · ${mapDef.sizeLabel || ''} · ${mapDef.size * 2}M`;
     placePlayer(); camera.fov = settings.fov;
@@ -4664,7 +4991,7 @@ function continueRun() {
     Object.keys(stats).forEach(k => stats[k] = d.stats?.[k] || 0); Object.keys(runXP).forEach(k => delete runXP[k]); Object.assign(runXP, d.runXP || {});
     score = d.score || 0; wave = d.wave; runTime = d.runTime || 0; stragglerT = d.stragglerT || 0; if (d.cheat) cheatRun = true;
     player.ab = { dash: 1, slam: 1, djump: 1, ...(d.ab || {}) }; player.dashCh = AB(player.ab, 'dash', 'charges');
-    floorMod = { ...modById(d.mod), cash: d.modCash ?? modById(d.mod).cash }; paint = d.paint || 0; paintFills = d.paintFills || 0; frenzyT = 0; runChar = 'rookie'; dailyRun = !!d.daily; training = null; renderModChip(); addPaint(0);
+    floorMod = { ...modById(d.mod), cash: d.modCash ?? modById(d.mod).cash }; paint = d.paint || 0; paintFills = d.paintFills || 0; frenzyT = 0; runChar = 'rookie'; dailyRun = !!d.daily; bananaMul = d.banana || 1; training = null; renderModChip(); addPaint(0);
     applyWeather(d.wx || 'clear', true);
     camera.position.set(player.pos.x, player.pos.y + 1.7, player.pos.z); camera.updateMatrixWorld();
     setSupport(d.sup?.lv || Object.fromEntries((d.sup?.drones || []).map(k => [k, 1])), d.sup?.stock || {}, d.sup?.scanT || 0);
@@ -4723,16 +5050,16 @@ function lockGot() {
   if (aimWait) { aimHint(false); if (state === 'paused' && !$('pause').classList.contains('on')) { state = 'playing'; clock.getDelta(); } }
 }
 function clearAll() {
-  clearBots(); clearMags(scene); pickups.forEach(p => scene.remove(p.mesh)); pickups.length = 0; nades.forEach(n => scene.remove(n.mesh)); nades.length = 0; clearStrikes(); clearSpellFx();
+  clearChests(); clearAllies(); $('chestPrompt').classList.remove('on'); clearBots(); clearMags(scene); pickups.forEach(p => scene.remove(p.mesh)); pickups.length = 0; nades.forEach(n => scene.remove(n.mesh)); nades.length = 0; clearStrikes(); clearSpellFx(); clearBanana(); clearWheel();
 }
 function reset(mode = 'run') {
-  dailyRun = mode === 'daily'; training = null; runChar = charUnlocked(charById(prog.char), prog.life) ? prog.char : 'rookie';
+  dailyRun = mode === 'daily'; training = null; bananaMul = 1; clearTargets(); rangeC = mode === 'range' ? makeCourse(rangeWant) : null; renderRange(); runChar = charUnlocked(charById(prog.char), prog.life) ? prog.char : 'rookie';
   floorMod = MODS[0]; paint = paintFills = frenzyT = 0; $('hud').dataset.mod = 'calm'; $('hud').classList.remove('frenzy');
   guestRun = !!coopGuestStart; nightWave = false;
   // the difficulty is the one picked on Play (a Daily Tower or a friend's game must not leave theirs behind)
   if (dailyRun) diffKey = 'normal'; else if (!coopGuestStart) { const d = document.querySelector('#diff button.sel')?.dataset.d; if (DIFF[d]) diffKey = d; }
   diff = ctx.diff = DIFF[diffKey];
-  clearAll(); clearSupport(); floorN = coopGuestStart?.floor || 1; mapDef = coopGuestStart ? generateMap(coopGuestStart.floor, coopGuestStart.seed) : mode === 'train' ? generateMap(1, 4242) : dailyRun ? generateMap(1, dailySeed() + 7919) : generateMap(1); loadMap(mapDef);
+  clearAll(); clearSupport(); floorN = coopGuestStart?.floor || 1; mapDef = coopGuestStart ? generateMap(coopGuestStart.floor, coopGuestStart.seed) : mode === 'train' ? generateMap(1, 4242) : mode === 'range' ? rangeMap() : dailyRun ? generateMap(1, dailySeed() + 7919) : generateMap(1); loadMap(mapDef);
   applyWeather('clear', true);
   if (coopGuestStart?.mod) floorMod = modById(coopGuestStart.mod) || MODS[0];
   $('mmlabel').textContent = `${mapDef.name.toUpperCase()} · ${mapDef.sizeLabel || ''} · ${mapDef.size * 2}M`;
@@ -4740,40 +5067,44 @@ function reset(mode = 'run') {
   player.slots = { primary: null, secondary: inst('pip'), melee: inst('knife') }; player.locker = {}; player.hadPrimary = false; player.floorHit = false; clearSpellFx();
   if (perk().freeMut) { const pool = MUTATIONS.filter(m => !['homing'].includes(m.id)), m = pool[Math.floor(Math.random() * pool.length)]; player.slots.secondary.ml[m.id] = 1; refit(player.slots.secondary); }
   // player-level rewards: a head start on every run (not in training)
-  if (mode !== 'train') {
+  if (mode !== 'train' && mode !== 'range') {
     const LP = levelPerks(levelInfo(prog.pxp).lvl);
     player.cash += LP.cash; player.nades += LP.nades; player.armor = Math.max(player.armor, LP.armor);
     if (LP.freeMut) player.slots.secondary.pend++;
     if (LP.spell) { const sp = MUTATIONS.filter(m => m.spell), m = sp[Math.floor(Math.random() * sp.length)]; player.slots.secondary.ml[m.id] = Math.max(1, player.slots.secondary.ml[m.id] || 0); refit(player.slots.secondary); }
     runPXP = 0; const sx = markPlayed(prog); life('daystreak', prog.dq?.streak || 0, true); if (sx) { addPXP(sx); toast(`DAY ${prog.dq.streak} STREAK`, 'Welcome back!', `+${sx} XP for playing today. Come back tomorrow for more.`, '🔥'); }
   }
-  placePlayer(); camera.fov = settings.fov;
+  placePlayer(); placeChests(); camera.fov = settings.fov;
+  if (mode === 'run' && !coopGuestStart) spawnBanana(mapDef.spawn[0], mapDef.spawn[1] - 2.2, bananaReady(prog, todayKey()));
   Object.keys(stats).forEach(k => stats[k] = 0); Object.keys(runXP).forEach(k => delete runXP[k]);
   score = 0; wave = 0; runTime = 0; renderModChip(); addPaint(0);
   equipView();
-  if (mode === 'train') startTraining(); else if (!coopGuestStart) spawnWave(1); // co-op friends wait for the host's bots
+  if (mode === 'range') { const C = courseById(rangeC.id); player.slots.primary = inst(C.gun); player.hadPrimary = true; player.cur = 'primary'; equipView(); banner(`RANGE: ${C.name.toUpperCase()}`, `${C.blurb.toUpperCase()} · ${keyLabel('reload')} TO RELOAD`); }
+  else if (mode === 'train') startTraining(); else if (!coopGuestStart) spawnWave(1); // co-op friends wait for the host's bots
   updateHUD(0);
 }
 function start(mode = 'run') {
   if (isKicked()) { showKick(); return; }
   if (mustAddEmail()) return;
   try { ac(); musicStart(); } catch (e) { report("Audio", e); }
-  if (mode !== 'train' && !coopGuestStart) clearRun(); player.drawnGuns = new Set(); // every gun gets its first-draw flourish again
+  if (mode !== 'train' && mode !== 'range' && !coopGuestStart) clearRun(); player.drawnGuns = new Set(); // every gun gets its first-draw flourish again
   try { reset(mode); } catch (e) { report("Starting game", e); return; }
   if (mode === 'daily') life('dailies');
   state = 'playing'; ['menu', 'over', 'pause'].forEach(s => show(s, false)); $('hud').classList.add('on'); lock(); if (mode === 'run') quietHost(); setTimeout(flushStaff, 1500); if (mode === 'run' && !coop && NET.isHost() && NET.net.peers.size) coopHostBegin();
-  if (mode !== 'train') played(coopGuestStart || coop?.role === 'guest' ? 'coop-join' : NET.isHost() && NET.net.peers.size ? 'coop-host' : mode); // friends on the Friends screen come along
+  if (mode !== 'train' && mode !== 'range') played(coopGuestStart || coop?.role === 'guest' ? 'coop-join' : NET.isHost() && NET.net.peers.size ? 'coop-host' : mode); // friends on the Friends screen come along
 }
 function pause() {
-  if (state !== 'playing') return; endDetail(); stopCooking(); state = 'paused'; trigger = adsHeld = false; show('pause', true); saveRun();
+  if (state !== 'playing') return; endDetail(); stopCooking(); bananaPrompt(null); state = 'paused'; trigger = adsHeld = false; show('pause', true); saveRun();
   $('pauseInfo').textContent = `Floor ${floorN} · wave ${wave} · ${bots.filter(b => b.alive).length} bots left · $${Math.floor(player.cash).toLocaleString()} · playing as ${charById(runChar).name}${floorMod.id !== 'calm' ? ` · door: ${floorMod.name}` : ''}${training ? ' · training' : ''}. ${coop ? 'CO-OP: the game keeps going while you are paused, so find cover first!' : 'The bots are frozen too.'}`;
+  if (rangeC) $('pauseInfo').textContent = `Shooting range · ${courseById(rangeC.id).name}. The clock is stopped while you're paused. Quitting ends this attempt.`;
+  $('quit').querySelector('.gol').lastChild.textContent = rangeC ? 'QUIT TO MENU' : 'SAVE & QUIT TO MENU'; $('quit').nextElementSibling.hidden = !!rangeC;
   renderSettings($('settingsPause'));
 }
 function resume() { state = 'playing'; show('pause', false); clock.getDelta(); lock(); }
 function toMenu() {
   if (coop) { if (coop.role === "host") NET.toFriends({ t: "over" }); coopEnd(false); } // quitting a co-op run ends it (for everyone, if you host)
   if (NET.net.quiet) NET.leave(true); // the hidden room for admins closes with the run
-  saveRun(); show('mutate', false); show('elevator', false); bigMap = false; $('minimap').classList.remove('big'); if (training) { training = null; renderTraining(); }
+  saveRun(); show('mutate', false); show('elevator', false); bigMap = false; $('minimap').classList.remove('big'); if (training) { training = null; renderTraining(); } if (rangeC) { rangeC = null; clearTargets(); renderRange(); }
   applyWeather('clear', true);
   state = 'menu'; nightWave = false; ['pause', 'over'].forEach(s => show(s, false)); show('menu', true); $('hud').classList.remove('on');
   if (view) { gunCam.remove(view.group); view = null; }
@@ -4878,7 +5209,7 @@ $('aimhint').addEventListener('mousedown', e => { e.stopPropagation(); if (!e.is
 // safety net: if the mouse came loose without the browser telling us, or the "click to aim" screen is left over, fix it
 setInterval(() => {
   if (aimWait && (state !== 'paused' || looking() || $('pause').classList.contains('on'))) { aimHint(false); if (state === 'paused' && looking() && !$('pause').classList.contains('on')) { state = 'playing'; clock.getDelta(); } }
-  if (state === 'playing' && !looking() && !padSeen && !lockRetry && performance.now() - lockAt > 1500 && document.hasFocus()) pause();
+  if (state === 'playing' && !looking() && !padSeen && !lockRetry && !devHold && performance.now() - lockAt > 1500 && document.hasFocus()) pause();
 }, 400);
 // every key and mouse button goes through the player's bindings (Settings > Keybinds); c is the original code the game reacts to
 let rebinding = null; // set while Settings is waiting for "press a key"
@@ -4903,6 +5234,7 @@ function pressBound(c, e) {
   }
   if (c === 'KeyH') player.grapQ = true;
   if (c === 'KeyK') { if (!useScan()) SND.deny(); }
+  if (c === 'KeyZ') useGadget();
   if (c === 'KeyL') toggleNVG();
   if (c === 'KeyJ') { player.cant = !player.cant; toast('AIM STYLE', player.cant ? 'Tilted aim ON' : 'Tilted aim OFF', player.cant ? 'Aiming holds the gun on its side: less zoom, quicker sight picture' : 'Back to normal sights', '◢'); }
   if (c === 'KeyF') player.dashQ = true;
@@ -5104,7 +5436,10 @@ function loop() {
 }
 const _doorPts = [];
 function frame() {
-  const dt = Math.max(Math.min(clock.getDelta(), .05), 1e-5) * ((cheats.slow || adm.slow) && state === "playing" ? .5 : 1);
+  const raw = Math.max(Math.min(clock.getDelta(), .05), 1e-5);
+  // hit-stop: a split-second near-freeze on kills so they land with a punch (solo only: in co-op the host's world can't pause for one player)
+  let stopK = 1; if (hitStopT > 0) { hitStopT -= raw; if (state === 'playing' && !NET.net.peers.size && settings.shake) stopK = .08; }
+  const dt = raw * stopK * ((cheats.slow || adm.slow) && state === "playing" ? .5 : 1);
   lastDt = dt;
   try { pollPad(dt); } catch (e) { }
   playState(state === 'playing');
@@ -5140,9 +5475,10 @@ function frame() {
       if (adm.freeze && b.alive) continue; // admin: frozen bots
       if (!(T ? withTarget(T, () => b.update(step)) : b.update(step))) bots.splice(i, 1);
     }
-    updateShots(dt); updateNades(dt); updateStrikes(dt); if (weather === 'storm' || zaps.length) updateStorm(dt); updatePickups(dt); updateSupport(dt, runTime); updateStragglers(dt); updateBurns(dt); updateSpells(dt); updateSkill(dt); updateTitan(dt); updateBosses(dt);
+    updateShots(dt); updateNades(dt); updateStrikes(dt); if (weather === 'storm' || zaps.length) updateStorm(dt); updatePickups(dt); updateSupport(dt, runTime); updateStragglers(dt); updateBurns(dt); updateSpells(dt); updateSkill(dt); updateTitan(dt); updateBosses(dt); if (me || coop) updateKit(dt);
     if (frenzyT > 0) { frenzyT -= dt; $('hud').classList.toggle('frenzy', frenzyT > 0); }
     if (training) updateTraining(dt);
+    if (rangeC) updateRange(dt);
     if (diff.rampage) for (const k of ["primary", "secondary"]) { const it = player.slots[k]; if (it && !it.w.projectile) it.reserve = Math.max(it.reserve, it.w.reserve); }
     if ((autosaveT += dt) > 15) { autosaveT = 0; saveRun(); }
     if (!bots.some(b => b.alive) && wave > 0 && coop?.role !== 'guest') {

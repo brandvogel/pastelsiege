@@ -1,5 +1,40 @@
 # Changelog
 
+## v0.99.13
+
+- **Unique weapons and unique gear**: two new tabs in the buy menu. Unlock them by playing, or find them. Gear includes
+  a Squad Beacon and a Captain's Whistle that summon bots to fight on your team (press Z), Pocket Winter, a Treasure
+  Compass, a Lucky Coin and a Phoenix Charm.
+- **Treasure chests**: well hidden inside houses, buildings, caves and tunnels, and most floors have none. Inside is
+  ammo, health or something unique that stays unlocked.
+- **Armour**: a new buy menu tab with eleven suits, each with its own strengths.
+- **More melee, with attachments**: a Boarding Spear, Flanged Mace, Butcher Cleaver, Frying Pan, Glow Blade and three
+  unique melee weapons. Melee weapons now go in the Gunsmith with edges, handles, grip wraps and elemental cores.
+- **New boss, Glacier**, and every boss has a new trick: shields, leaps, a magnet pull, bomb runs, frost and rocket
+  volleys.
+- **Champion page**: celebrates the best player on the leaderboard and plays back their runs.
+- **PvP in co-op**: the host can now turn on PvP in the party menu, so everyone in the game can shoot each other as
+  well as the bots. Bullets hurt less than they do against bots, so a fight lasts more than one shot, and a downed
+  player can still be revived.
+- **No more surprise hits in co-op**: if you dodge a bot's shot on your screen, it now really misses you. Before,
+  players other than the host could take damage from shots they'd dodged. Sniper shots, Arc Walker zaps and Leech
+  tethers aimed at your friends now show on your screen too.
+- **Multiplayer is now called Co-op** in the menu.
+- **Shooting range**: a new mode on the Play screen. Four courses (Speed, Precision, Long Range and Moving), each
+  with a fixed gun and its own leaderboard. Beat your best, then beat everyone else's.
+- **Maps rebuilt**: towns now have real streets, pavements, street lights and crossings, lined with full houses:
+  a hallway, a living room, kitchen, bathroom and study, bedrooms upstairs, some with a garage, a balcony, a pool or
+  a shed out the back. Six new kinds of landscape: Overgrown Jungle (giant trees, treehouses with rope bridges,
+  rivers), Lost Temple, Green Highlands (hills and streams), Old Mine (a maze of timbered tunnels and caverns),
+  Red Canyon and Maple Suburbs. Crystal Caverns is now one big cave system, and Underground Line a network of metro
+  tunnels with stations and a wrecked train.
+- **The banana**: every new run starts with a banana in front of you, with Sidney Kirk's name written on it.
+  Tap your two lean keys left-right really fast to stroke it. Once a day a full stroke gives you a cash multiplier
+  (up to ×3) for the whole run, and a spin of the wheel for a rare gun.
+- **Kills hit harder**: a split-second freeze and a camera kick on every kill, longer for headshots and bosses.
+  Turning off screen shake in Settings turns this off too.
+- **Fairer co-op bosses**: bosses and the Titan get tougher for each extra player, and a few more elites show up.
+
 ## v0.99.12
 
 - **Always on the newest version**: the game now updates itself while it's open. When a new version comes out, it

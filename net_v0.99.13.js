@@ -2,7 +2,7 @@
 // to each other; after that they talk directly. The host is the hub: friends send their position to the host, and the
 // host passes everyone's on to everyone else. Co-op runs (shared bots, waves and floors) are built on top in the game file.
 // Everyone's character look (shirt, pants, visor, hat, back item, name tag) travels with their name.
-import { THREE, scene, tracer, uiFont } from './world_v0.99.12-r1.js';
+import { THREE, scene, tracer, uiFont } from './world_v0.99.13.js';
 
 const PEER_URL = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';
 const PREFIX = 'pastelsiege-p1-';            // keeps our codes apart from other games on the same free server
@@ -17,8 +17,8 @@ const RELAY_URLS = ['wss://relay.brandvogel.com'], RELAY_URL = RELAY_URLS[0];
 
 // ---------- character looks ----------
 // The looks and the character model live in avatar_v*.js; they are passed on from here for the game file.
-export { LOOK, DEFAULT_LOOK, cleanLook, tintRainbow, buildAvatar, lookColors } from './avatar_v0.99.12-r1.js';
-import { cleanLook, tintRainbow, buildAvatar, pick, DEFAULT_LOOK } from './avatar_v0.99.12-r1.js';
+export { LOOK, DEFAULT_LOOK, cleanLook, tintRainbow, buildAvatar, lookColors } from './avatar_v0.99.13.js';
+import { cleanLook, tintRainbow, buildAvatar, pick, DEFAULT_LOOK } from './avatar_v0.99.13.js';
 const lookKey = l => Object.values(cleanLook(l)).join('|');
 const disposeGroup = g => g.traverse(m => { if (m.isMesh) { m.geometry.dispose(); m.material.dispose?.(); } });
 
@@ -269,6 +269,9 @@ export function leave(quiet = false, keepStatus = false) {
 }
 // the other players as the host last heard them (for the bots to target)
 export const peerStates = () => [...net.peers.values()].filter(p => p.st && performance.now() - (p.seen || 0) < 3000).map(p => ({ id: p.id, name: p.name, col: p.col, st: p.st }));
+// PvP: the other players you can see right now (on your map, not down), where their avatar stands
+export const targets = () => [...net.peers.values()].filter(p => p.st && p.av?.g?.visible && !p.st.dn && p.st.hp > 0).map(p => ({ id: p.id, pos: p.av.g.position, c: p.st.c || 0 }));
+export const nameOf = id => id === net.id ? net.name : net.peers.get(id)?.name || 'someone';
 export const players = () => [{ id: net.id, name: net.name, col: net.col, look: net.look, me: true }, ...[...net.peers.values()].map(p => ({ id: p.id, name: p.name, col: p.col, look: p.look }))];
 
 // ---------- other players: smooth playback ----------

@@ -785,7 +785,7 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) addEve
   .diffs b{display:block;font-size:15px;font-weight:900;letter-spacing:.08em}
   .diffs span{display:block;font-size:12px;color:var(--navy);line-height:1.35;margin-top:3px}
   .diffs button.sel{background:var(--mustard);box-shadow:3px 3px 0 var(--ink);transform:translate(-1px,-1px)}
-  .modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px} .modes #rangeBtn{grid-column:1/-1}
   .tip{font-size:12px;color:var(--navy);line-height:1.45;border-top:1.5px dashed var(--line);padding-top:12px;margin-top:4px}
   .tip::before{content:"TIP";font:800 10px var(--mono);letter-spacing:.16em;color:var(--coral);margin-right:8px}
   .charchip{display:flex;align-items:center;gap:12px;width:100%;text-align:left;font:inherit;color:var(--ink);border:2.5px solid var(--ink);border-radius:14px;background:var(--cream);padding:10px 14px;cursor:pointer;transition:background .12s,transform .1s,box-shadow .1s}
@@ -827,7 +827,9 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) addEve
   .wnlist li{position:relative;padding-left:18px;font-size:13px;font-weight:700;line-height:1.35}
   .wnlist li::before{content:"";position:absolute;left:2px;top:.36em;width:7px;height:7px;border:2px solid var(--ink);border-radius:2px;background:var(--mustard);transform:rotate(45deg)}
 
-  /* ---- Multiplayer ---- */
+  /* ---- Co-op ---- */
+  .mppvp{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:8px 0;font:600 14px var(--display)} .mppvp label{display:inline-flex;align-items:center;gap:8px;cursor:pointer}
+  .mppvp input{width:18px;height:18px;accent-color:var(--coral)} .mppvp small{color:var(--mute);font-size:12px}
   .facts{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
   .facts li{border:2.5px solid var(--ink);border-radius:14px;background:var(--tile);padding:12px 14px;font-size:13px;line-height:1.45;color:var(--navy)} .facts b{display:block;color:var(--ink);font-size:14px;margin-bottom:2px}
   .mpform{display:flex;flex-direction:column;gap:20px}
@@ -1077,6 +1079,41 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) addEve
   .tslist span{display:inline-flex;align-items:center;gap:6px;border:2.5px solid var(--ink);border-radius:10px;background:var(--cream);padding:3px 4px 3px 10px;font-weight:800;font-size:13px}
   .tslist small{opacity:.6}
   .kickbox .savecard{max-width:420px;text-align:center} .kickbox h3{color:var(--red)}
+  /* unique gear, chests and armour */
+  #kitchips{display:flex;flex-direction:column;align-items:flex-start;gap:5px;pointer-events:none}
+  #kitchips:empty{display:none}
+  #kitchips span{font-family:var(--mono);font-size:11px;font-weight:900;background:var(--paper);color:var(--ink);border:2.5px solid var(--ink);border-radius:9px;padding:3px 8px}
+  #kitchips span.act{background:var(--mustard)}
+  #chestPrompt{position:fixed;left:50%;top:62%;transform:translateX(-50%);display:none;text-align:center;pointer-events:none;background:var(--paper);color:var(--ink);border:3px solid var(--ink);border-radius:12px;padding:8px 16px;font-family:var(--mono);font-size:12px}
+  #chestPrompt.on{display:block} #chestPrompt i{display:block;width:150px;height:7px;margin-top:5px;background:#e3d6bd;border-radius:4px;overflow:hidden} #chestPrompt u{display:block;height:100%;background:var(--coral)}
+  .gcard.locked{opacity:.72;background:#ece5d6}
+  .gcard .tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+  /* champion page */
+  .champ{position:relative;overflow:hidden;text-align:center;border:3px solid var(--ink);border-radius:20px;background:linear-gradient(#fff3d6,#fffaf0 45%);padding:22px 18px 18px;box-shadow:6px 6px 0 var(--ink);color:var(--ink)}
+  .champ .confetti{position:absolute;inset:0;pointer-events:none}
+  .champ .confetti i{position:absolute;left:var(--x);top:-14px;width:8px;height:13px;background:var(--c);border-radius:2px;animation:chfall var(--t) linear var(--d) infinite;opacity:0}
+  @keyframes chfall{0%{transform:translateY(0) rotate(0);opacity:1}100%{transform:translateY(620px) rotate(620deg);opacity:.2}}
+  .champ .crown{font-size:58px;line-height:1;animation:chcrown 2.2s ease-in-out infinite}
+  @keyframes chcrown{50%{transform:translateY(-7px) rotate(6deg) scale(1.08)}}
+  .champ h2{font-size:42px;margin:2px 0;overflow-wrap:anywhere}
+  .champ .chscore{font-size:34px;font-weight:900;color:var(--coral)} .champ .chscore small{font-family:var(--mono);font-size:11px;letter-spacing:.2em;color:var(--mute);margin-left:8px}
+  .chstats,.chnums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0}
+  .chstats div,.chnums div{border:2.5px solid var(--ink);border-radius:12px;background:var(--cream);padding:8px 4px}
+  .chstats b,.chnums b{display:block;font-size:19px} .chstats small,.chnums small{font-family:var(--mono);font-size:9px;letter-spacing:.12em;color:var(--mute)}
+  .chrun{position:relative;border:3px solid var(--ink);border-radius:16px;background:var(--paper);padding:12px;animation:chin .45s ease-out}
+  @keyframes chin{from{transform:translateX(34px);opacity:0}}
+  .chrun.best{background:#fff1c0;box-shadow:0 0 0 4px var(--mustard)}
+  .chhead{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;font-family:var(--mono);font-size:11px;font-weight:900} .chhead em{font-style:normal;color:var(--mute)}
+  .chclimb{display:flex;align-items:flex-end;justify-content:center;gap:3px;height:26px}
+  .chclimb i{width:7px;height:calc(6px + var(--k) * .5px);background:var(--sage);border:1.5px solid var(--ink);border-radius:2px;animation:chup .35s ease-out calc(var(--k) * .045s) both}
+  @keyframes chup{from{transform:scaleY(0);opacity:0}}
+  .chbars{position:relative;display:flex;align-items:flex-end;justify-content:center;gap:4px;height:70px;margin:12px 0}
+  .chbars button{flex:1;max-width:30px;height:var(--h);padding:0;cursor:pointer;background:var(--sky);border:2.5px solid var(--ink);border-radius:6px 6px 2px 2px} .chbars button.sel{background:var(--coral)}
+  .chctl{position:relative;display:flex;justify-content:center;flex-wrap:wrap;gap:8px}
+  .champ .chctl .go{width:auto;margin:0;font-size:13px;padding:8px 14px}
+  .champ.empty{padding:40px 18px}
+  @media (max-width:560px){.chstats,.chnums{grid-template-columns:repeat(2,minmax(0,1fr))} .champ h2{font-size:30px}}
+  @media (prefers-reduced-motion:reduce){.champ .confetti{display:none} .champ .crown,.chrun,.chclimb i{animation:none}}
   /* admin / tester panel (the ` key) */
   .admbox{z-index:90}
   .admcard{max-width:780px;width:94vw;max-height:94vh;overflow:auto}
@@ -1149,6 +1186,21 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) addEve
   #hud.frenzy #crosshair{filter:drop-shadow(0 0 6px #ff5fa2)} #hud.frenzy #dmgnums::after{content:'FRENZY +50%';position:absolute;left:50%;top:188px;transform:translateX(-50%);font-weight:900;letter-spacing:.3em;color:#ff5fa2;text-shadow:2px 2px 0 var(--ink);animation:pulse .6s infinite alternate}
   @keyframes pulse{from{opacity:.55}to{opacity:1}}
   #trainbox{position:absolute;left:18px;top:50%;transform:translateY(-50%);width:270px;border:2.5px solid var(--ink);border-radius:16px;background:var(--glass);padding:12px 14px;box-shadow:3px 3px 0 var(--ink);zoom:var(--hud,1)}
+  #hud.inrange #waveinfo,#hud.inrange #cashchip,#hud.inrange #scorechip,#hud.inrange #minimap{display:none}
+  #rangebox{position:absolute;left:50%;top:64px;transform:translateX(-50%);text-align:center;border:2.5px solid var(--ink);border-radius:16px;background:var(--glass);padding:8px 18px;box-shadow:3px 3px 0 var(--ink);pointer-events:none}
+  #rangebox b{display:block;font:800 30px var(--display);color:var(--ink);font-variant-numeric:tabular-nums}
+  #rangebox span{font:800 10px var(--mono);letter-spacing:.14em;color:var(--coral)}
+  .rgcard{max-width:520px}
+  .rgtabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:6px 0 10px}
+  .rgtabs button{font:800 11px var(--mono);padding:8px 4px;border:2px solid var(--ink);border-radius:10px;background:var(--paper);color:var(--ink);cursor:pointer}
+  .rgtabs button.sel{background:var(--mustard);box-shadow:2px 2px 0 var(--ink)}
+  .rgblurb{font-size:13px;line-height:1.45;margin:0 0 10px}.rgblurb small{opacity:.8}
+  .rggo{width:100%;margin-bottom:10px}
+  .rgh{font:800 10px var(--mono);letter-spacing:.16em;margin:6px 0;color:var(--coral)}
+  .rgboard{list-style:none;margin:0;padding:0;max-height:240px;overflow:auto}
+  .rgboard li{display:flex;gap:10px;align-items:center;padding:5px 8px;border-radius:8px;font-size:13px}
+  .rgboard li:nth-child(odd){background:rgba(0,0,0,.04)}.rgboard li.me{background:var(--mustard)}
+  .rgboard li i{font:800 11px var(--mono);width:20px;font-style:normal;opacity:.7}.rgboard li span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   #trainbox .tb-h{font:800 10px var(--mono);letter-spacing:.16em;color:var(--coral);margin-bottom:6px}
   .tb-r{display:flex;gap:8px;align-items:flex-start;padding:4px 0;opacity:.5} .tb-r.cur{opacity:1} .tb-r.done{opacity:.8}
   .tb-r i{width:20px;height:20px;flex:none;border-radius:50%;border:2.5px solid var(--ink);display:grid;place-items:center;font-style:normal;font-size:10px;font-weight:900;background:var(--paper)}
@@ -1349,12 +1401,14 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) addEve
     <div class="chip" id="scorechip"><div class="lbl">Score</div><div class="val num" id="score">0</div></div>
     <div class="chip" id="cashchip"><div class="lbl">Cash · <b data-act="shop">B</b> shop</div><div class="val num" id="cash">$0</div></div>
     <div class="chip" id="streakchip"><div class="lbl">No-hit streak</div><div class="val num" id="streak">0</div></div>
+    <div id="kitchips"></div>
     <div id="team"></div>
   </div>
   <div id="cashpop"></div>
   <div class="panel" id="minimap"><canvas id="mm" width="180" height="180"></canvas><div id="mmlabel"></div></div>
   <div id="killfeed"></div>
 
+  <div id="chestPrompt"><b>OPENING CHEST...</b><i><u></u></i></div>
   <div id="abilities"></div>
   <div class="panel" id="vitals">
     <div class="vlbl"><span class="lbl">Health</span><span class="lbl" id="anum">Armour 0</span></div>
@@ -1389,7 +1443,8 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) addEve
       <nav id="mnav">
         <h6>Play</h6>
         <button data-panel="play" class="sel"><i><svg class="ic"><use href="#i-play"/></svg></i><span>PLAY<small>Start a run, the daily tower or training</small></span></button>
-        <button data-panel="friends" id="friendsNav"><i><svg class="ic"><use href="#i-coop"/></svg></i><span>MULTIPLAYER<small>Host or join a co-op game</small></span></button>
+        <button data-panel="champ"><i><svg class="ic"><use href="#i-trophy"/></svg></i><span>CHAMPION<small>Celebrate the best player and watch their runs</small></span></button>
+        <button data-panel="friends" id="friendsNav"><i><svg class="ic"><use href="#i-coop"/></svg></i><span>CO-OP<small>Host or join a co-op game</small></span></button>
         <button data-panel="pals" id="palsNav"><i><svg class="ic"><use href="#i-friends"/></svg></i><span>FRIENDS<small>Who is online</small></span></button>
         <h6>You</h6>
         <button data-panel="chars"><i><svg class="ic"><use href="#i-user"/></svg></i><span>CHARACTER<small>Your look and upgrades</small></span></button>
@@ -1434,6 +1489,7 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) addEve
             <div class="modes">
               <button class="go alt tile" id="dailyBtn"><i><svg class="ic"><use href="#i-calendar"/></svg></i><span><b>DAILY TOWER</b><small id="dailyInfo"></small></span></button>
               <button class="go ghost tile" id="trainBtn"><i><svg class="ic"><use href="#i-target"/></svg></i><span><b>TRAINING</b><small>Learn the ropes. You can't die</small></span></button>
+              <button class="go ghost tile" id="rangeBtn"><i><svg class="ic"><use href="#i-target"/></svg></i><span><b>SHOOTING RANGE</b><small>4 courses · leaderboards</small></span></button>
             </div>
             <div id="charPick"></div>
             <p class="tip" id="tip"></p>
@@ -1451,6 +1507,10 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) addEve
         </div>
       </section>
 
+      <section class="mpanel" id="panel-champ">
+        <section class="block"><div id="champBody"></div></section>
+      </section>
+
       <section class="mpanel" id="panel-friends">
         <ul class="facts"><li><b>Same fight</b>Same bots, waves and floors. Bots chase whoever is closest.</li><li><b>Go down, not out</b>Stand by a downed friend for 3 s to revive them. Everyone gets up when a wave is cleared.</li><li><b>Your own stuff</b>Cash, shop, guns and XP are yours. Up to 5 players.</li></ul>
         <div class="mpform">
@@ -1462,10 +1522,11 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) addEve
           <section class="block mplobby">
             <p id="mpStatus" class="mpstatus"></p>
             <div id="mpList" class="mplist"></div>
+            <div id="mpPvpRow" class="mppvp" style="display:none"><label><input type="checkbox" id="mpPvp"> <b>PvP</b> · players can shoot each other</label><small id="mpPvpNote"></small></div>
             <div id="mpHostGo" class="gorow" style="display:none"><button class="go" id="mpCoop"><span class="gol"><svg class="ic"><use href="#i-play"/></svg>START CO-OP RUN</span></button><button class="go alt" id="mpTrain"><span class="gol"><svg class="ic"><use href="#i-target"/></svg>TRAINING TOGETHER</span></button><button class="go ghost" id="mpDaily"><span class="gol"><svg class="ic"><use href="#i-calendar"/></svg>DAILY TOWER TOGETHER</span></button><button class="go ghost" id="mpLeave"><svg class="ic"><use href="#i-exit"/></svg>LEAVE</button></div>
             <div id="mpGuest" class="gorow" style="display:none"><button class="go ghost" id="mpLeave2"><svg class="ic"><use href="#i-exit"/></svg>LEAVE</button></div>
           </section>
-          <p class="note">Multiplayer is an early test and works on the game's own website only. If joining times out, school or work Wi-Fi may be blocking it: try a phone hotspot or home Wi-Fi.</p>
+          <p class="note">Co-op is an early test and works on the game's own website only. If joining times out, school or work Wi-Fi may be blocking it: try a phone hotspot or home Wi-Fi.</p>
         </div>
       </section>
 
@@ -1656,7 +1717,7 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) addEve
   // Search engines, link previews and site checkers (Google's included) get the page above instead of the 3D game, and so
   // do browsers without working 3D graphics, where it would freeze: they see what the game is and a PLAY button.
   (function () {
-    const GAME = 'game_v0.99.12-r1.js', q = new URLSearchParams(location.search);
+    const GAME = 'game_v0.99.13.js', q = new URLSearchParams(location.search);
     let why = '';
     try { if (!q.has('play') && !localStorage.getItem('psForcePlay')) {
       if (/bot|crawl|spider|slurp|google-|googleother|lighthouse|preview|facebookexternalhit|embedly|headless/i.test(navigator.userAgent)) why = 'bot';

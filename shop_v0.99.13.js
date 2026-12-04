@@ -1,11 +1,12 @@
-import { WEAPONS, CATS, GEAR, drawSilhouette, PIP_TIERS, ttk } from './weapons_v0.99.12-r1.js';
+import { WEAPONS, CATS, GEAR, drawSilhouette, PIP_TIERS, ttk } from './weapons_v0.99.13.js';
 export { ttk }; // the weapon card uses it, and the weapons file keeps it testable without the 3D imports
-import { ATTACH, SLOT_NAMES, compatible, slotsFor, describe, attById, computeWeapon, LASER_COLS, LASER_LV } from './attachments_v0.99.12-r1.js';
-import { SKINS, TIER_COL, PERKS, MAX_LEVEL, levelOf, prog, skinUnlocked, drawSwatch, skinById } from './skins_v0.99.12-r1.js';
-import { SUPPORT } from './helpers_v0.99.12-r1.js';
-import { ABILITIES } from './abilities_v0.99.12-r1.js';
-import { CHARMS } from './charms_v0.99.12-r1.js';
-import { keyLabel } from './controls_v0.99.12-r1.js';
+import { ATTACH, SLOT_NAMES, compatible, slotsFor, describe, attById, computeWeapon, LASER_COLS, LASER_LV } from './attachments_v0.99.13.js';
+import { SKINS, TIER_COL, PERKS, MAX_LEVEL, levelOf, prog, skinUnlocked, drawSwatch, skinById } from './skins_v0.99.13.js';
+import { SUPPORT } from './helpers_v0.99.13.js';
+import { ABILITIES } from './abilities_v0.99.13.js';
+import { CHARMS } from './charms_v0.99.13.js';
+import { ARMOUR, UGEAR } from './uniques_v0.99.13.js';
+import { keyLabel } from './controls_v0.99.13.js';
 
 // The buy menu. Left: sections. Middle: a list of everything in the section. Right: a big detail panel for the
 // selected item, compared against what you're carrying now, with one big buy button.
@@ -27,13 +28,16 @@ export function fineStats(w) {
     ['Range', w.range, 200, 1], ['Mobility', w.mobility, 1.15, 1],
   ];
 }
+// gunsmith bars for melee weapons
+export const meleeStats = w => [['Damage', w.dmg, 340, 1], ['Swings per minute', w.rpm, 400, 1], ['Reach', w.reach, 6, 1], ['Swing width', w.arc, 1.4, 1], ['Bots per swing', w.cleave || 1, 10, 1],
+  ['Lunge', w.lunge || 0, 10, 1], ['Knockback', w.knock || 0, 60, 1], ['Backstab', w.back || 1, 5, 1], ['Heal per hit', w.heal || 0, 10, 1], ['Mobility', w.mobility, 1.22, 1]];
 const modeName = m => ({ auto: 'Auto', semi: 'Semi', burst: 'Burst', bolt: 'Bolt', pump: 'Pump', lever: 'Lever' }[m]);
 // icons from the set at the top of index.html
 const ic = n => `<svg class="ic"><use href="#i-${n}"/></svg>`;
-const ICON = Object.fromEntries(Object.entries({ Locker: 'locker', Melee: 'melee', Pistol: 'pistol', SMG: 'smg', Shotgun: 'shotgun', Rifle: 'rifle', Marksman: 'marksman', Sniper: 'sniper', LMG: 'lmg', Special: 'special', Gear: 'gearkit', Support: 'support', Abilities: 'bolt', Upgrade: 'up', Gunsmith: 'wrench' }).map(([k, v]) => [k, ic(v)]));
+const ICON = Object.fromEntries(Object.entries({ Locker: 'locker', Melee: 'melee', Pistol: 'pistol', SMG: 'smg', Shotgun: 'shotgun', Rifle: 'rifle', Marksman: 'marksman', Sniper: 'sniper', LMG: 'lmg', Special: 'special', Gear: 'gearkit', Support: 'support', Abilities: 'bolt', Upgrade: 'up', Gunsmith: 'wrench', Unique: 'special', UGear: 'gearkit', Armour: 'shield' }).map(([k, v]) => [k, ic(v)]));
 // Run locker: every gun you have this run (in your hands or swapped out), at the top so swapping back is one click
-const SECTIONS = [['Weapons', ['Locker', ...CATS]], ['Equipment', ['Gear', 'Support', 'Abilities']], ['Workshop', ['Upgrade', 'Gunsmith']]];
-const LABEL = { Locker: 'Run locker', Upgrade: 'Sidearm Workshop', Gear: 'Gear', Support: 'Support', Special: 'Special' };
+const SECTIONS = [['Special finds', ['Unique', 'UGear', 'Armour']], ['Weapons', ['Locker', ...CATS]], ['Equipment', ['Gear', 'Support', 'Abilities']], ['Workshop', ['Upgrade', 'Gunsmith']]];
+const LABEL = { Locker: 'Run locker', Upgrade: 'Sidearm Workshop', Gear: 'Gear', Support: 'Support', Special: 'Special', Unique: 'Unique weapons', UGear: 'Unique gear', Armour: 'Armour' };
 const money = n => '$' + Math.round(n).toLocaleString();
 const scopeName = s => s === 'iron' ? 'Iron sights' : s === 'dot' ? 'Red dot' : s === 'holo' ? 'Holo' : `${s} scope`;
 function lvlBadge(id) {
@@ -53,7 +57,7 @@ export function compareBars(w, vs) {
   }).join('');
 }
 
-const isW = t => t === 'Locker' || CATS.includes(t);
+const isW = t => t === 'Locker' || t === 'Unique' || CATS.includes(t);
 // which control each gear card's key hint refers to, so it shows your own keybind
 const KEY_ACT = { scan: 'scan', dash: 'dash', grapple: 'grapple', djump: 'jump', slam: 'crouch', glide: 'jump' };
 export class Shop {
@@ -78,7 +82,7 @@ export class Shop {
   list(tab = this.tab) {
     const a = this.api;
     if (tab === 'Locker') return WEAPONS.filter(w => a.equipped(w.id) || a.inLocker?.(w.id)).sort((x, y) => (a.equipped(y.id) - a.equipped(x.id)) || (x.slot === y.slot ? 0 : x.slot === 'primary' ? -1 : 1) || x.price - y.price);
-    return WEAPONS.filter(w => w.cat === tab).sort((x, y) => x.price - y.price);
+    return WEAPONS.filter(w => tab === 'Unique' ? w.unique : w.cat === tab && !w.unique).sort((x, y) => x.price - y.price);
   }
   // ---------- weapons ----------
   weaponsTab() {
@@ -87,11 +91,11 @@ export class Shop {
     const curId = this.pick[this.tab] && list.some(w => w.id === this.pick[this.tab]) ? this.pick[this.tab] : (list.find(w => a.equipped(w.id)) || list[0]).id;
     this.pick[this.tab] = curId;
     const rows = list.map(w => {
-      const eq = a.equipped(w.id), own = a.inLocker?.(w.id), afford = own || cash >= w.price;
+      const eq = a.equipped(w.id), own = a.inLocker?.(w.id), locked = w.unique && !eq && !own && !a.canUse(w), afford = !locked && (own || cash >= w.price);
       return `<button class="wrow${w.id === curId ? ' sel' : ''}${eq ? ' eq' : ''}${afford || eq ? '' : ' poor'}" data-pick="${w.id}">
         <canvas width="150" height="46" data-sil="${w.id}"></canvas>
         <div class="wr-mid"><b>${w.name}</b><span>${w.modes.map(modeName).join(' / ')} · ${w.mag} rds${w.innate ? ' · <em>✦ built-in mutation</em>' : ''}</span></div>
-        <div class="wr-right">${eq ? '<span class="eqtag">EQUIPPED</span>' : own ? '<span class="eqtag own">OWNED</span>' : `<span class="price">${w.price ? money(w.price) : 'FREE'}</span>`}${lvlBadge(w.id)}</div></button>`;
+        <div class="wr-right">${eq ? '<span class="eqtag">EQUIPPED</span>' : own ? '<span class="eqtag own">OWNED</span>' : locked ? '<span class="price">🔒 LOCKED</span>' : `<span class="price">${w.price ? money(w.price) : 'FREE'}</span>`}${lvlBadge(w.id)}</div></button>`;
     }).join('');
     const w = WEAPONS.find(x => x.id === curId), eq = a.equipped(w.id), own = a.inLocker?.(w.id), mine = items[w.slot], vs = mine && mine.base.id !== w.id ? mine.w : null, T = ttk(w);
     const tags = [w.slot === 'secondary' ? 'Sidearm' : 'Primary', w.modes.map(modeName).join('/'), `${w.mag} rds`, scopeName(w.scope)]
@@ -106,7 +110,7 @@ export class Shop {
       <div class="nums">${nums.map(([k, v]) => `<div><small>${k}</small><b>${v}</b></div>`).join('')}</div>
       <div class="cbars">${compareBars(w, vs)}</div>
       <p class="dnote">${vs ? `Faint bars: your <b>${vs.name}</b>. It goes to your locker, so you can swap back for free.` : eq ? 'You\'re carrying this one.' : `Goes in your ${w.slot === 'secondary' ? 'sidearm' : 'primary'} slot.`}</p>
-      ${own && !eq ? buyBtn(0, '', cash, 'EQUIP · OWNED', `data-buy="${w.id}"`) : buyBtn(w.price, eq ? 'EQUIPPED ✓' : '', cash, 'BUY', `data-buy="${w.id}"`)}
+      ${w.unique && !eq && !own && !a.canUse(w) ? `<p class="warn">🔒 ${a.unlockText(w)}</p><button class="bigbuy owned" disabled>LOCKED</button>` : own && !eq ? buyBtn(0, '', cash, 'EQUIP · OWNED', `data-buy="${w.id}"`) : buyBtn(w.price, eq ? 'EQUIPPED ✓' : '', cash, 'BUY', `data-buy="${w.id}"`)}
     </aside>`;
     return `<div class="split"><div class="wlist">${rows}</div>${detail}</div>`;
   }
@@ -132,6 +136,29 @@ export class Shop {
         ${price == null ? buyBtn(0, 'MAXED', cash) : buyBtn(price, '', cash, label, `${isAb ? 'data-ab' : 'data-sup'}="${g.id}"`)}</div>`;
     }).join('')}</div><p class="dnote">${isAb ? 'Abilities stay for the whole run. Dash comes free; upgrade it for shorter cooldowns and a second charge.' : 'Scans are charges you use up: upgrades make every charge stronger.'}</p>`;
   }
+  // ---------- unique gear ----------
+  uniqueGearTab() {
+    const a = this.api, cash = a.cash(), K = a.kit();
+    return `<div class="gcards lv">${UGEAR.map(g => {
+      const ok = a.canUse(g), have = g.active ? K.charges[g.id] || 0 : K.own[g.id] ? 1 : 0, full = have >= g.max;
+      const btn = !ok ? '<button class="bigbuy owned" disabled>LOCKED</button>' : full ? buyBtn(0, g.active ? 'FULL' : 'ACTIVE', cash) : buyBtn(g.price, '', cash, g.active ? 'BUY +1' : 'BUY', `data-ugear="${g.id}"`);
+      const state = !ok ? `🔒 ${a.unlockText(g)}` : g.active ? `Charges <b>${have} / ${g.max}</b> · <kbd>${a.gadgetKey()}</kbd>${have && K.sel !== g.id ? ` <button class="mini" data-usel="${g.id}">PUT ON KEY</button>` : have ? ' · on your key' : ''}` : have ? 'Working for this run' : 'Lasts the whole run';
+      return `<div class="gcard${!ok ? ' locked' : full ? ' full' : ''}"><div class="gc-icon">${g.icon}</div><div class="gc-body"><b>${g.name}</b><p>${g.desc}</p><div class="gc-stat">${state}</div></div>${btn}</div>`;
+    }).join('')}</div><p class="dnote">Unlock these by playing, or get lucky with a treasure chest. Chests hide in houses, buildings, caves and tunnels, and most floors have none.</p>`;
+  }
+  // ---------- armour suits ----------
+  armourTab() {
+    const a = this.api, cash = a.cash(), K = a.kit();
+    const pc = v => `${v > 0 ? '+' : '−'}${Math.abs(Math.round(v * 100))}%`;
+    const cards = ARMOUR.map(A => {
+      const owned = K.armOwn.includes(A.id), on = K.armour === A.id, ok = owned || (a.canUse(A) && (!A.chestOnly || a.canUse(A)));
+      const stats = [`${Math.round(A.dr * 100)}% less damage`, `${A.plate} plate`, A.speed ? `speed ${pc(A.speed)}` : '', A.blast ? `blasts ${pc(-A.blast)}` : '', A.regen ? `heals ${A.regen}/s` : '', A.thorns ? 'thorns' : '', A.melee ? `melee ${pc(A.melee)}` : '', A.stamina ? `stamina ${pc(A.stamina)}` : ''].filter(Boolean);
+      const plate = Math.round(A.price * .3);
+      const btn = on ? (a.armorNow() < A.plate ? buyBtn(plate, '', cash, 'NEW PLATES', 'data-plates="1"') : buyBtn(0, 'WEARING ✓', cash)) : owned ? buyBtn(0, '', cash, 'WEAR · OWNED', `data-armour="${A.id}"`) : !ok ? '<button class="bigbuy owned" disabled>LOCKED</button>' : buyBtn(A.price, '', cash, 'BUY', `data-armour="${A.id}"`);
+      return `<div class="gcard${on ? ' full' : ''}${ok ? '' : ' locked'}"><div class="gc-icon">${A.icon}</div><div class="gc-body"><b>${A.name}${A.unique ? ' <sup>UNIQUE</sup>' : ''}</b><p>${A.desc}</p><div class="tags">${stats.map(s => `<span>${s}</span>`).join('')}</div>${ok ? '' : `<div class="gc-stat">🔒 ${a.unlockText(A)}</div>`}</div>${btn}</div>`;
+    }).join('');
+    return `<div class="gcards lv">${cards}</div><p class="dnote">You wear one suit at a time; suits you've bought this run are free to swap. Your armour is at <b>${a.armorNow()}</b>: plate soaks half of each hit until it runs out, and the suit's own protection never does.</p>`;
+  }
   // ---------- sidearm workshop ----------
   upgradeTab() {
     const a = this.api, cash = a.cash(), t = a.pipTier(), next = PIP_TIERS[t + 1], carrying = a.items().secondary?.base.id === 'pip';
@@ -151,15 +178,17 @@ export class Shop {
     const a = this.api, items = a.items(), cash = a.cash();
     if (!items[this.gs]) this.gs = items.primary ? 'primary' : 'secondary';
     const it = items[this.gs];
-    const pick = ['primary', 'secondary'].map(k => `<button class="pill${k === this.gs ? ' sel' : ''}" data-gs="${k}" ${items[k] ? '' : 'disabled'}><small>${k === 'primary' ? 'PRIMARY' : 'SIDEARM'}</small>${items[k] ? items[k].w.name : 'none'}</button>`).join('');
+    const pick = ['primary', 'secondary', 'melee'].map(k => `<button class="pill${k === this.gs ? ' sel' : ''}" data-gs="${k}" ${items[k] ? '' : 'disabled'}><small>${k === 'primary' ? 'PRIMARY' : k === 'melee' ? 'MELEE' : 'SIDEARM'}</small>${items[k] ? items[k].w.name : 'none'}</button>`).join('');
     if (!it) return `<div class="pills">${pick}</div><p class="dnote">Buy a weapon first.</p>`;
     const base = computeWeapon(it.base, {}), w = it.w, L = levelOf(prog.xp[it.base.id] || 0);
-    const rows = fineStats(w).map(([k, v, max, dir], i) => {
-      const b = fineStats(base)[i][1], better = dir > 0 ? v > b * 1.005 : v < b * .995, worse = dir > 0 ? v < b * .995 : v > b * 1.005;
+    const stats = w.melee ? meleeStats : fineStats;
+    const rows = stats(w).map(([k, v, max, dir], i) => {
+      const b = stats(base)[i][1], better = dir > 0 ? v > b * 1.005 : v < b * .995, worse = dir > 0 ? v < b * .995 : v > b * 1.005;
       const norm = x => dir > 0 ? x / max : 1 - x / max;
       return `<div class="sb fine"><span>${k}</span><i><b class="ghost" style="width:${pct(norm(b))}%"></b><b class="${better ? 'up' : worse ? 'down' : ''}" style="width:${pct(norm(v))}%"></b></i></div>`;
     }).join('');
-    const sub = [['parts', 'Attachments'], ['skins', 'Skins'], ['charms', 'Charms'], ['mastery', `Mastery · Lv ${L.level}`]].map(([k, n]) => `<button class="tab${this.gsTab === k ? ' sel' : ''}" data-gst="${k}">${n}</button>`).join('');
+    if (it.base.melee && this.gsTab === 'charms') this.gsTab = 'parts';
+    const sub = [['parts', 'Attachments'], ['skins', 'Skins'], ...(it.base.melee ? [] : [['charms', 'Charms']]), ['mastery', `Mastery · Lv ${L.level}`]].map(([k, n]) => `<button class="tab${this.gsTab === k ? ' sel' : ''}" data-gst="${k}">${n}</button>`).join('');
     let body = '';
     if (this.gsTab === 'parts') {
       body = slotsFor(it.base).map(s => {
@@ -212,15 +241,15 @@ export class Shop {
     return `<div class="pills">${pick}</div>
       <div class="gsgrid"><div class="gsstats"><canvas width="260" height="80" data-sil="${it.base.id}"></canvas>
         <div class="wname">${w.name}</div>${lvlBadge(it.base.id)}
-        <div class="tags"><span>${w.wt} kg</span><span>${w.mag} rds</span><span>${scopeName(w.scope)}</span><span>Skin: ${skin.name}</span>${w.quiet ? '<span>Silenced</span>' : ''}${w.bipod ? '<span>Bipod</span>' : ''}</div>
+        <div class="tags"><span>${w.wt} kg</span>${w.melee ? `<span>${Math.round(w.dmg)} damage</span><span>Hits ${w.cleave}</span>` : `<span>${w.mag} rds</span><span>${scopeName(w.scope)}</span>`}<span>Skin: ${skin.name}</span>${w.quiet ? '<span>Silenced</span>' : ''}${w.bipod ? '<span>Bipod</span>' : ''}</div>
         <div class="bars">${rows}</div><p class="gnote">Faint bar = stock gun. Green = better, red = worse. Weight slows movement and aiming.</p></div>
       <div class="gsslots"><div class="tabs gstabs">${sub}</div>${body}</div></div>`;
   }
   render() {
     const a = this.api, cash = a.cash(), items = a.items(), keepScroll = this.root.querySelector('.wlist')?.scrollTop || 0, keepMain = this.root.querySelector('.s2main')?.scrollTop || 0;
-    const count = c => c === 'Locker' ? this.list('Locker').length : WEAPONS.filter(w => w.cat === c).length;
+    const count = c => this.list(c).length;
     const nav = SECTIONS.map(([h, list]) => `<h6>${h}</h6>` + list.map(c => `<button class="nav${c === this.tab ? ' sel' : ''}" data-tab="${c}"><i>${ICON[c]}</i><span>${LABEL[c] || c}</span>${isW(c) ? `<small>${count(c)}</small>` : c === 'Upgrade' ? `<small class="mk">Mk ${a.pipTier() + 1}</small>` : ''}</button>`).join('')).join('');
-    const main = isW(this.tab) ? this.weaponsTab() : this.tab === 'Gear' ? this.cardsTab(GEAR, 'gear') : this.tab === 'Support' ? this.cardsTab(SUPPORT, 'support') : this.tab === 'Abilities' ? this.cardsTab(ABILITIES, 'ability') : this.tab === 'Upgrade' ? this.upgradeTab() : this.gunsmith();
+    const main = isW(this.tab) ? this.weaponsTab() : this.tab === 'Gear' ? this.cardsTab(GEAR, 'gear') : this.tab === 'Support' ? this.cardsTab(SUPPORT, 'support') : this.tab === 'Abilities' ? this.cardsTab(ABILITIES, 'ability') : this.tab === 'Upgrade' ? this.upgradeTab() : this.tab === 'UGear' ? this.uniqueGearTab() : this.tab === 'Armour' ? this.armourTab() : this.gunsmith();
     const load = ['primary', 'secondary'].map(k => { const it = items[k]; return `<div class="lchip${it ? '' : ' empty'}"><small>${k === 'primary' ? 'PRIMARY' : 'SIDEARM'}</small>${it ? `<canvas width="120" height="34" data-sil="${it.base.id}"></canvas><b>${it.w.name}</b>` : '<b>—</b>'}</div>`; }).join('');
     const spent = this.lastCash != null && cash < this.lastCash; this.lastCash = cash;
     this.root.innerHTML = `<div class="shopcard s2${this.opened ? " still" : ""}">
@@ -238,7 +267,7 @@ export class Shop {
     const on = (sel, fn, sound = true) => this.root.querySelectorAll(sel).forEach(b => b.onclick = () => { fn(b); if (sound) a.ui?.(); this.render(); });
     on('[data-tab]', b => { this.tab = b.dataset.tab; });
     on('[data-pick]', b => { this.pick[this.tab] = b.dataset.pick; });
-    this.root.querySelectorAll('[data-pick]').forEach(b => b.ondblclick = () => { const w = WEAPONS.find(x => x.id === b.dataset.pick); if (!a.equipped(w.id) && (a.inLocker?.(w.id) || a.cash() >= w.price)) { a.buyWeapon(w.id); this.render(); } });
+    this.root.querySelectorAll('[data-pick]').forEach(b => b.ondblclick = () => { const w = WEAPONS.find(x => x.id === b.dataset.pick); if (!a.equipped(w.id) && (a.inLocker?.(w.id) || a.cash() >= w.price && (!w.unique || a.canUse(w)))) { a.buyWeapon(w.id); this.render(); } });
     on('[data-gs]', b => { this.gs = b.dataset.gs; });
     on('[data-gst]', b => { this.gsTab = b.dataset.gst; });
     on('[data-buy]', b => a.buyWeapon(b.dataset.buy), false);
@@ -246,6 +275,10 @@ export class Shop {
     on('[data-sup]', b => a.buySupport(b.dataset.sup), false);
     on('[data-ab]', b => a.buyAbility(b.dataset.ab), false);
     on('[data-charge]', b => a.buyCharge(b.dataset.charge), false);
+    on('[data-ugear]', b => a.buyUGear(b.dataset.ugear), false);
+    on('[data-usel]', b => a.selectGear(b.dataset.usel), false);
+    on('[data-armour]', b => a.buyArmour(b.dataset.armour), false);
+    on('[data-plates]', () => a.repairArmour(), false);
     on('[data-upg]', () => a.buyPipTier(), false);
     on('[data-att]', b => a.buyAttach(this.gs, b.dataset.att), false);
     on('[data-rm]', b => a.removeAttach(this.gs, b.dataset.rm));

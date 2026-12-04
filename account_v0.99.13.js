@@ -374,6 +374,17 @@ export async function topScores(mode) {
   try { return { ready: true, rows: (await call('/rest/v1/rpc/top_scores', { method: 'POST', auth: true, body: { mode_: mode || 'all' } })) || [] }; }
   catch (e) { if (e.status === 404 || e.code === 'PGRST202' || e.code === '42P01') return { ready: false, rows: [] }; throw new Error(nice(e)); }
 }
+// every run of whoever is top right now (needs docs/champion.sql; without it the Champion page makes do with top_scores)
+export async function championRuns() {
+  try { return { ready: true, rows: (await call('/rest/v1/rpc/champion_runs', { method: 'POST', auth: true, body: {} })) || [] }; }
+  catch (e) { if (e.status === 404 || e.code === 'PGRST202' || e.code === '42P01') return { ready: false, rows: [] }; throw new Error(nice(e)); }
+}
+// shooting range boards: one per course, best result per player (Speed by time, the rest by points)
+export const submitRange = (course, score, ms) => call('/rest/v1/rpc/submit_range', { method: 'POST', auth: true, keepalive: true, body: { course_: course, score_: score, ms_: ms } });
+export async function topRange(course) {
+  try { return { ready: true, rows: (await call('/rest/v1/rpc/top_range', { method: 'POST', auth: true, body: { course_: course } })) || [] }; }
+  catch (e) { if (e.status === 404 || e.code === 'PGRST202' || e.code === '42P01') return { ready: false, rows: [] }; throw new Error(nice(e)); }
+}
 export async function clearScores(name) {
   try { await call('/rest/v1/rpc/clear_scores', { method: 'POST', auth: true, body: { name } }); }
   catch (e) { throw new Error(staffErr(e, name)); }

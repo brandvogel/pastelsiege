@@ -17,6 +17,18 @@ export class Nav {
     this.g = new Float32Array(N); this.came = new Int32Array(N); this.closed = new Uint8Array(N); this.seen = new Uint8Array(N);
     this.heap = new Int32Array(N * 8); this.hf = new Float32Array(N * 8);
   }
+  // block every cell that can't be walked to from (x, z), so nothing spawns sealed inside a room or a rock pocket
+  keepReachable(x, z) {
+    const n = this.n, [si, sj] = this.cellOf(x, z), start = sj * n + si; if (this.blocked[start]) return;
+    const seen = new Uint8Array(n * n), q = [start]; seen[start] = 1;
+    for (let k = 0; k < q.length; k++) { const c = q[k], i = c % n, j = (c - i) / n;
+      if (i > 0 && !seen[c - 1] && !this.blocked[c - 1]) { seen[c - 1] = 1; q.push(c - 1); }
+      if (i < n - 1 && !seen[c + 1] && !this.blocked[c + 1]) { seen[c + 1] = 1; q.push(c + 1); }
+      if (j > 0 && !seen[c - n] && !this.blocked[c - n]) { seen[c - n] = 1; q.push(c - n); }
+      if (j < n - 1 && !seen[c + n] && !this.blocked[c + n]) { seen[c + n] = 1; q.push(c + n); } }
+    if (q.length < n * n * .05) return;   // something odd (spawn boxed in): leave the grid alone
+    for (let k = 0; k < n * n; k++) if (!seen[k]) this.blocked[k] = 1;
+  }
   cellOf(x, z) { const n = this.n; return [Math.max(0, Math.min(n - 1, Math.floor((x + this.size) / this.cell))), Math.max(0, Math.min(n - 1, Math.floor((z + this.size) / this.cell)))]; }
   centre(k) { const n = this.n; return { x: -this.size + (k % n + .5) * this.cell, z: -this.size + (Math.floor(k / n) + .5) * this.cell }; }
   free(x, z) { const [i, j] = this.cellOf(x, z); return !this.blocked[j * this.n + i]; }

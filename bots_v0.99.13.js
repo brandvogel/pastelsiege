@@ -1,5 +1,5 @@
-import { THREE, scene, camera, world, quality, resolveCircle, lineOfSight, insideSolid, openPoint, openPointNear, rand, clamp, angDiff, tracer, beam, sparks, blood, pool, flashLight, SND, goreBurst, gibs, fountain, drip, fxSettings, explosionFx, arc, shortCircuit, smoke } from './world_v0.99.12-r1.js';
-import { at3 } from './audio_v0.99.12-r1.js';
+import { THREE, scene, camera, world, quality, resolveCircle, lineOfSight, insideSolid, openPoint, openPointNear, rand, clamp, angDiff, tracer, beam, sparks, blood, pool, flashLight, SND, goreBurst, gibs, fountain, drip, fxSettings, explosionFx, arc, shortCircuit, smoke } from './world_v0.99.13.js';
+import { at3 } from './audio_v0.99.13.js';
 
 // Set by game.js: player state, whether the game is live, difficulty, damage and explosion callbacks.
 export const ctx = { player: null, playing: () => false, diff: null, hurt: () => {}, explode: () => {} };
@@ -86,6 +86,7 @@ const MORE = {
   // floor bosses (never in normal waves): each has its own body, attacks and two rage phases (the attacks are in the game file)
   ravager:    ['boss',    { name: 'Ravager',    hp: 1900, speed: 3.4, color: 0x8c1c2c, trim: P.ink, dmg: 7, rate: 1.1, acc: .8, pts: 3000, cash: 3500, scale: 2.1, range: [2, 14], weapon: 'shotgun', pellets: 8, blurb: 'Floor boss: charges you down and slams the ground. Jump the shockwave, sidestep the charge.' }, 9999, 0],
   tesla:      ['boss',    { name: 'Tesla',      hp: 1500, speed: 2.4, color: 0x3a6ea5, trim: P.ink, dmg: 14, rate: .85, acc: .85, pts: 3000, cash: 3500, scale: 2, range: [10, 26], weapon: 'arc', arcRange: 28, blurb: 'Floor boss: chain lightning at range and lightning strikes all around you. Never stand still.' }, 9999, 0],
+  glacier:    ['boss',    { name: 'Glacier',    hp: 2100, speed: 2.2, color: 0x7fb8d8, trim: P.paper, dmg: 9, rate: .85, acc: .8, pts: 3200, cash: 3800, scale: 2.3, range: [6, 22], weapon: 'shotgun', pellets: 6, blurb: 'Floor boss: icicle storms, a freezing nova up close and ice armour. Keep moving and keep your distance.' }, 99, 0],
   overseer:   ['drone',   { name: 'Overseer',   hp: 1300, speed: 3.2, color: 0x4a4e69, trim: P.gold, dmg: 9, rate: .2, acc: .8, pts: 3000, cash: 3500, scale: 2.7, fly: 6.5, boss: true, helmet: true, head: .6, view: 45, range: [10, 30], blurb: 'Floor boss: a flying eye that sweeps a burning laser across the ground and calls in Hornets.' }, 9999, 0],
   revenant:   ['grunt',   { name: 'Revenant',   hp: 200, speed: 5.6, color: 0x4a4e69, trim: 0xc77dff, dmg: 11, rate: .55, acc: .92, pts: 480, cash: 600, regen: 8, dr: .8, blurb: 'Late-floor nightmare: tough, tanky and it heals.' }, 15, .6],
 };
@@ -220,6 +221,12 @@ function buildBody(bot) {
         M(sph(.09, 12, 8), glow(0xd9f2ff, 3.2), sd * .32, 2.75, -.45); });
       bot.core.material = glow(0x5ab8ff, 3); M(new THREE.TorusGeometry(.2, .025, 8, 24), glow(0x7fd4ff, 2.4), 0, 1.55, .43);
       bot.coils = true;
+    } else if (bot.type === 'glacier') { // Glacier: a crown of ice, crystal shoulders, a pale glowing heart
+      const ice = new THREE.MeshStandardMaterial({ color: 0xd9f4ff, emissive: 0x7fd4ff, emissiveIntensity: .7, roughness: .15, metalness: .2, transparent: true, opacity: .92 });
+      [-1, 1].forEach(sd => { for (let i = 0; i < 4; i++) { const c = M(new THREE.ConeGeometry(.1 - i * .012, .55 - i * .07, 5), ice, sd * (.5 + i * .13), 2.18 - i * .05, -.18 + i * .11); c.rotation.z = -sd * (.25 + i * .22); } });
+      for (let i = 0; i < 6; i++) { const ang = i / 6 * Math.PI * 2; M(new THREE.ConeGeometry(.05, .3, 4), ice, Math.sin(ang) * .22, .3, Math.cos(ang) * .22, h); }
+      for (let i = -1; i <= 1; i++) M(new THREE.ConeGeometry(.11, .6, 5), ice, i * .3, 2.05, -.45).rotation.x = -.55;
+      bot.core.material = glow(0xbdeeff, 3); bot.visorMat.emissive.set(0x7fd4ff);
     }
   } else {
     // ---- humanoids: proportions per type
@@ -728,7 +735,7 @@ export class Bot {
       const pl = ctx.player, moving = Math.hypot(pl.vel.x, pl.vel.z) > 2;
       const chance = this.t.acc * ctx.diff.acc * (moving ? .45 + (ctx.diff.lead || 0) * .4 : 1) * (pl.crouch > .5 ? .8 : 1);
       const hit = Math.random() < chance && lineOfSight(from, camera.position), tgt = hit ? this.chest() : this.aim.clone().add(new V3(rand(-1.2, 1.2), rand(-.5, 1), rand(-1.2, 1.2)));
-      tracer(from, tgt.clone().sub(from).multiplyScalar(1.6).add(from), 0xff4b4b, .25);
+      tracer(from, tgt.clone().sub(from).multiplyScalar(1.6).add(from), 0xff4b4b, .25); ctx.onFx?.('tr', from, tgt.clone().sub(from).multiplyScalar(1.6).add(from));
       if (hit) ctx.hurt(this.t.dmg * ctx.diff.dmg * (this.snHead ? 1.6 : 1), this.pos, this.snHead);
       at3(from, () => SND.snipe(0, from.distanceTo(camera.position)), !lineOfSight(from, camera.position));
       this.charge = 0; this.cd = this.t.rate * rand(.85, 1.2); this.aim = null; this.laser.visible = false;
@@ -769,6 +776,7 @@ export class Bot {
     const hit = lineOfSight(from, camera.position) && Math.random() < this.t.acc * ctx.diff.acc * (moving ? .6 : 1);
     const to = hit ? this.chest() : this.chest().add(new V3(rand(-1.5, 1.5), rand(-.5, 1), rand(-1.5, 1.5)));
     for (let i = 0; i < 3; i++) beam(from, to.clone().add(new V3(rand(-.15, .15), rand(-.15, .15), rand(-.15, .15))), i ? 0xd9b8ff : 0x9fd4ff, .025, .1);
+    ctx.onFx?.('zap', from, to);
     arc(from, .35); arc(to, .5); flashLight(from, 0x9fd4ff, 5, 6, .06);
     if (hit) { ctx.hurt(this.t.dmg * ctx.diff.dmg, this.pos); ctx.zapped?.(.7); }
     at3(from, () => SND.bot(0, from.distanceTo(camera.position), 'shotgun'), !lineOfSight(from, camera.position));
@@ -778,7 +786,7 @@ export class Bot {
   drain() {
     const from = this.center(), to = this.chest();
     if (!lineOfSight(from, camera.position)) { this.cd = .2; return; }
-    beam(from, to, 0xe056fd, .035, .14); if (Math.random() < .4) arc(from, .25, 0xe056fd);
+    beam(from, to, 0xe056fd, .035, .14); if (Math.random() < .4) arc(from, .25, 0xe056fd); ctx.onFx?.('drain', from, to);
     const d = this.t.dmg * ctx.diff.dmg; ctx.hurt(d, this.pos); this.hp = Math.min(this.t.hp, this.hp + d * 2); if (this.bar.visible) this.setBar();
     this.cd = this.t.rate;
   }
@@ -801,7 +809,7 @@ export class Bot {
     }
     m.position.copy(from); scene.add(m);
     shots.push({ mesh: m, vel: dir.multiplyScalar(speed), dmg: this.t.dmg * ctx.diff.dmg, life: 3, from: this, rocket: !!o.rocket, tp: ctx.mate || null });
-    ctx.onBolt?.(from, dir, col, !!o.rocket, heavy);
+    ctx.onBolt?.(from, dir, col, !!o.rocket, heavy, ctx.mate?.id, this.t.dmg * ctx.diff.dmg);
     if (!o.quiet) at3(from, () => SND.bot(0, dist, this.kind === "heavy" ? 'heavy' : this.t.boss ? 'boss' : this.t.weapon === 'shotgun' ? 'shotgun' : ''), !lineOfSight(from, camera.position));
   }
 }
@@ -822,12 +830,14 @@ export function updateShots(dt) {
     // shown on a friend's screen (s.vis) can't hurt anyone; the host decides who gets hit.
     const T = s.tp, pl = T || me, chest = T ? mc.copy(T.eye).setY(T.eye.y - T.eyeH * .4) : myChest, half = pl.eyeH * .55;
     seg.set(prev, p); seg.closestPointToPoint(chest, true, cp);
-    const hitPlayer = !s.vis && (!T || T.alive) && Math.hypot(cp.x - chest.x, cp.z - chest.z) < .5 && Math.abs(cp.y - chest.y) < half;
+    // a shot at a friend (T) is only a picture here: their own game decides whether it hit them, where they really are,
+    // so they can't be hit by a bolt they dodged on their screen
+    const hitPlayer = !s.vis && !T && Math.hypot(cp.x - chest.x, cp.z - chest.z) < .5 && Math.abs(cp.y - chest.y) < half;
     // near-miss whizz (only for shots near you)
     if (!T && !hitPlayer && !s.whizz && cp.distanceTo(chest) < 1.6 && ctx.playing()) { s.whizz = true; ctx.whizz?.(s); }
     const blocked = s.life <= 0 || p.y < 0 || insideSolid(p);
     if (s.rocket && !s.vis && (hitPlayer || blocked)) {
-      if (T) { if (hitPlayer || T.pos.distanceTo(prev) < 4) T.hurt(55 * ctx.diff.dmg, s.from.pos, false); explosionFx(prev, 4); }
+      if (T) explosionFx(prev, 4);
       else ctx.explode(hitPlayer ? cp.clone() : prev, 4, 55 * ctx.diff.dmg, { from: s.from, noBots: true });
     }
     else if (hitPlayer) { const head = cp.y > (T ? T.eye.y : camera.position.y) - .24; (T ? T.hurt : ctx.hurt)(s.dmg * (head ? 1.6 : 1), s.from.pos, head); sparks(cp, 0xff3b6b, 4); }
@@ -838,12 +848,12 @@ export function updateShots(dt) {
   }
 }
 // a friend's screen: show a bolt the host's bot fired (it can't hurt you; the host sends real damage)
-export function ghostBolt(from, vel, col, rocket, heavy) {
+export function ghostBolt(from, vel, col, rocket, heavy, dmg = 0) { // dmg > 0: it was fired at you, so it can hurt you
   const m = new THREE.Mesh(rocket ? BOLT_GEO.rocket : heavy ? BOLT_GEO.heavy : BOLT_GEO.small, boltMat(col, 3)), dir = vel.clone().normalize();
   if (rocket) m.quaternion.setFromUnitVectors(new V3(0, 1, 0), dir);
   else { const len = heavy ? .9 : .7, tail = new THREE.Mesh(heavy ? BOLT_GEO.tailH : BOLT_GEO.tail, boltMat(col, 2.2, true)); tail.position.copy(dir).multiplyScalar(-len / 2); tail.quaternion.setFromUnitVectors(new V3(0, -1, 0), dir); m.add(tail); }
   m.position.copy(from); scene.add(m);
-  shots.push({ mesh: m, vel: vel.clone(), dmg: 0, life: 3, from: { pos: from.clone() }, rocket, vis: true });
+  shots.push({ mesh: m, vel: vel.clone(), dmg, life: 3, from: { pos: from.clone() }, rocket, vis: !(dmg > 0) });
   at3(from, () => SND.bot(0, from.distanceTo(camera.position), heavy ? 'heavy' : ''), !lineOfSight(from, camera.position));
 }
 // a friend's screen: the host's bots, moved to where the host says they are (15 times a second, smoothed)

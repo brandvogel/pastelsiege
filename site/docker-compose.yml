@@ -1,0 +1,31 @@
+# Pastel Siege website, served from this machine.
+#   docker compose up -d
+# Then in Cloudflare Zero Trust > Tunnels, add a public hostname pointing at http://<this machine's LAN IP>:8095
+# "deploy" keeps /srv/live in step with GitHub main (checks every 20 s), so a push goes live on its own.
+services:
+  web:
+    image: nginx:alpine
+    restart: unless-stopped
+    ports:
+      - "8095:80"
+    volumes:
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./ps-headers.conf:/etc/nginx/ps-headers.conf:ro
+      - live:/srv/live:ro
+    depends_on: [deploy]
+  deploy:
+    image: alpine/git:latest
+    restart: unless-stopped
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        cd /srv/live
+        [ -d .git ] || git clone --depth 1 https://github.com/brandvogel/pastelsiege.git .
+        while true; do
+          git fetch -q --depth 1 origin main && git reset -q --hard origin/main
+          sleep 20
+        done
+    volumes:
+      - live:/srv/live
+volumes:
+  live:

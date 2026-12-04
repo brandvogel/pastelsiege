@@ -27,6 +27,7 @@ export const ACTIONS = [
   ['nade', 'Frag (hold to cook)', 'KeyG', 'KeyG', 'Combat'],
   ['inspect', 'Inspect weapon', 'KeyI', 'KeyI', 'Combat'],
   ['scan', 'Recon scan', 'KeyK', 'KeyK', 'Gear'],
+  ['gadget', 'Use unique gear', 'KeyZ', 'KeyZ', 'Gear'],
   ['nvg', 'Night vision on / off', 'KeyL', 'KeyL', 'Gear'],
   ['cant', 'Tilted aim on / off', 'KeyJ', 'KeyJ', 'Combat'],
   ['mutate', 'Pick a mutation', 'KeyN', 'KeyN', 'Menus'],
@@ -42,7 +43,9 @@ let map = {}, byAct = {};
 // binds = { actionId: code } holding only the ones the player changed
 export function setBinds(binds = {}) {
   map = {}; byAct = {};
-  for (const [id, , internal, def] of ACTIONS) { const k = binds[id] ?? def; byAct[id] = k; if (k) map[k] = internal; }
+  const taken = new Set(Object.values(binds));
+  // a key you chose yourself wins over another action's default (so a new action never steals a key you'd rebound)
+  for (const [id, , internal, def] of ACTIONS) { const k = binds[id] ?? (taken.has(def) ? '' : def); byAct[id] = k; if (k) map[k] = internal; }
 }
 // real code -> the internal code the game reacts to, or null if that key now does nothing
 export function bindIn(code) {

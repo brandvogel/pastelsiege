@@ -2,8 +2,8 @@
 const ALL = ['Pistol', 'SMG', 'Shotgun', 'Rifle', 'Marksman', 'Sniper', 'LMG', 'Special'];
 const GUNS = ['Pistol', 'SMG', 'Shotgun', 'Rifle', 'Marksman', 'Sniper', 'LMG'];
 const LONG = ['SMG', 'Shotgun', 'Rifle', 'Marksman', 'Sniper', 'LMG'];
-export const SLOTS = ['optic', 'muzzle', 'barrel', 'under', 'mag', 'stock', 'grip', 'ammo'];
-export const SLOT_NAMES = { optic: 'Optic', muzzle: 'Muzzle', barrel: 'Barrel', under: 'Underbarrel', mag: 'Magazine', stock: 'Stock', grip: 'Rear Grip', ammo: 'Ammo' };
+export const SLOTS = ['optic', 'muzzle', 'barrel', 'under', 'mag', 'stock', 'grip', 'ammo', 'edge', 'haft', 'wrap', 'core'];
+export const SLOT_NAMES = { optic: 'Optic', muzzle: 'Muzzle', barrel: 'Barrel', under: 'Underbarrel', mag: 'Magazine', stock: 'Stock', grip: 'Rear Grip', ammo: 'Ammo', edge: 'Edge', haft: 'Handle', wrap: 'Grip Wrap', core: 'Core' };
 
 export const ATTACH = [
   // optics
@@ -80,6 +80,22 @@ export const ATTACH = [
   { id: 'explosive', slot: 'ammo', name: 'Explosive Tips', price: 1600, wt: 0, cats: GUNS, mut: 'volatile', mul: { dmg: .9, range: .9 } },
   { id: 'ricoammo', slot: 'ammo', name: 'Bouncy Rounds', price: 1100, wt: 0, cats: GUNS, mut: 'ricochet', mul: { dmg: .95 } },
   { id: 'vampammo', slot: 'ammo', name: 'Leech Rounds', price: 1400, wt: 0, cats: GUNS, mut: 'vampire', mul: { dmg: .93 } },
+  // ======== melee attachments ========
+  // reach, arc and rpm multiply; cleave, lunge, knock, heal, stun and back add
+  { id: 'honed', slot: 'edge', name: 'Honed Edge', price: 500, wt: 0, cats: ['Melee'], mul: { dmg: 1.2 } },
+  { id: 'serrated', slot: 'edge', name: 'Serrated Edge', price: 800, wt: .05, cats: ['Melee'], mul: { dmg: 1.1 }, add: { back: 1 } },
+  { id: 'spikes', slot: 'edge', name: 'Spike Collar', price: 700, wt: .25, cats: ['Melee'], mul: { dmg: 1.15 }, add: { knock: 10 } },
+  { id: 'longhaft', slot: 'haft', name: 'Extended Handle', price: 700, wt: .2, cats: ['Melee'], mul: { reach: 1.22, rpm: .94 } },
+  { id: 'counter', slot: 'haft', name: 'Counterweight', price: 600, wt: .35, cats: ['Melee'], mul: { arc: 1.2 }, add: { cleave: 2 } },
+  { id: 'spring', slot: 'haft', name: 'Spring Handle', price: 900, wt: .1, cats: ['Melee'], add: { lunge: 3 } },
+  { id: 'quickwrap', slot: 'wrap', name: 'Speed Wrap', price: 600, wt: -.05, cats: ['Melee'], mul: { rpm: 1.18, draw: .8 } },
+  { id: 'leatherwrap', slot: 'wrap', name: 'Leech Wrap', price: 1000, wt: .05, cats: ['Melee'], add: { heal: 3 } },
+  { id: 'lightwrap', slot: 'wrap', name: 'Runner Wrap', price: 500, wt: -.1, cats: ['Melee'], add: { mobility: .06 } },
+  { id: 'embercore', slot: 'core', name: 'Ember Core', price: 1300, wt: .1, cats: ['Melee'], mut: 'incendiary' },
+  { id: 'frostcore', slot: 'core', name: 'Frost Core', price: 1100, wt: .1, cats: ['Melee'], mut: 'cryo' },
+  { id: 'voltcore', slot: 'core', name: 'Volt Core', price: 1500, wt: .1, cats: ['Melee'], mut: 'arc' },
+  { id: 'boomcore', slot: 'core', name: 'Boom Core', price: 1800, wt: .1, cats: ['Melee'], mut: 'volatile' },
+  { id: 'bloodcore', slot: 'core', name: 'Heart Core', price: 1600, wt: .1, cats: ['Melee'], mut: 'vampire' },
 ];
 export const attById = id => ATTACH.find(a => a.id === id);
 
@@ -110,6 +126,7 @@ export function computeWeapon(base, att = {}) {
     if (a.add) for (const k in a.add) w[k] = (w[k] || 0) + a.add[k];
     extra += a.wt; if (a.mut) w.attMuts.push(a.mut);
   }
+  if (w.melee) { w.cleave = Math.round(w.cleave || 1); w.reach = Math.round(w.reach * 100) / 100; }
   w.mag = Math.max(1, Math.round(w.mag));
   w.wt = Math.round((w.wt + extra) * 100) / 100;
   w.mobility = Math.max(.5, Math.min(1.15, w.mobility - extra * .025));
@@ -121,12 +138,17 @@ export function computeWeapon(base, att = {}) {
 // Plain-language effect list for the gunsmith. good = helps the player.
 const LABEL = { recoilV: ['Vertical recoil', -1], recoilH: ['Sideways recoil', -1], hip: ['Hip-fire spread', -1], ads: ['Aimed spread', -1], bloom: ['Shot-to-shot bloom', -1],
   range: ['Effective range', 1], adsSpeed: ['Aim speed', 1], rpm: ['Fire rate', 1], draw: ['Draw time', -1], reload: ['Reload time', -1], mag: ['Magazine size', 1], sway: ['Scope sway', -1],
-  dmg: ['Damage', 1], head: ['Headshot bonus', 1], kick: ['Visual kick', -1], shell: null, emptyReload: null, falloff: null };
+  reach: ['Reach', 1], arc: ['Swing width', 1], dmg: ['Damage', 1], head: ['Headshot bonus', 1], kick: ['Visual kick', -1], shell: null, emptyReload: null, falloff: null };
 export function describe(a) {
   const out = [];
   if (a.set?.scope) out.push({ t: a.set.scope === 'dot' || a.set.scope === 'holo' ? 'Clean sight picture' : `${a.set.scope} magnification`, g: 1 });
   for (const k in a.mul || {}) { const l = LABEL[k]; if (!l) continue; const p = Math.round((a.mul[k] - 1) * 100); if (!p) continue; out.push({ t: `${l[0]} ${p > 0 ? '+' : '−'}${Math.abs(p)}%`, g: Math.sign(p) === l[1] }); }
   if (a.add?.mobility) out.push({ t: `Move speed +${Math.round(a.add.mobility * 100)}%`, g: true });
+  if (a.add?.cleave) out.push({ t: `Hits ${a.add.cleave} more bots per swing`, g: true });
+  if (a.add?.lunge) out.push({ t: `Lunge +${a.add.lunge} m`, g: true });
+  if (a.add?.knock) out.push({ t: 'Knocks bots back harder', g: true });
+  if (a.add?.heal) out.push({ t: `Heals ${a.add.heal} HP per hit`, g: true });
+  if (a.add?.back) out.push({ t: 'More damage from behind', g: true });
   if (a.add?.pierce) out.push({ t: 'Bullets pass through +1 bot', g: true });
   if (a.set?.quiet) out.push({ t: `Silenced: bots hear shots from ${a.set.hear ?? 14}m, not 40m`, g: true });
   else if (a.set?.noFlash) out.push({ t: 'No muzzle flash', g: true });

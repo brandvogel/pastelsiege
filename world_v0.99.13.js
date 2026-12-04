@@ -1,9 +1,9 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js';
-import { makeBuilder } from './mapgen_v0.99.12-r1.js';
-import { Nav } from './nav_v0.99.12-r1.js';
-import { SND, ac, sfx } from './audio_v0.99.12-r1.js';
-import { makeEnv } from './gunkit_v0.99.12-r1.js';
-import { surfaces, ground, normalFrom, RELIEF } from './textures_v0.99.12-r1.js';
+import { makeBuilder } from './mapgen_v0.99.13.js';
+import { Nav } from './nav_v0.99.13.js';
+import { SND, ac, sfx } from './audio_v0.99.13.js';
+import { makeEnv } from './gunkit_v0.99.13.js';
+import { surfaces, ground, normalFrom, RELIEF } from './textures_v0.99.13.js';
 export { THREE, SND, ac, sfx };
 
 export const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -168,6 +168,7 @@ function planSurfaces(boxes, theme) {
   for (const b of boxes) { const hh = b.h - (b.y0 || 0); if (hh > 2.4 && Math.min(b.w, b.d) < 1.2) wallKind.set(b.color, theme === 'garden' || theme === 'frost' ? 'plaster' : 'brick'); }
 }
 function surfaceFor(b, hh, theme) {
+  if (b.tex) return b.tex; // the map asked for a surface (cave rock, roof tiles, planks)
   const vol = b.w * b.d * hh;
   if (wallKind.has(b.color) && !(theme === 'yard' && hh > 2 && hh < 3.2 && Math.max(b.w, b.d) > 5)) return hh < .5 && (b.y0 || 0) > 2 ? 'concrete' : wallKind.get(b.color);
   if (theme === 'yard' && hh > 2 && hh < 3.2 && Math.max(b.w, b.d) > 5) return 'metal';  // shipping containers
@@ -318,7 +319,7 @@ function buildExtras(B, mat, themeId) {
     // the frame (casing): two jambs and a header, a little proud of the wall on both sides
     const at = (u, y, wd, ht, dp) => along ? gbox(wd, ht, dp, d.x + u, y, d.z) : gbox(dp, ht, wd, d.x, y, d.z + u);
     cas.push(at(-w / 2 - .04, h / 2, .1, h, T + .06), at(w / 2 + .04, h / 2, .1, h, T + .06), at(0, h + .05, w + .18, .12, T + .06));
-    extras.add(meshOf(cas, woodD));
+    cas.forEach(worldUVs); extras.add(meshOf(cas, woodD)); // wood grain at the same scale on every piece
     // the door: hinged on one jamb, panelled on both faces, a lever handle each side, three hinges
     const pivot = new THREE.Group(), dw = w - .04, dh = h - .04, th = .055;
     pivot.position.set(along ? d.x - w / 2 + .02 : d.x, 0, along ? d.z : d.z - w / 2 + .02);
@@ -327,6 +328,7 @@ function buildExtras(B, mat, themeId) {
     for (const s of [-1, 1]) for (const [px, py] of [[.27, .55], [.73, .55], [.27, 1.55], [.73, 1.55]]) pan.push(along ? gbox(dw * .36, py > 1 ? .8 : .62, .02, dw * px, py + (py > 1 ? .1 : 0), s * (th / 2 + .008)) : gbox(.02, py > 1 ? .8 : .62, dw * .36, s * (th / 2 + .008), py + (py > 1 ? .1 : 0), dw * px));
     for (const s of [-1, 1]) { met.push(P(dw - .1, 1.02, .05, .05, .07 * 2.2).translate(0, 0, 0)); met.push(along ? gbox(.14, .03, .03, dw - .15, 1.02, s * .065) : gbox(.03, .03, .14, s * .065, 1.02, dw - .15)); }
     for (const y of [.3, dh / 2, dh - .3]) met.push(P(.015, .12, .03, .03, th + .02));
+    pan.forEach(worldUVs); // (door-local: the grain stays put on the door as it swings, same scale on the slab and its panels)
     pivot.add(meshOf(pan, woodL(0x8a5a3c)), meshOf(met, metalMat, false));
     extras.add(pivot);
     // while it's shut it blocks you, bots' bullets and yours; it opens before anyone reaches it
@@ -361,7 +363,7 @@ export function breakIt(e, dir, remote) {
     sparks(e.mid, 0xe8f7ff, 14, 3); SND.glass?.() ?? SND.shatter();
   } else { // splinters, planks and dust
     gibs(e.mid, d, 10, 0xb5734a, 4, 0x8a5a3c); puff(e.mid, .9, 1.2, 0xc9a27a, .7); puff(e.mid, .6, .9, 0xc9a27a, .6); SND.shatter();
-    world.nav = new Nav(world.size, world.colliders.filter(c => c.y0 < 2.3 && !c.glass && !c.door), world.size > 200 ? 1.5 : 1); // bots can walk through the gap now
+    world.nav = new Nav(world.size, world.colliders.filter(c => c.y0 < 2.3 && !c.glass && !c.door), world.size > 200 ? 1.5 : 1); world.nav.keepReachable(world.def.spawn[0], world.def.spawn[1]); // bots can walk through the gap now
   }
   if (!remote) onBreak.fn?.(e.i);
 }
@@ -389,7 +391,7 @@ export function loadMap(def) {
   if (mapGroup) { scene.remove(mapGroup); mapGroup.traverse(o => { o.geometry?.dispose(); }); }
   mapGroup = new THREE.Group(); scene.add(mapGroup);
   reliefMats.clear(); world.def = def; world.size = def.size; world.colliders.length = 0; world.solids.length = 0; grid = new Map(); padAnims.length = 0;
-  const t = def.theme, S = def.size, rawTheme = def.id.split('-')[0], themeId = ({ market: 'city', works: 'yard' })[rawTheme] || rawTheme; // new themes reuse a close ground texture
+  const t = def.theme, S = def.size, rawTheme = def.id.split('-')[0], themeId = ({ market: 'city', works: 'yard', village: 'garden', suburb: 'garden', jungle: 'garden', temple: 'garden', highlands: 'garden', caverns: 'fort', mine: 'fort', canyon: 'desert', metro: 'city', range: 'fort' })[rawTheme] || rawTheme; // new themes reuse a close ground texture
   const CH = CHUNK; blockChunks.length = 0;
   scene.background = new THREE.Color(t.bg); setSky(t.bg); scene.fog = new THREE.Fog(t.bg, t.fog[0], t.fog[1]);
   // the sun's shadow box follows the player (see followShadow) instead of stretching over the whole map
@@ -443,7 +445,7 @@ export function loadMap(def) {
   for (const p of B.pads) buildPad(p, mapGroup);
   // bots walk under anything that starts above head height
   // huge maps use a coarser path grid so it stays light on memory
-  world.nav = new Nav(S, world.colliders.filter(c => c.y0 < 2.3 && !c.glass && !c.door), S > 200 ? 1.5 : 1);
+  world.nav = new Nav(S, world.colliders.filter(c => c.y0 < 2.3 && !c.glass && !c.door), S > 200 ? 1.5 : 1); world.nav.keepReachable(def.spawn[0], def.spawn[1]);
   if (extras) { extras.matrixAutoUpdate = true; extras.traverse(o => { o.matrixAutoUpdate = true; }); } // doors swing, so they keep updating
   setNight(false);
   clearFx();
