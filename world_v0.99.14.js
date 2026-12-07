@@ -1,9 +1,9 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js';
-import { makeBuilder } from './mapgen_v0.99.13.js';
-import { Nav } from './nav_v0.99.13.js';
-import { SND, ac, sfx } from './audio_v0.99.13.js';
-import { makeEnv } from './gunkit_v0.99.13.js';
-import { surfaces, ground, normalFrom, RELIEF } from './textures_v0.99.13.js';
+import { makeBuilder } from './mapgen_v0.99.14.js';
+import { Nav } from './nav_v0.99.14.js';
+import { SND, ac, sfx } from './audio_v0.99.14.js';
+import { makeEnv } from './gunkit_v0.99.14.js';
+import { surfaces, ground, normalFrom, RELIEF } from './textures_v0.99.14.js';
 export { THREE, SND, ac, sfx };
 
 export const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -39,7 +39,7 @@ renderer.setSize(innerWidth, innerHeight);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = IS_MAC ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap; renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true;
 // Neutral tone mapping keeps the pastel colours true while letting flashes and glows go brighter than white
-renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 1.05;
+renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 1.1;
 document.getElementById('stage').appendChild(renderer.domElement);
 
 export const scene = new THREE.Scene();
@@ -47,11 +47,13 @@ export const scene = new THREE.Scene();
 // precision, so distant walls and roofs stop flickering through each other (the gun is drawn by its own camera)
 export const camera = new THREE.PerspectiveCamera(75, innerWidth / innerHeight, .1, 700);
 camera.rotation.order = 'YXZ'; scene.add(camera);
-scene.environment = makeEnv(THREE, renderer); scene.environmentIntensity = .45; // soft reflections and bounce light
+scene.environment = makeEnv(THREE, renderer); scene.environmentIntensity = .5; // soft reflections and bounce light
 // daylight: the sun does more of the work and the sky fill a little less, so shapes and surface relief read clearly
-const DAY = { hemi: 1.02, sun: 2.85, fill: .4 };
-const hemi = new THREE.HemisphereLight(0xfff6e6, 0xc9b79c, DAY.hemi); scene.add(hemi);
-const sun = new THREE.DirectionalLight(0xfff1dc, DAY.sun);
+// v0.99.14: a cooler sky light from above and a warm bounce off the ground (tinted by each map's own floor), with a
+// warmer, slightly lower sun: lit faces glow, shade turns a soft blue, and everything gets longer, clearer shadows
+const DAY = { hemi: .95, sun: 3.15, fill: .42, sky: 0xdce8ff, ground: 0xc9b79c };
+const hemi = new THREE.HemisphereLight(DAY.sky, DAY.ground, DAY.hemi); scene.add(hemi);
+const sun = new THREE.DirectionalLight(0xffe6c2, DAY.sun);
 sun.position.set(42, 40, 22); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -.0004; sun.shadow.normalBias = .03;
 scene.add(sun, sun.target);
 // a cool fill from the opposite side so shadowed faces read as blue-ish rather than flat grey
@@ -75,6 +77,8 @@ export const QUALITY = {
 let resScale = 1, resPct = 0;
 // on Retina Macs Medium/High/Ultra draw a bit fewer pixels (Sharpen keeps it crisp); Settings > Resolution still overrides this
 const MAC_PR = APPLE_SI ? { medium: 1.1, high: 1.3, ultra: 1.7 } : { low: .8, medium: .95, high: 1.1, ultra: 1.35 };
+// the pixel ratio a preset draws at on this screen (before Settings > Resolution or auto resolution)
+export const presetPR = level => Math.min(devicePixelRatio, (IS_MAC && RETINA && MAC_PR[level]) || (QUALITY[level] || QUALITY.high).pr);
 const basePR = () => resPct ? devicePixelRatio * resPct / 100 : quality.level === 'superultra' ? superPR() : Math.min(devicePixelRatio, (IS_MAC && RETINA && MAC_PR[quality.level]) || (QUALITY[quality.level] || QUALITY.high).pr);
 // supersampling, kept under about 24 million pixels so the GPU doesn't run out of memory
 const superPR = () => Math.min(devicePixelRatio * QUALITY.superultra.ss, Math.sqrt(24e6 / Math.max(1, innerWidth * innerHeight)));
@@ -85,24 +89,26 @@ export const getResScale = () => resScale;
 export const renderPct = () => Math.round(basePR() * resScale / devicePixelRatio * 100);
 export function setQuality(level) {
   const q = QUALITY[level] || QUALITY.high; quality.level = level; quality.shadow = q.shadow; fxSettings.lite = q.lite ?? 1;
-  const soft = level === 'superultra' || !IS_MAC ? THREE.PCFSoftShadowMap : THREE.PCFShadowMap;
+  const soft = (q.soft ?? (level === 'superultra' || !IS_MAC)) ? THREE.PCFSoftShadowMap : THREE.PCFShadowMap;
   if (renderer.shadowMap.type !== soft) { renderer.shadowMap.type = soft; sun.shadow.map?.dispose(); sun.shadow.map = null; }
   sun.castShadow = q.shadow > 0 && !world.night; renderer.shadowMap.enabled = q.shadow > 0; scene.traverse(o => { if (o.material && !Array.isArray(o.material)) o.material.needsUpdate = true; });
-  scene.environmentIntensity = world.night ? 0 : q.hq ? .6 : .45;
+  scene.environmentIntensity = world.night ? 0 : q.hq ? .65 : .5;
   setClouds(cloudCount(level), !!q.hq);
   for (const m of reliefMats) applyRelief(m); applyScatter();
   buildPrecip(); // more raindrops or snowflakes on higher presets
   applyPR();
   applyShadowSize();
+  const r = q.shadowR || 70; if (r !== SHADOW_R) { SHADOW_R = r; shadowBox(); }
   return q;
 }
 // The sun's shadow covers a 140m square around the player, moved in whole shadow-map texels so edges don't shimmer.
-const SHADOW_R = 70;
+let SHADOW_R = 70; // half the width of the sun's shadow box (Custom graphics can change it)
+function shadowBox() { Object.assign(sun.shadow.camera, { left: -SHADOW_R, right: SHADOW_R, top: SHADOW_R, bottom: -SHADOW_R, near: 1, far: 220 }); sun.shadow.camera.updateProjectionMatrix(); lastSX = 1e9; }
 function applyShadowSize() {
-  if (!quality.shadow) return; const cap = quality.level === 'superultra' ? Math.min(8192, renderer.capabilities.maxTextureSize) : IS_MAC ? 2048 : 4096, n = Math.min(cap, quality.shadow);
+  if (!quality.shadow) return; const cap = quality.level === 'superultra' || quality.level === 'custom' ? Math.min(8192, renderer.capabilities.maxTextureSize) : IS_MAC ? 2048 : 4096, n = Math.min(cap, quality.shadow);
   if (sun.shadow.mapSize.x !== n) { sun.shadow.mapSize.set(n, n); sun.shadow.map?.dispose(); sun.shadow.map = null; }
 }
-export const SUN_DIR = new THREE.Vector3(42, 40, 22).normalize(); // about 40° up: long enough shadows to give everything shape
+export const SUN_DIR = new THREE.Vector3(42, 33, 22).normalize(); // about 34° up: long shadows that give everything shape
 let shadowTick = false, lastSX = 1e9, lastSZ = 1e9;
 export function followShadow(p) {
   // the box jumps in ~4m steps (a whole number of texels), so the map only has to be redrawn every frame when it moves
@@ -111,14 +117,8 @@ export function followShadow(p) {
   sun.target.updateMatrixWorld();
   // High and Ultra redraw shadows every frame: alternating heavy and light frames feels choppy even at a high FPS
   // (on Mac the shadow map is redrawn every other frame on every preset: halves the most expensive pass for a barely visible difference)
-  renderer.shadowMap.needsUpdate = quality.level === 'superultra' || (!IS_MAC && (quality.level === 'high' || quality.level === 'ultra')) || (shadowTick = !shadowTick) || moved;
-}
-// jump pad rings drift upward and fade, the core pulses
-export function updatePads(t) {
-  for (const p of padAnims) {
-    for (const r of p.rings) { const k = (t * .7 + r.ph) % 1; r.m.position.y = .2 + k * 2.2; r.m.scale.setScalar(1 - k * .35); r.m.material.opacity = (1 - k) * .8 * Math.min(1, k * 6); }
-    p.disc.material.color.setRGB(.31, .82, .77).multiplyScalar(1.8 + Math.sin(t * 5) * .6);
-  }
+  const every = (QUALITY[quality.level] || {}).shadowEvery ?? (quality.level === 'superultra' || (!IS_MAC && (quality.level === 'high' || quality.level === 'ultra')) ? 1 : 2);
+  renderer.shadowMap.needsUpdate = every === 1 || (shadowTick = !shadowTick) || moved;
 }
 // Point lights stay in the scene all the time (intensity 0 when idle): adding and removing lights makes every material recompile, which stutters.
 const lightPool = [0, 1].map(() => { const l = new THREE.PointLight(0xffa040, 0, 20, 2); scene.add(l); return { l, t: 0, max: 1, peak: 0 }; });
@@ -165,7 +165,7 @@ function worldUVs(geo) {
 let wallKind = new Map();
 function planSurfaces(boxes, theme) {
   wallKind = new Map();
-  for (const b of boxes) { const hh = b.h - (b.y0 || 0); if (hh > 2.4 && Math.min(b.w, b.d) < 1.2) wallKind.set(b.color, theme === 'garden' || theme === 'frost' ? 'plaster' : 'brick'); }
+  for (const b of boxes) { if (b.hide) continue; const hh = b.h - (b.y0 || 0); if (hh > 2.4 && Math.min(b.w, b.d) < 1.2) wallKind.set(b.color, theme === 'garden' || theme === 'frost' ? 'plaster' : 'brick'); }
 }
 function surfaceFor(b, hh, theme) {
   if (b.tex) return b.tex; // the map asked for a surface (cave rock, roof tiles, planks)
@@ -181,7 +181,7 @@ function surfaceFor(b, hh, theme) {
 function contactShadows(boxes) {
   const pos = [], col = [], idx = []; let v = 0;
   for (const b of boxes) {
-    if ((b.y0 || 0) > .05 || b.h < .3) continue;
+    if ((b.y0 || 0) > .05 || b.h < .3 || b.hide) continue;
     const m = Math.min(1.1, .35 + b.h * .18), dark = Math.min(.42, .16 + b.h * .05);
     const xs = [b.x - b.w / 2 - m, b.x - b.w / 2 + .05, b.x + b.w / 2 - .05, b.x + b.w / 2 + m];
     const zs = [b.z - b.d / 2 - m, b.z - b.d / 2 + .05, b.z + b.d / 2 - .05, b.z + b.d / 2 + m];
@@ -198,22 +198,25 @@ function contactShadows(boxes) {
 // ---------- geometry merging ----------
 // Big maps have thousands of boxes; drawing each as its own mesh would crawl. Boxes are merged per material
 // into chunks (so off-screen chunks are skipped), and all outlines go into one line mesh per chunk.
-const CHUNK = 80, NIGHT_BG = 0x010103, NIGHT_R = 46, blockChunks = [];
+const CHUNK = 80, BIG_CHUNK = 120, NIGHT_BG = 0x010103, NIGHT_R = 46, blockChunks = [];
 function mergeGeos(list) {
   let nv = 0, ni = 0;
   for (const g of list) { nv += g.attributes.position.count; ni += g.index ? g.index.count : g.attributes.position.count; }
+  const hasC = list.every(g => g.attributes.color), col = hasC ? new Float32Array(nv * 3) : null;
   const pos = new Float32Array(nv * 3), nor = new Float32Array(nv * 3), uv = new Float32Array(nv * 2), idx = new Uint32Array(ni);
   let vo = 0, io = 0;
   for (const g of list) {
-    const c = g.attributes.position.count;
+    const c = g.attributes.position.count; g.userData.vo = vo; g.userData.vn = c; // where this piece sits (breakables hide theirs later)
     pos.set(g.attributes.position.array, vo * 3); nor.set(g.attributes.normal.array, vo * 3);
     if (g.attributes.uv) uv.set(g.attributes.uv.array, vo * 2);
+    if (hasC) col.set(g.attributes.color.array, vo * 3);
     if (g.index) { const a = g.index.array; for (let k = 0; k < a.length; k++) idx[io++] = a[k] + vo; }
     else for (let k = 0; k < c; k++) idx[io++] = k + vo;
     vo += c; g.dispose();
   }
   const out = new THREE.BufferGeometry();
   out.setAttribute('position', new THREE.BufferAttribute(pos, 3)); out.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); out.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+  if (hasC) out.setAttribute('color', new THREE.BufferAttribute(col, 3));
   out.setIndex(new THREE.BufferAttribute(idx, 1)); out.computeBoundingSphere();
   return out;
 }
@@ -244,23 +247,37 @@ function near(minX, minZ, maxX, maxZ, out) {
 export function collidersNear(x, z, r) { return near(x - r, z - r, x + r, z + r, []); }
 
 // ---------- jump pads: a raised launch pad with glowing rings that rise ----------
-const padAnims = [];
-function buildPad(p, group) {
-  const g = new THREE.Group(); g.position.set(p.x, 0, p.z);
-  const metal = new THREE.MeshPhysicalMaterial({ color: 0x3d405b, roughness: .35, metalness: .6, clearcoat: .6 });
-  const rim = new THREE.MeshPhysicalMaterial({ color: 0xf2cc8f, roughness: .4, metalness: .2, clearcoat: .8 });
-  const glow = new THREE.MeshBasicMaterial({ color: new THREE.Color(0x4fd1c5).multiplyScalar(2.4) });
-  const base = new THREE.Mesh(new THREE.CylinderGeometry(p.r * 1.25, p.r * 1.4, .14, 6), metal); base.position.y = .07; base.receiveShadow = base.castShadow = true;
-  const ring = new THREE.Mesh(new THREE.CylinderGeometry(p.r * 1.12, p.r * 1.12, .16, 6, 1, true), rim); ring.position.y = .08;
-  const disc = new THREE.Mesh(new THREE.CircleGeometry(p.r * .85, 6), glow); disc.rotation.x = -Math.PI / 2; disc.position.y = .145;
-  const grate = new THREE.Mesh(new THREE.RingGeometry(p.r * .3, p.r * .6, 6), metal); grate.rotation.x = -Math.PI / 2; grate.position.y = .15;
-  g.add(base, ring, disc, grate);
-  // four corner lights
-  for (let i = 0; i < 6; i += 2) { const a = i / 6 * Math.PI * 2 + Math.PI / 6, l = new THREE.Mesh(new THREE.SphereGeometry(.07, 8, 6), glow); l.position.set(Math.cos(a) * p.r * 1.2, .17, Math.sin(a) * p.r * 1.2); g.add(l); }
-  // rising rings (animated)
-  const rings = [0, 1, 2].map(i => { const m = new THREE.Mesh(new THREE.TorusGeometry(p.r * .75, .03, 6, 6), new THREE.MeshBasicMaterial({ color: new THREE.Color(0x4fd1c5).multiplyScalar(2), transparent: true, depthWrite: false })); m.rotation.x = Math.PI / 2; m.rotation.z = Math.PI / 6; g.add(m); return { m, ph: i / 3 }; });
-  g.traverse(o => { if (o.isMesh) o.raycast = () => {}; });
-  group.add(g); padAnims.push({ rings, disc });
+// v0.99.14: every pad on the map shares one mesh per material (and the rising rings are one instanced mesh per ring),
+// so 16 pads cost 6 draw calls instead of 160. The rings rise in step on every pad, so their fade is one shared value.
+const padMetal = new THREE.MeshPhysicalMaterial({ color: 0x3d405b, roughness: .35, metalness: .6, clearcoat: .6 });
+const padRim = new THREE.MeshPhysicalMaterial({ color: 0xf2cc8f, roughness: .4, metalness: .2, clearcoat: .8 });
+const padGlow = new THREE.MeshBasicMaterial({ color: new THREE.Color(0x4fd1c5).multiplyScalar(2.4) });
+const ringMats = [0, 1, 2].map(() => new THREE.MeshBasicMaterial({ color: new THREE.Color(0x4fd1c5).multiplyScalar(2), transparent: true, depthWrite: false }));
+let padFx = null; const _po = new THREE.Object3D();
+function buildPads(pads, group) {
+  padFx = null; if (!pads.length) return;
+  const metal = [], rim = [], glow = [], at = (g, x, y, z, flat) => { if (flat) g.rotateX(-Math.PI / 2); g.translate(x, y, z); return g; };
+  for (const p of pads) {
+    metal.push(at(new THREE.CylinderGeometry(p.r * 1.25, p.r * 1.4, .14, 6), p.x, .07, p.z), at(new THREE.RingGeometry(p.r * .3, p.r * .6, 6), p.x, .15, p.z, true));
+    rim.push(at(new THREE.CylinderGeometry(p.r * 1.12, p.r * 1.12, .16, 6, 1, true), p.x, .08, p.z));
+    glow.push(at(new THREE.CircleGeometry(p.r * .85, 6), p.x, .145, p.z, true));
+    for (let i = 0; i < 6; i += 2) { const a = i / 6 * Math.PI * 2 + Math.PI / 6; glow.push(at(new THREE.SphereGeometry(.07, 8, 6), p.x + Math.cos(a) * p.r * 1.2, .17, p.z + Math.sin(a) * p.r * 1.2)); }
+  }
+  const base = meshOf(metal, padMetal); base.castShadow = true;
+  const ring = meshOf(rim, padRim, false), disc = meshOf(glow, padGlow, false);
+  const r = pads[0].r, rings = ringMats.map(m => { const im = new THREE.InstancedMesh(new THREE.TorusGeometry(r * .75, .03, 6, 6), m, pads.length); im.frustumCulled = false; im.raycast = () => {}; return im; });
+  group.add(base, ring, disc, ...rings);
+  padFx = { rings, pads };
+}
+// jump pad rings drift upward and fade, the core pulses
+export function updatePads(t) {
+  if (!padFx) return;
+  padGlow.color.setRGB(.31, .82, .77).multiplyScalar(1.8 + Math.sin(t * 5) * .6);
+  padFx.rings.forEach((im, i) => {
+    const k = (t * .7 + i / 3) % 1; ringMats[i].opacity = (1 - k) * .8 * Math.min(1, k * 6);
+    padFx.pads.forEach((p, j) => { _po.position.set(p.x, .2 + k * 2.2, p.z); _po.rotation.set(Math.PI / 2, 0, Math.PI / 6); _po.scale.setScalar(1 - k * .35); _po.updateMatrix(); im.setMatrixAt(j, _po.matrix); });
+    im.instanceMatrix.needsUpdate = true;
+  });
 }
 
 // ---------- doors, glass, breakable crates and rain spouts ----------
@@ -269,30 +286,39 @@ function buildPad(p, group) {
 // for crates. Doors don't block anything: they swing open as soon as someone walks up and close behind them.
 let extras = null; export const breaks = [], doors = [], drains = [];
 const glassMat = new THREE.MeshPhysicalMaterial({ color: 0xbfe6f5, roughness: .04, metalness: .1, transparent: true, opacity: .28, envMapIntensity: 2, depthWrite: false });
-const glassEdge = new THREE.MeshStandardMaterial({ color: 0x2b2d42, roughness: .5 });
-const doorMat = new THREE.MeshStandardMaterial({ color: 0x8a5a3c, roughness: .6 }), knobMat = new THREE.MeshStandardMaterial({ color: 0xd4a73a, roughness: .25, metalness: .9 });
 const streamTex = (() => { const c = document.createElement('canvas'); c.width = 16; c.height = 128; const x = c.getContext('2d');
   for (let i = 0; i < 40; i++) { x.fillStyle = `rgba(255,255,255,${.25 + Math.random() * .5})`; x.fillRect(Math.random() * 14, Math.random() * 128, 1 + Math.random() * 2, 6 + Math.random() * 20); }
   const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; })();
 const streamMat = new THREE.MeshBasicMaterial({ map: streamTex, color: 0xdce8f5, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide });
 // small helper: a box geometry placed at (x, y, z), optionally turned about y, for merging
 const gbox = (w, h, d, x, y, z, ry = 0, rz = 0) => { const g = new THREE.BoxGeometry(w, h, d); if (rz) g.rotateZ(rz); if (ry) g.rotateY(ry); g.translate(x, y, z); return g; };
-const metalMat = new THREE.MeshStandardMaterial({ color: 0x4a4e5a, roughness: .35, metalness: .85 });
+const metalMat = new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: .35, metalness: .85 });
+// v0.99.14: every piece's colour is painted into its vertices, so all walls of one surface (brick, planks...) share one
+// material and a whole chunk of the map draws in a handful of calls instead of one per colour. Breakable windows and
+// crates are merged in too: breaking one squashes its own corners to a point (nothing left to draw) instead of removing a mesh.
+const _tc = new THREE.Color();
+function tint(geo, c) { _tc.set(c ?? 0xffffff); const n = geo.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) { a[i * 3] = _tc.r; a[i * 3 + 1] = _tc.g; a[i * 3 + 2] = _tc.b; } geo.setAttribute('color', new THREE.BufferAttribute(a, 3)); return geo; }
+function hidePart(h) {
+  const m = h.b.mesh; if (!m) return; const P = m.geometry.attributes.position, s = h.geo.userData.vo, n = h.geo.userData.vn, x = P.getX(s), y = P.getY(s), z = P.getZ(s);
+  for (let i = s; i < s + n; i++) P.setXYZ(i, x, y, z);
+  P.addUpdateRange(s * 3, n * 3); P.needsUpdate = true;
+}
 function meshOf(list, m, shadow = true) { const o = new THREE.Mesh(mergeGeos(list), m); o.castShadow = shadow; o.receiveShadow = true; o.raycast = () => {}; return o; }
-function buildExtras(B, mat, themeId) {
+function buildExtras(B, mat, themeId, put) {
   extras = new THREE.Group(); mapGroup.add(extras); breaks.length = 0; doors.length = 0; drains.length = 0;
-  const woodL = c => mat(c, 'planks'), woodD = mat(0x5e3f2a, 'planks'), trim = mat(0x3a3d47, 'metal');
+  const woodL = c => mat(c, 'planks'), woodD = mat(0x5e3f2a, 'planks'), trim = mat(0x3a3d47, 'metal'), steel = { m: metalMat, c: 0x4a4e5a };
   for (const b of B.brks || []) {
-    const glass = b.kind === 'glass', hh = b.h - b.y0, g = new THREE.Group(), cx = b.x, cy = b.y0 + hh / 2, cz = b.z;
+    const glass = b.kind === 'glass', hh = b.h - b.y0, parts = [], cx = b.x, cy = b.y0 + hh / 2, cz = b.z;
+    const add = (m, list, shadow = true) => { for (const geo of list) parts.push(put(m, geo, cx, cz, shadow)); };
     if (glass) { // a framed window: the pane breaks, the frame and sill stay
       const along = b.w > b.d, L = along ? b.w : b.d, T = along ? b.d : b.w, fr = [], f = .07;
-      const put = (l, h2, dep, o, y) => fr.push(along ? gbox(l, h2, dep, cx + o, y, cz) : gbox(dep, h2, l, cx, y, cz + o));
-      put(L, f, T * .5, 0, b.y0 + f / 2); put(L, f, T * .5, 0, b.h - f / 2); put(f, hh, T * .5, -L / 2 + f / 2, cy); put(f, hh, T * .5, L / 2 - f / 2, cy); // frame
-      put(.04, hh - f * 2, .05, 0, cy); put(L - f * 2, .04, .05, 0, cy);                                                                  // cross bars
-      put(L + .12, .06, T + .16, 0, b.y0 - .03);                                                                                        // sill
-      extras.add(meshOf(fr, trim));
-      const pane = new THREE.Mesh(along ? new THREE.BoxGeometry(L - f * 2, hh - f * 2, .025) : new THREE.BoxGeometry(.025, hh - f * 2, L - f * 2), glassMat);
-      pane.position.set(cx, cy, cz); pane.raycast = () => {}; pane.renderOrder = 2; g.add(pane);
+      const fp = (l, h2, dep, o, y) => fr.push(along ? gbox(l, h2, dep, cx + o, y, cz) : gbox(dep, h2, l, cx, y, cz + o));
+      fp(L, f, T * .5, 0, b.y0 + f / 2); fp(L, f, T * .5, 0, b.h - f / 2); fp(f, hh, T * .5, -L / 2 + f / 2, cy); fp(f, hh, T * .5, L / 2 - f / 2, cy); // frame
+      fp(.04, hh - f * 2, .05, 0, cy); fp(L - f * 2, .04, .05, 0, cy);                                                                  // cross bars
+      fp(L + .12, .06, T + .16, 0, b.y0 - .03);                                                                                        // sill
+      for (const geo of fr) put(trim, geo, cx, cz); // the frame stays when the pane breaks
+      const pane = along ? new THREE.BoxGeometry(L - f * 2, hh - f * 2, .025) : new THREE.BoxGeometry(.025, hh - f * 2, L - f * 2);
+      pane.translate(cx, cy, cz); add(glassMat, [pane], false);
     } else { // a proper crate: dark corner posts and edges, plank faces with gaps, a cross brace, metal corner brackets
       const w = b.w, d = b.d, f = .075, lite = [], dark = [], met = [], y0 = b.y0;
       for (const sx of [-1, 1]) for (const sz of [-1, 1]) { dark.push(gbox(f, hh, f, cx + sx * (w - f) / 2, cy, cz + sz * (d - f) / 2));
@@ -305,13 +331,12 @@ function buildExtras(B, mat, themeId) {
       for (let i = 0; i < m2; i++) lite.push(gbox(w - f * 2, .03, pw - .02, cx, b.h - .03, cz - d / 2 + f + pw * (i + .5)));
       const diag = Math.atan2(hh - f * 2, w - f * 2), dl = Math.hypot(w - f * 2, hh - f * 2);
       for (const s of [-1, 1]) dark.push(gbox(dl, .07, .035, cx, cy, cz + s * (d / 2 - .005), 0, s * diag));
-      g.add(meshOf(lite, woodL(b.color)), meshOf(dark, woodD), meshOf(met, metalMat, false));
+      add(woodL(b.color), lite); add(woodD, dark); add(steel, met, false);
     }
-    extras.add(g);
     const ct = glass ? Math.max(.2, Math.min(b.w, b.d)) : 0, gw = glass && b.w < b.d ? ct : b.w, gd = glass && b.d <= b.w ? ct : b.d; // glass collides across the wall's full depth
     const c = { minX: b.x - gw / 2, maxX: b.x + gw / 2, minZ: b.z - gd / 2, maxZ: b.z + gd / 2, h: b.h, y0: b.y0, _s: 0, glass,
       box: new THREE.Box3(new THREE.Vector3(b.x - gw / 2, b.y0, b.z - gd / 2), new THREE.Vector3(b.x + gw / 2, b.h, b.z + gd / 2)) };
-    const e = { i: breaks.length, c, g, glass, hp: glass ? 1 : 60 + b.w * b.d * hh * 25, color: b.color, alive: true, mid: new THREE.Vector3(cx, cy, cz), size: Math.max(b.w, b.d, hh) };
+    const e = { i: breaks.length, c, parts, glass, hp: glass ? 1 : 60 + b.w * b.d * hh * 25, color: b.color, alive: true, mid: new THREE.Vector3(cx, cy, cz), size: Math.max(b.w, b.d, hh) };
     c.brk = e; breaks.push(e); world.colliders.push(c); gridAdd(c);
   }
   for (const d of B.doors || []) {
@@ -319,7 +344,7 @@ function buildExtras(B, mat, themeId) {
     // the frame (casing): two jambs and a header, a little proud of the wall on both sides
     const at = (u, y, wd, ht, dp) => along ? gbox(wd, ht, dp, d.x + u, y, d.z) : gbox(dp, ht, wd, d.x, y, d.z + u);
     cas.push(at(-w / 2 - .04, h / 2, .1, h, T + .06), at(w / 2 + .04, h / 2, .1, h, T + .06), at(0, h + .05, w + .18, .12, T + .06));
-    cas.forEach(worldUVs); extras.add(meshOf(cas, woodD)); // wood grain at the same scale on every piece
+    cas.forEach(worldUVs); for (const geo of cas) put(woodD, geo, d.x, d.z); // wood grain at the same scale on every piece
     // the door: hinged on one jamb, panelled on both faces, a lever handle each side, three hinges
     const pivot = new THREE.Group(), dw = w - .04, dh = h - .04, th = .055;
     pivot.position.set(along ? d.x - w / 2 + .02 : d.x, 0, along ? d.z : d.z - w / 2 + .02);
@@ -329,7 +354,8 @@ function buildExtras(B, mat, themeId) {
     for (const s of [-1, 1]) { met.push(P(dw - .1, 1.02, .05, .05, .07 * 2.2).translate(0, 0, 0)); met.push(along ? gbox(.14, .03, .03, dw - .15, 1.02, s * .065) : gbox(.03, .03, .14, s * .065, 1.02, dw - .15)); }
     for (const y of [.3, dh / 2, dh - .3]) met.push(P(.015, .12, .03, .03, th + .02));
     pan.forEach(worldUVs); // (door-local: the grain stays put on the door as it swings, same scale on the slab and its panels)
-    pivot.add(meshOf(pan, woodL(0x8a5a3c)), meshOf(met, metalMat, false));
+    // one mesh per door: the handles and hinges are painted steel-grey on the same material as the wood
+    pan.forEach(g => tint(g, 0x8a5a3c)); met.forEach(g => tint(g, 0x4a4e5a)); pivot.add(meshOf([...pan, ...met], woodL(0).m));
     extras.add(pivot);
     // while it's shut it blocks you, bots' bullets and yours; it opens before anyone reaches it
     const c = { minX: d.x - (along ? w / 2 : .06), maxX: d.x + (along ? w / 2 : .06), minZ: d.z - (along ? .06 : w / 2), maxZ: d.z + (along ? .06 : w / 2), h: h, y0: 0, _s: 0, door: true };
@@ -339,8 +365,8 @@ function buildExtras(B, mat, themeId) {
   }
   for (const d of B.drains || []) {
     const st = new THREE.Mesh(new THREE.PlaneGeometry(.09, d.h), streamMat); st.position.set(d.x, d.h / 2, d.z); st.raycast = () => {};
-    const spout = new THREE.Mesh(new THREE.BoxGeometry(.14, .1, .14), glassEdge); spout.position.set(d.x, d.h - .05, d.z);
-    extras.add(st, spout); drains.push({ st, x: d.x, z: d.z, h: d.h, t: Math.random() });
+    put(mat(0x2b2d42, 'metal'), gbox(.14, .1, .14, d.x, d.h - .05, d.z), d.x, d.z);
+    st.visible = false; extras.add(st); drains.push({ st, x: d.x, z: d.z, h: d.h, t: Math.random() });
   }
 }
 // a bullet, blast or melee hit on a breakable: glass goes in one hit, crates splinter apart once their health is gone
@@ -353,7 +379,7 @@ export function hitBreakable(e, dmg, p, dir) {
 export const onBreak = { fn: null }; // the game sends breaks to co-op friends
 export function breakIt(e, dir, remote) {
   if (!e?.alive) return; e.alive = false;
-  extras.remove(e.g); e.g.traverse(o => o.geometry?.dispose());
+  for (const h of e.parts) hidePart(h);
   const c = e.c;
   if (e.glass) c.broken = true; // a broken window still blocks people (no jumping through), but shots and sight pass
   else { const ci = world.colliders.indexOf(c); if (ci >= 0) world.colliders.splice(ci, 1); for (const b of grid.values()) { const k = b.indexOf(c); if (k >= 0) b.splice(k, 1); } }
@@ -384,18 +410,19 @@ export function updateExtras(dt, points) {
     const solid = D.open < .2; if (solid !== D.solid) { D.solid = solid; if (solid) { world.colliders.push(D.c); gridAdd(D.c); } else { const i = world.colliders.indexOf(D.c); if (i >= 0) world.colliders.splice(i, 1); for (const b of grid.values()) { const j = b.indexOf(D.c); if (j >= 0) b.splice(j, 1); } } }
   }
   const rainK = WXU.wxRain.value;
-  streamMat.opacity = Math.min(.7, rainK * .6); streamTex.offset.y = (streamTex.offset.y - dt * 3.5) % 1;
+  streamMat.opacity = Math.min(.7, rainK * .6); for (const D of drains) D.st.visible = rainK > .02; // nothing to draw when it's dry streamTex.offset.y = (streamTex.offset.y - dt * 3.5) % 1;
   if (rainK > .1) for (const D of drains) if ((D.t -= dt) <= 0) { D.t = rand(.08, .2); splashAt(D.x, groundAt(D.x, D.z, .05, D.h, 60), D.z, 1.3); }
 }
 export function loadMap(def) {
   if (mapGroup) { scene.remove(mapGroup); mapGroup.traverse(o => { o.geometry?.dispose(); }); }
   mapGroup = new THREE.Group(); scene.add(mapGroup);
-  reliefMats.clear(); world.def = def; world.size = def.size; world.colliders.length = 0; world.solids.length = 0; grid = new Map(); padAnims.length = 0;
+  reliefMats.clear(); world.def = def; world.size = def.size; world.colliders.length = 0; world.solids.length = 0; grid = new Map();
   const t = def.theme, S = def.size, rawTheme = def.id.split('-')[0], themeId = ({ market: 'city', works: 'yard', village: 'garden', suburb: 'garden', jungle: 'garden', temple: 'garden', highlands: 'garden', caverns: 'fort', mine: 'fort', canyon: 'desert', metro: 'city', range: 'fort' })[rawTheme] || rawTheme; // new themes reuse a close ground texture
-  const CH = CHUNK; blockChunks.length = 0;
+  const CH = S > 110 ? BIG_CHUNK : CHUNK; blockChunks.length = 0; // bigger pieces on big maps: fewer draw calls
+  DAY.ground = new THREE.Color(t.floor).lerp(new THREE.Color(0x8a7a66), .35).getHex(); hemi.groundColor.set(DAY.ground); // light bouncing up off this map's ground
   scene.background = new THREE.Color(t.bg); setSky(t.bg); scene.fog = new THREE.Fog(t.bg, t.fog[0], t.fog[1]);
   // the sun's shadow box follows the player (see followShadow) instead of stretching over the whole map
-  Object.assign(sun.shadow.camera, { left: -SHADOW_R, right: SHADOW_R, top: SHADOW_R, bottom: -SHADOW_R, near: 1, far: 220 }); sun.shadow.camera.updateProjectionMatrix();
+  shadowBox();
   applyShadowSize();
   setClouds(cloudList.length, cloudMesh.castShadow); // spread the clouds over the new map
   // ground: a painted texture per theme, 8m per tile
@@ -405,35 +432,38 @@ export function loadMap(def) {
   floor.material.userData.mix = 1; // the ground texture never visibly repeats
   floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; mapGroup.add(floor);
   const B = specs(def), mats = {}, SURF = surfaces(THREE);
-  const mat = (c, kind = 'plaster') => {
-    const k = c + kind;
-    if (mats[k]) return mats[k]; const m = new THREE.MeshStandardMaterial({ color: c, map: SURF[kind], roughness: kind === 'metal' ? .42 : kind === 'planks' ? .72 : .88, metalness: kind === 'metal' ? .35 : 0 }); m.userData.mix = kind === 'plaster' || kind === 'concrete' ? 1 : 0;
-    return (mats[k] = relief(m, normalFrom(THREE, SURF[kind], RELIEF[kind] ?? 2), 1));
+  // one material per surface; the colour rides in the vertices (see tint)
+  const kmat = kind => {
+    if (mats[kind]) return mats[kind]; const m = new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, map: SURF[kind], roughness: kind === 'metal' ? .42 : kind === 'planks' ? .72 : .88, metalness: kind === 'metal' ? .35 : 0 }); m.userData.mix = kind === 'plaster' || kind === 'concrete' ? 1 : 0;
+    return (mats[kind] = relief(m, normalFrom(THREE, SURF[kind], RELIEF[kind] ?? 2), 1));
   };
-  const leaf = c => mats['leaf' + c] || (mats['leaf' + c] = new THREE.MeshStandardMaterial({ color: c, map: SURF.concrete, roughness: .9, flatShading: true }));
+  const mat = (c, kind = 'plaster') => ({ m: kmat(kind), c });
+  const leafM = new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, map: SURF.concrete, roughness: .9, flatShading: true }), leaf = c => ({ m: leafM, c });
   const buckets = new Map(), edges = new Map();
-  const put = (m, geo, x, z, shadow = true) => { const k = m.uuid + '|' + Math.floor(x / CH) + "," + Math.floor(z / CH) + (shadow ? '' : '|n'); let b = buckets.get(k); if (!b) buckets.set(k, b = { m, list: [], shadow }); b.list.push(geo); };
+  // returns a handle to the piece, so a breakable can hide it later
+  const put = (mm, geo, x, z, shadow = true) => { const m = mm.m || mm; tint(geo, mm.m ? mm.c : 0xffffff); const k = m.uuid + '|' + Math.floor(x / CH) + "," + Math.floor(z / CH) + (shadow ? '' : '|n'); let b = buckets.get(k); if (!b) buckets.set(k, b = { m, list: [], shadow, mesh: null }); b.list.push(geo); return { b, geo }; };
   // blocks that touch often share a face exactly (flush walls, roofs at the same height), and the two faces flicker
   // through each other. Each block is drawn a few millimetres bigger by a different amount, so one face always wins.
   // Only the look changes: collisions use the real size.
   let zi = 0; const zpad = () => .002 + (zi++ * 7) % 6 * .0018;
+  const addCollider = (b, y0) => { const c = { minX: b.x - b.w / 2, maxX: b.x + b.w / 2, minZ: b.z - b.d / 2, maxZ: b.z + b.d / 2, h: b.h, y0, _s: 0, hide: !!b.hide,
+    box: new THREE.Box3(new THREE.Vector3(b.x - b.w / 2, y0, b.z - b.d / 2), new THREE.Vector3(b.x + b.w / 2, b.h, b.z + b.d / 2)) }; world.colliders.push(c); gridAdd(c); };
   planSurfaces(B.boxes, themeId);
   for (const b of B.boxes) {
     const y0 = b.y0 || 0, hh = b.h - y0;
+    if (b.hide) { addCollider(b, y0); continue; } // invisible: the collision shape inside a round rock or tank
     const e = zpad(), geo = new THREE.BoxGeometry(b.w + e * 2, hh + e, b.d + e * 2); geo.translate(b.x, y0 + hh / 2 + e / 2, b.z); worldUVs(geo);
     put(mat(b.color, surfaceFor(b, hh, themeId)), geo, b.x, b.z);
     if (b.w * b.d > 1.5 || hh > 1.5) { const k = Math.floor(b.x / CHUNK) + ',' + Math.floor(b.z / CHUNK); let e = edges.get(k); if (!e) edges.set(k, e = []); boxEdges(e, b.x - b.w / 2, y0, b.z - b.d / 2, b.x + b.w / 2, b.h, b.z + b.d / 2); }
-    const c = { minX: b.x - b.w / 2, maxX: b.x + b.w / 2, minZ: b.z - b.d / 2, maxZ: b.z + b.d / 2, h: b.h, y0, _s: 0,
-      box: new THREE.Box3(new THREE.Vector3(b.x - b.w / 2, y0, b.z - b.d / 2), new THREE.Vector3(b.x + b.w / 2, b.h, b.z + b.d / 2)) };
-    world.colliders.push(c); gridAdd(c);
+    addCollider(b, y0);
   }
   for (const d of B.decorList) {
     const geo = d.kind === 'ball' ? new THREE.IcosahedronGeometry(.5, 2) : d.kind === 'cyl' ? new THREE.CylinderGeometry(.5, .5, 1, 28) : new THREE.BoxGeometry(1, 1, 1);
     const e = zpad(); geo.scale(d.w + e * 2, d.h + e * 2, d.d + e * 2); geo.translate(d.x, d.y, d.z); if (d.kind !== 'ball' && d.kind !== 'cyl') worldUVs(geo);
     put(d.kind === 'ball' ? leaf(d.color) : mat(d.color, d.kind === 'cyl' ? 'metal' : 'plaster'), geo, d.x, d.z, d.shadow);
   }
-  buildExtras(B, mat, themeId);
-  for (const b of buckets.values()) { const m = new THREE.Mesh(mergeGeos(b.list), b.m); m.castShadow = b.shadow; m.receiveShadow = true; m.raycast = () => {}; mapGroup.add(m); blockChunks.push(m); }
+  buildExtras(B, mat, themeId, put);
+  for (const b of buckets.values()) { const m = b.mesh = new THREE.Mesh(mergeGeos(b.list), b.m); m.name = 'chunk'; m.castShadow = b.shadow; m.receiveShadow = true; m.raycast = () => {}; if (b.m.transparent) m.renderOrder = 2; mapGroup.add(m); blockChunks.push(m); }
   // outlines: one line mesh per chunk, only drawn near you (far away, thousands of 1-pixel lines blur into stripes)
   edgeChunks.length = 0;
   for (const e of edges.values()) { const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(e, 3)); g.computeBoundingSphere(); const l = new THREE.LineSegments(g, edgeMat); l.raycast = () => {}; mapGroup.add(l); edgeChunks.push(l); }
@@ -442,7 +472,7 @@ export function loadMap(def) {
   // the map never moves: work out its matrices once instead of every frame (jump pads, added after, still animate)
   mapGroup.updateMatrixWorld(true); mapGroup.matrixAutoUpdate = false; for (const o of mapGroup.children) o.matrixAutoUpdate = false;
   world.pads = B.pads;
-  for (const p of B.pads) buildPad(p, mapGroup);
+  buildPads(B.pads, mapGroup);
   // bots walk under anything that starts above head height
   // huge maps use a coarser path grid so it stays light on memory
   world.nav = new Nav(S, world.colliders.filter(c => c.y0 < 2.3 && !c.glass && !c.door), S > 200 ? 1.5 : 1); world.nav.keepReachable(def.spawn[0], def.spawn[1]);
@@ -592,9 +622,9 @@ export function setNight(on, nvg = false) {
   const bg = !on ? t.bg : nvg ? 0x0a3a16 : NIGHT_BG, far = (def.size || 100) * 3;
   scene.background = new THREE.Color(bg); setSky(bg, on);
   scene.fog = !on ? new THREE.Fog(t.bg, t.fog[0], t.fog[1]) : nvg ? new THREE.Fog(bg, far * .6, far) : new THREE.Fog(bg, 0, NIGHT_R);
-  hemi.color.set(on && nvg ? 0x9dffa8 : 0xfff6e6); hemi.groundColor.set(on && nvg ? 0x1f6b2c : 0xc9b79c);
+  hemi.color.set(on && nvg ? 0x9dffa8 : DAY.sky); hemi.groundColor.set(on && nvg ? 0x1f6b2c : DAY.ground);
   hemi.intensity = !on ? DAY.hemi : nvg ? 1.6 : 0; sun.intensity = on ? 0 : DAY.sun; sun.castShadow = !on && quality.shadow > 0; motes.visible = !on; cloudMesh.visible = !on;
-  fill.intensity = on ? 0 : DAY.fill; scene.environmentIntensity = on && !nvg ? 0 : .45; selfGlow.intensity = on && !nvg ? 1.2 : 0;
+  fill.intensity = on ? 0 : DAY.fill; scene.environmentIntensity = on && !nvg ? 0 : .5; selfGlow.intensity = on && !nvg ? 1.2 : 0;
   camera.far = on && !nvg ? NIGHT_R + 6 : 700; camera.updateProjectionMatrix();
   for (const m of blockChunks) m.visible = true;
   if (!on) weatherLook(); // rain and snow keep their grey (or white) skies after a night wave

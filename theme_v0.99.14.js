@@ -4,8 +4,8 @@
 // The 3D world: a red and gold sky and haze, buildings recoloured in Soviet concrete and brick, propaganda posters on the
 // walls, red banners on tall buildings and gold stars on the ground. Music: a 1919 recording of the Internationale sung in
 // Russian (public domain: music/README.md). Remembered in this browser; nothing here touches saves or gameplay.
-import { THREE, scene, world, themeFx, setSky } from './world_v0.99.13.js';
-import { music, musicMute } from './audio_v0.99.13.js';
+import { THREE, scene, world, themeFx, setSky } from './world_v0.99.14.js';
+import { music, musicMute } from './audio_v0.99.14.js';
 const KEY = 'psTheme', RU_KEY = 'psThemeRu';
 
 // ---------- English: angry propaganda (kept short so buttons still fit) ----------
@@ -248,8 +248,10 @@ function starTex() {
   return tex(cv);
 }
 const tinted = new Map(); let dressing = null, dressGen = 0;
+const tintedGeo = new Map(); // merged map pieces carry their colour in their vertices: the originals, to put back
 function undress() {
   for (const [m, col] of tinted) m.color.setHex(col); tinted.clear();
+  for (const [g, a] of tintedGeo) { g.attributes.color.array.set(a); g.attributes.color.needsUpdate = true; } tintedGeo.clear();
   if (dressing) { scene.remove(dressing); dressing.traverse(o => { if (o.isMesh) { o.material.map?.dispose(); o.material.dispose(); } }); dressing = null; }
 }
 async function dress(group) {
@@ -258,6 +260,15 @@ async function dress(group) {
   // buildings: pale concrete, red brick and grey slab instead of pastels
   group.traverse(o => {
     if (!o.isMesh || !o.material) return;
+    if (o.material.vertexColors && o.geometry.attributes.color && !tintedGeo.has(o.geometry)) {
+      const A = o.geometry.attributes.color, a = A.array, memo = new Map(), c = new THREE.Color(); tintedGeo.set(o.geometry, a.slice());
+      for (let i = 0; i < a.length; i += 3) {
+        const k = a[i] + ',' + a[i + 1] + ',' + a[i + 2]; let n = memo.get(k);
+        if (!n) { c.setRGB(a[i], a[i + 1], a[i + 2]); const hx = c.getHex(), l = c.getHSL({ h: 0, s: 0, l: 0 }).l, pick = hash(String(hx)) % 5; c.setHex(l > .66 ? 0xd9cdb8 : pick < 2 ? 0xa3261b : pick < 4 ? 0x938a7d : 0x5b2a22); memo.set(k, n = [c.r, c.g, c.b]); }
+        a[i] = n[0]; a[i + 1] = n[1]; a[i + 2] = n[2];
+      }
+      A.needsUpdate = true; return;
+    }
     for (const m of [].concat(o.material)) {
       if (!m.color || tinted.has(m) || m.transparent || (m.emissive && m.emissive.getHex() !== 0)) continue;
       tinted.set(m, m.color.getHex());

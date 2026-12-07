@@ -1,5 +1,52 @@
 # Changelog
 
+## v0.99.14
+
+- **Fire mode on the ammo counter**: a small badge next to your ammo shows how your gun fires. One bullet means
+  single shot, three means burst, a row means full auto. Dots underneath show which setting you're on, and it
+  flashes when you switch.
+- **Better lighting everywhere**: a cooler sky light, a warm glow bouncing up off the ground, and a warmer, lower
+  sun, so lit walls glow, shade turns soft blue and shadows stretch further.
+- **Solid rocks**: big boulders around hills, rivers, ponds and canyons are solid now. You can't walk or shoot
+  through them any more, small ones you can step up onto, and none of them block a cave entrance.
+- **Round tanks feel round**: you could walk half a metre into the side of a storage tank. Not any more, and the
+  stairs now meet the tank properly.
+- **No more hopping up steps**: the rough rock steps up hills and over tunnels, and the tiers of sand dunes, were
+  just too tall to walk up, so you had to jump every one. Now you can walk straight up them.
+- **Tidier ruins**: rubble is either low enough to step over or tall enough to hide behind, so it stops snagging
+  your feet, and fallen stones rest on top of the walls instead of floating in mid-air.
+- **Fairer hitboxes**: a shot that hits something on a robot's head (goggles, a helmet rim, a visor) now counts
+  as a headshot, and bullets pass through a robot's gun to the robot behind it instead of being soaked up.
+- **Crouching players in PvP** are hit where they actually are. Before, a crouching player's head counted as
+  lower than it looked, so a headshot only landed on the neck.
+- Outdoor stairs no longer poke out through the arena wall, and top bunks have legs.
+- **Faster on every preset**: the maps themselves are drawn in far fewer pieces. Busy towns like Downtown, Maple
+  Suburbs and Dust Outpost were up to 10 times more work to draw than other maps, whatever preset you picked (every
+  window, crate, door and jump pad was drawn on its own). Now they cost about the same as the rest. Windows and
+  crates still smash the same way.
+- **Faster big fights**: robots are drawn in far fewer pieces (about 40% fewer), which helps most on Macs and in
+  busy waves. They still shatter into every last bolt when they die.
+- **A much better graphics test** (Settings > Graphics > Test this Mac): it used to test on the menu, with a
+  small map seen from the sky and nothing going on, and keep settings that only just kept up. So it could say
+  60 FPS and then give you 30 in a real fight. It also saved more clouds, rain and ground detail than it had
+  tested. Now it walks through a busy town at eye height with 22 robots, gunfire and explosions, tests every
+  setting a bit bigger than it really is so there's room to spare, runs the winner again for 5 seconds before
+  keeping it, and saves exactly what it tested. You can watch your FPS live while it runs. If your browser is
+  holding the game at 30 FPS to save battery, it tells you instead of building a 30 FPS setup.
+- **Hold FPS**: a setup made by the test remembers its frame rate. If real play keeps falling short of it, it
+  turns down one more thing (and tells you what) until it holds. You can switch it off in Custom.
+- **No more stuck at 60 on Mac**: on 120 Hz MacBooks the game could drop to a steady 60 FPS after a slow moment
+  (like a map loading) and stay there for the rest of the session, whatever preset you picked. Now it starts over
+  when you change graphics or a map loads, and goes back up to 120 by itself when there's room.
+- **A new FPS counter** (Settings > HUD): a proper panel under your cash with real 1% lows, how long the game,
+  the drawing and the graphics chip take each frame, and what's holding your frame rate back right now (your
+  screen, a frame cap, the processor or the graphics chip), plus how fast it could go without that limit.
+- **Custom graphics, rebuilt**: two meters show how hard your setup works the graphics chip and the processor,
+  with every preset marked on them, next to your live FPS. Every option has a cost tag. New options: shadow
+  range, shadow updates, soft or sharp shadow edges, bot shadow range and minimap updates, and resolution is a
+  slider now. Hold **HOLD TO LOOK** to see the game behind the menu, save up to three setups, and share them with
+  a code.
+
 ## v0.99.13
 
 - **Unique weapons and unique gear**: two new tabs in the buy menu. Unlock them by playing, or find them. Gear includes

@@ -1,5 +1,5 @@
-import { THREE, scene, camera, world, quality, resolveCircle, lineOfSight, insideSolid, openPoint, openPointNear, rand, clamp, angDiff, tracer, beam, sparks, blood, pool, flashLight, SND, goreBurst, gibs, fountain, drip, fxSettings, explosionFx, arc, shortCircuit, smoke } from './world_v0.99.13.js';
-import { at3 } from './audio_v0.99.13.js';
+import { THREE, scene, camera, world, quality, resolveCircle, lineOfSight, insideSolid, openPoint, openPointNear, rand, clamp, angDiff, tracer, beam, sparks, blood, pool, flashLight, SND, goreBurst, gibs, fountain, drip, fxSettings, explosionFx, arc, shortCircuit, smoke } from './world_v0.99.14.js';
+import { at3 } from './audio_v0.99.14.js';
 
 // Set by game.js: player state, whether the game is live, difficulty, damage and explosion callbacks.
 export const ctx = { player: null, playing: () => false, diff: null, hurt: () => {}, explode: () => {} };
@@ -145,7 +145,7 @@ function buildBody(bot) {
   };
   // gun held out front at chest height; returns muzzle position
   const gun = (kind, x, y, z) => {
-    const G = new THREE.Group(); G.position.set(x, y, z); g.add(G);
+    const G = new THREE.Group(); G.position.set(x, y, z); G.userData.gun = true; g.add(G); // bullets pass through the gun to whatever is behind it
     if (kind === 'rifle') { M(box(.09, .13, .5), dark, 0, 0, .15, G); M(cyl(.025, .3), joint, 0, .02, .55, G).rotation.x = Math.PI / 2; M(box(.06, .16, .07), trim, 0, -.12, .05, G); M(box(.06, .05, .18), dark, 0, .09, .05, G); return new V3(x, y + .02, z + .72); }
     if (kind === 'smg') { M(box(.08, .12, .32), dark, 0, 0, .1, G); M(box(.05, .14, .06), trim, 0, -.12, .12, G); M(cyl(.02, .12), joint, 0, .02, .32, G).rotation.x = Math.PI / 2; return new V3(x, y + .02, z + .4); }
     if (kind === 'shotgun') { M(box(.12, .14, .45), dark, 0, 0, .15, G); [-1, 1].forEach(s => M(cyl(.035, .3), joint, s * .035, .02, .5, G).rotation.x = Math.PI / 2); M(box(.1, .06, .14), trim, 0, -.07, .34, G); return new V3(x, y + .02, z + .66); }
@@ -333,6 +333,57 @@ function buildBody(bot) {
     }
   }
   bot.muzzle = new THREE.Object3D(); bot.muzzle.position.copy(muzzle); g.add(bot.muzzle);
+  // the head's real size, so a hit on anything stuck to it (goggles, a helmet rim, a visor) counts as a headshot
+  if (bot.head) { let r = 0; for (const o of bot.head.children) if (o.isMesh && o.userData.head) { if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere(); r = Math.max(r, o.position.length() + o.geometry.boundingSphere.radius * Math.max(o.scale.x, o.scale.y, o.scale.z)); } bot.headR = r || .3; }
+}
+
+// ---------- fewer draw calls ----------
+// A bot is built from 40-80 small parts. Drawing each one on its own (twice with shadows) cost more than everything
+// else on screen, and on Macs every draw is slow. So the parts that never move on their own are joined: one mesh per
+// material inside each moving piece (body, head, each arm and leg, the gun). The joined shapes are cached, so a new
+// bot of a kind seen before costs nothing extra. The original parts are kept aside and put back when the bot shatters,
+// so it still breaks into every little piece.
+const MERGED = new Map(), _mm = new THREE.Matrix4(), _nm = new THREE.Matrix3(), _v = new V3();
+function joinGeo(src) {
+  const sig = src.map(o => o.geometry.uuid + ':' + Array.from(o.matrix.elements, e => Math.round(e * 1e4)).join(',')).join('|');
+  let geo = MERGED.get(sig); if (geo) return geo;
+  if (MERGED.size > 600) return null; // a safety limit: odd one-off shapes stay as they are
+  let nv = 0, ni = 0; for (const o of src) { const g = o.geometry; nv += g.attributes.position.count; ni += g.index ? g.index.count : g.attributes.position.count; }
+  const pos = new Float32Array(nv * 3), nor = new Float32Array(nv * 3), uv = new Float32Array(nv * 2), idx = new (nv > 65000 ? Uint32Array : Uint16Array)(ni);
+  let vo = 0, io = 0;
+  for (const o of src) {
+    const g = o.geometry, P = g.attributes.position, N = g.attributes.normal, U = g.attributes.uv, c = P.count; _nm.getNormalMatrix(o.matrix);
+    for (let k = 0; k < c; k++) {
+      _v.fromBufferAttribute(P, k).applyMatrix4(o.matrix); pos[(vo + k) * 3] = _v.x; pos[(vo + k) * 3 + 1] = _v.y; pos[(vo + k) * 3 + 2] = _v.z;
+      if (N) { _v.fromBufferAttribute(N, k).applyMatrix3(_nm).normalize(); nor[(vo + k) * 3] = _v.x; nor[(vo + k) * 3 + 1] = _v.y; nor[(vo + k) * 3 + 2] = _v.z; }
+      if (U) { uv[(vo + k) * 2] = U.getX(k); uv[(vo + k) * 2 + 1] = U.getY(k); }
+    }
+    if (g.index) { const a = g.index.array; for (let k = 0; k < a.length; k++) idx[io++] = a[k] + vo; } else for (let k = 0; k < c; k++) idx[io++] = k + vo;
+    vo += c;
+  }
+  geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+  geo.setIndex(new THREE.BufferAttribute(idx, 1)); geo.computeBoundingSphere(); geo.computeBoundingBox(); geo.userData.shared = true; MERGED.set(sig, geo); return geo;
+}
+// parts often get their own copy of the same paint (a new material per call): those count as one
+const matSig = (m, own) => own.has(m) ? m.uuid : [m.type, m.color?.getHex(), m.roughness, m.metalness, m.emissive?.getHex(), m.emissiveIntensity, m.transparent, m.opacity, m.map?.uuid, m.clearcoat, m.side].join();
+function joinParts(group, keep, own = new Set()) {
+  const buckets = new Map();
+  for (const o of group.children) {
+    if (o.isMesh && !o.children.length && !keep.has(o) && !o.userData.ui && o.visible && !o.isInstancedMesh) {
+      const u = o.userData, k = matSig(o.material, own) + (u.head ? 'h' : '') + (u.limb ? 'l' : '') + (u.shield ? 's' : '') + (o.castShadow ? 'c' : '') + o.renderOrder;
+      let b = buckets.get(k); if (!b) buckets.set(k, b = []); b.push(o);
+    } else if (o.children.length && !o.isMesh) joinParts(o, keep, own);
+  }
+  for (const src of buckets.values()) {
+    if (src.length < 2) continue;
+    src.forEach(o => o.updateMatrix()); const geo = joinGeo(src); if (!geo) continue;
+    const m = new THREE.Mesh(geo, src[0].material); Object.assign(m.userData, src[0].userData); m.userData.src = src; m.castShadow = src[0].castShadow; m.receiveShadow = src[0].receiveShadow; m.renderOrder = src[0].renderOrder;
+    src.forEach(o => group.remove(o)); group.add(m);
+  }
+}
+function unjoinParts(group) {
+  const joined = []; group.traverse(o => { if (o.userData.src) joined.push(o); });
+  for (const m of joined) { const p = m.parent; p.remove(m); for (const o of m.userData.src) { o.castShadow = m.castShadow; p.add(o); } }
 }
 
 // ---------- falling parts ----------
@@ -438,6 +489,7 @@ export class Bot {
   build() {
     const t = this.t, g = this.group = new THREE.Group();
     buildBody(this);
+    joinParts(g, new Set([this.body, this.bomb, this.light, this.halo, this.shieldM, this.core, this.scarf].filter(Boolean)), new Set([...this.mats, this.core?.material].filter(Boolean)));
     // health bar
     this.bar = new THREE.Group(); this.bar.position.y = t.fly ? .8 : t.boss ? 2.7 : 2.55;
     const bg = new THREE.Mesh(new THREE.PlaneGeometry(1, .14), new THREE.MeshBasicMaterial({ color: P.ink, depthTest: false, transparent: true }));
@@ -513,7 +565,7 @@ export class Bot {
   }
   // Break the robot into its parts and throw them. Headshots pop the head clean off.
   shatter(dir, force, headPop) {
-    const g = this.group, c = this.center(); g.updateMatrixWorld(true);
+    const g = this.group, c = this.center(); unjoinParts(g); g.updateMatrixWorld(true);
     for (const m of this.mats) { m.transparent = true; m.needsUpdate = true; }
     const parts = []; g.traverse(o => { if (o.isMesh && !o.userData.ui) parts.push(o); }); let torso = null;
     for (const o of parts) {

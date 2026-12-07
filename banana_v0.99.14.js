@@ -2,7 +2,7 @@
 // Stand next to it and stroke it by tapping the two lean keys left-right really fast. Once a day, a full stroke
 // gives a cash multiplier for the run and a spin of the wheel for a rare gun. The game owns the rewards; this file
 // only builds the banana, reads the stroking and shows the wheel.
-import { THREE, scene, sparks, flashLight } from './world_v0.99.13.js';
+import { THREE, scene, sparks, flashLight } from './world_v0.99.14.js';
 const V3 = THREE.Vector3;
 
 export const BANANA_GUNS = ['goliath', 'rail', 'leviathan', 'thunder', 'arclance', 'bear', 'vortex', 'oracle', 'boomtube', 'saw'];

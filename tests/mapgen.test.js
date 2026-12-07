@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { generateMap, makeBuilder } from '../mapgen_v0.99.13.js';
+import { generateMap, makeBuilder } from '../mapgen_v0.99.14.js';
 
 const build = def => {
   const b = makeBuilder(def.seed);
@@ -49,7 +49,7 @@ test('the spawn pad is never inside a staircase or prop', () => {
 });
 
 test('every map type can be rolled and builds without errors', async () => {
-  const { MAP_NAMES, seedFor } = await import('../mapgen_v0.99.13.js');
+  const { MAP_NAMES, seedFor } = await import('../mapgen_v0.99.14.js');
   for (const name of MAP_NAMES) {
     const floor = /Dunes|Canyon Flats/.test(name) ? 6 : 4, seed = seedFor(name, floor);
     assert.ok(seed != null, `${name} can appear`);

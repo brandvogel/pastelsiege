@@ -1,37 +1,37 @@
 import { uiFont, THREE, renderer, scene, camera, world, loadMap, resolveCircle, groundAt, ceilingAt, lineOfSight, boxAt, insideSolid, openPoint, clamp, rand,
-  tracer, beam, sparks, shell, decal, smoke, explosionFx, flashLight, updateFx, updateAtmos, fxSettings, SND, ac, setQuality, SUN_DIR, setWeather, lightningBolt, skyFlash, WEATHER, underCover, rayWall, collidersNear, followShadow, updatePads, updateEdges, setNight, followGlow, setResScale, getResScale, setResPct, renderPct, QUALITY, quality, IS_MAC, RETINA, DEV, liteMats, WXU, WX_OPT, refreshWeather, arc, hitBreakable, blastBreakables, breakByIndex, onBreak, updateExtras, stepSplash, footprint, slideMark, APPLE_SI, CHIP, goreBurst, gibs, splat, bloodColor } from './world_v0.99.13.js';
-import { setVolume, musicStart, musicLevel, musicSong, setMusicVolume, at3, setListener, audioSettings, setAmbience, ambienceLevel, ambienceTick, ambienceCover, setStepSurface, audioClock } from './audio_v0.99.13.js';
-import { makePost } from './post_v0.99.13.js';
-import { buildMail, BLANK as MAIL_BLANK } from './mail_v0.99.13.js';
-import { themeOn, applyTheme, ruRow } from './theme_v0.99.13.js';
-import { XH_STYLES, XH_COLORS, XH_DEFAULT, XH_PRESETS, mountCrosshair, spreadCrosshair, crosshairSVG, crosshairCode, parseCrosshair } from './crosshair_v0.99.13.js';
-import { generateMap, MAP_NAMES, seedFor } from './mapgen_v0.99.13.js';
-import { BANANA_GUNS, bananaPetting, bananaReady, pickMul, spawnBanana, clearBanana, updateBanana, bananaPrompt, spinWheel, clearWheel } from './banana_v0.99.13.js';
-import { COURSES, courseById, rangeMap, makeCourse, tickCourse, rangeRay, targets, courseShot, courseHit, courseMiss, courseHud, clearTargets, updateTargets, fmtResult, better, RANGE_SQL } from './range_v0.99.13.js';
-import { byId, WEAPONS, drawSilhouette, PIP_TIERS, applyPipTier } from './weapons_v0.99.13.js';
-import { buildGun, addArms, decorateGun, makeEnv } from './models_v0.99.13.js';
-import { muzzleFlash, mergeChildren } from './gunkit_v0.99.13.js';
-import { prepare as vmPrepare, reloadPose, flourishPose, FLOURISH, dropMag, updateMags, clearMags, makeHandShell, reloadTier, RELOAD_SPEED } from './vmanim_v0.99.13.js';
-import { Bot, bots, ctx, guardProps, updateShots, clearBots, updateDebris, updateLOD, TYPES, SPAWN_EXTRA, mates, botByNid, ghostBolt, puppetStep, laserOf as botLaser } from './bots_v0.99.13.js';
-import { Shop, compareBars, fineStats, ttk } from './shop_v0.99.13.js';
-import { computeWeapon, attById, SLOT_NAMES, LASER_COLS, LASER_LV, laserCol } from './attachments_v0.99.13.js';
-import { SKINS, skinById, prog, saveProg, sealSave, openSave, dropSave, tamper, levelOf, gunLevel, applyLevel, xpForLevel, MAX_LEVEL, TIER_COL } from './skins_v0.99.13.js';
-import { CHARMS, charmById, buildCharm, updateCharm } from './charms_v0.99.13.js';
+  tracer, beam, sparks, shell, decal, smoke, explosionFx, flashLight, updateFx, updateAtmos, fxSettings, SND, ac, setQuality, SUN_DIR, setWeather, lightningBolt, skyFlash, WEATHER, underCover, rayWall, collidersNear, followShadow, updatePads, updateEdges, setNight, followGlow, setResScale, getResScale, setResPct, renderPct, QUALITY, quality, IS_MAC, RETINA, DEV, liteMats, WXU, WX_OPT, refreshWeather, arc, hitBreakable, blastBreakables, breakByIndex, onBreak, updateExtras, stepSplash, footprint, slideMark, APPLE_SI, CHIP, presetPR, goreBurst, gibs, splat, bloodColor } from './world_v0.99.14.js';
+import { setVolume, musicStart, musicLevel, musicSong, setMusicVolume, at3, setListener, audioSettings, setAmbience, ambienceLevel, ambienceTick, ambienceCover, setStepSurface, audioClock } from './audio_v0.99.14.js';
+import { makePost } from './post_v0.99.14.js';
+import { buildMail, BLANK as MAIL_BLANK } from './mail_v0.99.14.js';
+import { themeOn, applyTheme, ruRow } from './theme_v0.99.14.js';
+import { XH_STYLES, XH_COLORS, XH_DEFAULT, XH_PRESETS, mountCrosshair, spreadCrosshair, crosshairSVG, crosshairCode, parseCrosshair } from './crosshair_v0.99.14.js';
+import { generateMap, MAP_NAMES, seedFor } from './mapgen_v0.99.14.js';
+import { BANANA_GUNS, bananaPetting, bananaReady, pickMul, spawnBanana, clearBanana, updateBanana, bananaPrompt, spinWheel, clearWheel } from './banana_v0.99.14.js';
+import { COURSES, courseById, rangeMap, makeCourse, tickCourse, rangeRay, targets, courseShot, courseHit, courseMiss, courseHud, clearTargets, updateTargets, fmtResult, better, RANGE_SQL } from './range_v0.99.14.js';
+import { byId, WEAPONS, drawSilhouette, PIP_TIERS, applyPipTier } from './weapons_v0.99.14.js';
+import { buildGun, addArms, decorateGun, makeEnv } from './models_v0.99.14.js';
+import { muzzleFlash, mergeChildren } from './gunkit_v0.99.14.js';
+import { prepare as vmPrepare, reloadPose, flourishPose, FLOURISH, dropMag, updateMags, clearMags, makeHandShell, reloadTier, RELOAD_SPEED } from './vmanim_v0.99.14.js';
+import { Bot, bots, ctx, guardProps, updateShots, clearBots, updateDebris, updateLOD, TYPES, SPAWN_EXTRA, mates, botByNid, ghostBolt, puppetStep, laserOf as botLaser } from './bots_v0.99.14.js';
+import { Shop, compareBars, fineStats, ttk } from './shop_v0.99.14.js';
+import { computeWeapon, attById, SLOT_NAMES, LASER_COLS, LASER_LV, laserCol } from './attachments_v0.99.14.js';
+import { SKINS, skinById, prog, saveProg, sealSave, openSave, dropSave, tamper, levelOf, gunLevel, applyLevel, xpForLevel, MAX_LEVEL, TIER_COL } from './skins_v0.99.14.js';
+import { CHARMS, charmById, buildCharm, updateCharm } from './charms_v0.99.14.js';
 prog.charms = prog.charms || ['none']; prog.charmOf = prog.charmOf || {};
-import { SUPPORT, support, hctx, buySupport, buyCharge, setSupport, useScan, slv, supById, supNextPrice, owned, deployTurret, launchStriker, updateSupport, floorChange, clearSupport } from './helpers_v0.99.13.js';
-import { ABILITIES, abById, abNextPrice, abMax, AB } from './abilities_v0.99.13.js';
-import { MUTATIONS, mutById, MUT_STEPS, nextStep, applyMuts, offers, MV, mutDesc, ROMAN, MAX_MLV } from './mutations_v0.99.13.js';
-import { levelInfo, levelPerks, LEVEL_REWARDS, nextReward, XP_FOR, xpForFloor, ensureDaily, questById, markPlayed, streakXp, questTick, recordRun } from './meta_v0.99.13.js';
-import { ACTIONS, NOBIND, setBinds, bindIn, rebind, keyLabel } from './controls_v0.99.13.js';
-import { PLATFORM, allowed, enforce, sdkInit, sdkLoaded, playState, midAd, happy, audioGate, adBusy } from './platform_v0.99.13.js';
-import * as NET from './net_v0.99.13.js';
-import { submitRange, topRange, championRuns, account, staff, played, saveSig, progressSig, signIn, signUp, resendSignUp, sendMagicLink, sendReset, setPassword, signInWith, pickName, PROVIDERS, GOOGLE_CLIENT_ID, googleButton, changeEmail, refreshUser, confirmsEmail, finishLink, signOut, resume as resumeAccount, cloudGet, cloudPut, syncInfo, setSync, friendList, ping, addFriend, acceptFriend, removeFriend, testerList, setTester, playerList, staffPlayer, staffRename, staffEmail, staffConfirm, staffBan, staffSignout, staffClearScores, staffAct, staffLog, myStaffActions, mailInfo, mailSend, mailCancel, giveRole, kick as kickPlayer, mute as mutePlayer, muteInfo, submitScore, topScores, clearScores, rank, ROLE_NAME, roleOf } from './account_v0.99.13.js';
-import { MODS, modById, doorOffers, CHARS, charById, charUnlocked, PERK, UPGRADES, upgCost, upgPoints, ACH, todayKey, dailySeed, mulberry, paintGoal } from './run_v0.99.13.js';
-import { parseChangelog, toHtml, highlights, newer, noteText } from './updates_v0.99.13.js';
+import { SUPPORT, support, hctx, buySupport, buyCharge, setSupport, useScan, slv, supById, supNextPrice, owned, deployTurret, launchStriker, updateSupport, floorChange, clearSupport } from './helpers_v0.99.14.js';
+import { ABILITIES, abById, abNextPrice, abMax, AB } from './abilities_v0.99.14.js';
+import { MUTATIONS, mutById, MUT_STEPS, nextStep, applyMuts, offers, MV, mutDesc, ROMAN, MAX_MLV } from './mutations_v0.99.14.js';
+import { levelInfo, levelPerks, LEVEL_REWARDS, nextReward, XP_FOR, xpForFloor, ensureDaily, questById, markPlayed, streakXp, questTick, recordRun } from './meta_v0.99.14.js';
+import { ACTIONS, NOBIND, setBinds, bindIn, rebind, keyLabel } from './controls_v0.99.14.js';
+import { PLATFORM, allowed, enforce, sdkInit, sdkLoaded, playState, midAd, happy, audioGate, adBusy } from './platform_v0.99.14.js';
+import * as NET from './net_v0.99.14.js';
+import { submitRange, topRange, championRuns, account, staff, played, saveSig, progressSig, signIn, signUp, resendSignUp, sendMagicLink, sendReset, setPassword, signInWith, pickName, PROVIDERS, GOOGLE_CLIENT_ID, googleButton, changeEmail, refreshUser, confirmsEmail, finishLink, signOut, resume as resumeAccount, cloudGet, cloudPut, syncInfo, setSync, friendList, ping, addFriend, acceptFriend, removeFriend, testerList, setTester, playerList, staffPlayer, staffRename, staffEmail, staffConfirm, staffBan, staffSignout, staffClearScores, staffAct, staffLog, myStaffActions, mailInfo, mailSend, mailCancel, giveRole, kick as kickPlayer, mute as mutePlayer, muteInfo, submitScore, topScores, clearScores, rank, ROLE_NAME, roleOf } from './account_v0.99.14.js';
+import { MODS, modById, doorOffers, CHARS, charById, charUnlocked, PERK, UPGRADES, upgCost, upgPoints, ACH, todayKey, dailySeed, mulberry, paintGoal } from './run_v0.99.14.js';
+import { parseChangelog, toHtml, highlights, newer, noteText } from './updates_v0.99.14.js';
 
-import { ARMOUR, UGEAR, armourById, ugearById, unlocked, unlockText, uniquePool, rollChest } from './uniques_v0.99.13.js';
-import { chests, OPEN_TIME, spawnChests, clearChests, openedChests, updateChests, allies, summonAlly, clearAllies, updateAllies } from './loot_v0.99.13.js';
-import { makeChampion } from './champion_v0.99.13.js';
+import { ARMOUR, UGEAR, armourById, ugearById, unlocked, unlockText, uniquePool, rollChest } from './uniques_v0.99.14.js';
+import { chests, OPEN_TIME, spawnChests, clearChests, openedChests, updateChests, allies, summonAlly, clearAllies, updateAllies } from './loot_v0.99.14.js';
+import { makeChampion } from './champion_v0.99.14.js';
 
 const $ = id => document.getElementById(id);
 const V3 = THREE.Vector3, lerp = THREE.MathUtils.lerp;
@@ -49,7 +49,7 @@ let frozenDrawn = false; // solo menus show one still frame (see the end of fram
 const stats = { kills: 0, fired: 0, hit: 0, heads: 0, earned: 0, bestStreak: 0 };
 const runXP = {};
 
-// version shown at the bottom of Settings, taken from this file's name (game_v0.99.13.js -> v0.97.0) so it can't go out of date
+// version shown at the bottom of Settings, taken from this file's name (game_v0.99.14.js -> v0.97.0) so it can't go out of date
 const GAME_VERSION = (import.meta.url.match(/_(v\d+\.\d+\.\d+)(?:-r\d+)?\.js/) || [, 'dev'])[1]; // -r1, -r2…: a quiet re-release of the same version
 // ---------- settings (saved) ----------
 const SET_KEY = 'pastelSiegeSettings12';
@@ -78,17 +78,19 @@ let lastQuality = null;
 const SHADOW_BOTS = { 0: 0, 1024: 18, 2048: 40, 4096: 60 };
 function cqFrom(level) {
   const q = QUALITY[level] || QUALITY.high, lv = QUALITY[level] ? level : 'high';
-  const res = Math.round(Math.min(1, (q.pr || 1) / devicePixelRatio) * 100);
-  return { res: [50, 60, 67, 75, 85, 100].reduce((a, b) => Math.abs(b - res) < Math.abs(a - res) ? b : a), shadow: q.shadow || 0, post: !!q.post, bloom: !!q.bloom, samples: q.samples || 0,
+  const res = Math.round(Math.min(1, (QUALITY[level] && level !== 'custom' ? presetPR(level) : q.pr || 1) / devicePixelRatio) * 100);
+  return { res: Math.max(40, Math.min(100, Math.round(res / 5) * 5)), shadow: q.shadow || 0, post: !!q.post, bloom: !!q.bloom, samples: q.samples || 0,
     lite: q.lite ?? 1, relief: q.relief ?? !['potato', 'low'].includes(lv), scatter: q.scatter ?? ({ potato: 0, low: 0, medium: .35, high: .65 })[lv] ?? 1,
     lod: Math.min(200, q.lod || 90), edges: q.edges || 110, drops: q.drops ?? ({ potato: 800, low: 1000, medium: 2200, high: 3800 })[lv] ?? 5600,
-    clouds: q.clouds ?? ({ potato: 0, low: 8, medium: 14, high: 22 })[lv] ?? 32, think: q.think || 2, hudHz: q.hudHz || 0 };
+    clouds: q.clouds ?? ({ potato: 0, low: 8, medium: 14, high: 22 })[lv] ?? 32, think: q.think || 2, hudHz: q.hudHz || 0,
+    shadowR: q.shadowR || 70, shadowEvery: q.shadowEvery ?? (lv === 'superultra' || (!IS_MAC && (lv === 'high' || lv === 'ultra')) ? 1 : 2), soft: q.soft ?? (lv === 'superultra' || !IS_MAC),
+    botShadow: q.botShadow ?? SHADOW_BOTS[q.shadow || 0] ?? 40, mm: q.mm || 2 };
 }
 function buildCustom(c) {
   const pr = c.res ? devicePixelRatio * c.res / 100 : c.pr || 1; // older tests stored a pixel ratio
-  return { ...c, pr, botShadow: c.botShadow ?? SHADOW_BOTS[c.shadow] ?? 40, mm: c.hudHz === 20 ? 5 : c.hudHz === 30 ? 3 : 2, bloom: c.post && c.bloom, samples: c.post ? c.samples : 0 };
+  return { ...c, pr, botShadow: c.shadow ? c.botShadow ?? SHADOW_BOTS[c.shadow] ?? 40 : 0, mm: c.mm || (c.hudHz === 20 ? 5 : c.hudHz === 30 ? 3 : 2), bloom: c.post && c.bloom, samples: c.post ? c.samples : 0 };
 }
-if (settings.customQ && typeof settings.customQ === "object") QUALITY.custom = buildCustom(settings.customQ); else if (settings.quality === "custom") settings.quality = "high";
+if (settings.customQ && typeof settings.customQ === "object") { const d = cqFrom('high'); for (const k of ['shadowR', 'shadowEvery', 'soft', 'botShadow', 'mm']) if (settings.customQ[k] === undefined) settings.customQ[k] = k === 'mm' ? (settings.customQ.hudHz === 20 ? 5 : settings.customQ.hudHz === 30 ? 3 : 2) : d[k]; QUALITY.custom = buildCustom(settings.customQ); } else if (settings.quality === "custom") settings.quality = "high";
 // Font picker (Settings > HUD): Futura is built into Macs only, so on Windows and Chromebooks the game fell back to a
 // plain font. The others load from Google Fonts the first time they're shown, so they look the same on every computer.
 const FONT_FALLBACK = '"Futura","Avenir Next","Trebuchet MS",sans-serif';
@@ -103,6 +105,12 @@ function loadFont(f) {
 function applyFont() {
   const f = FONTS.find(x => x[0] === settings.font) || FONTS[0]; loadFont(f);
   document.documentElement.style.setProperty('--display', fontFam(f));
+}
+// colour grade: a warm pastel look with a little extra colour and contrast
+function applyGrade() {
+  const u = post.uniforms;
+  u.grain.value = settings.grain ? .018 : 0; u.vig.value = settings.vignette ? .28 : 0;
+  u.sat.value = 1.08; u.contrast.value = 1.06; u.warm.value = .03; u.bloom.value = .9;
 }
 function applySettings() {
   frozenDrawn = false; // redraw the frozen world with the new settings
@@ -122,7 +130,7 @@ function applySettings() {
   post.refl = settings.rtRefl !== false; post.rays = settings.sunRays !== false; post.mblur = post.enabled ? ({ low: 1, high: 2 })[settings.mblur] || 0 : 0;
   setResPct(settings.res === 'auto' ? 0 : settings.res); post.uniforms.sharp.value = +settings.sharpen || 0;
   post.bloomOn = settings.bloom && post.enabled && (QUALITY[settings.quality] || {}).bloom !== false;
-  post.uniforms.grain.value = settings.grain ? .018 : 0; post.uniforms.vig.value = settings.vignette ? .28 : 0;
+  applyGrade();
   document.documentElement.style.setProperty('--hud', settings.hud);
   document.documentElement.style.setProperty('--hm', settings.hmColor);
   mountCrosshair($('crosshair'), settings.xh);
@@ -1127,6 +1135,13 @@ function hurt(dmg, src, self) {
 
 // ---------- shooting ----------
 const raycaster = new THREE.Raycaster(); raycaster.camera = camera;
+// which part of a bot a bullet hit. Anything fixed to the head within the head's own size is the head.
+const _hz = new V3();
+function hitZone(bot, h) {
+  const u = h.object.userData; if (u.head) return 'head'; if (u.limb) return 'limb';
+  const hd = bot.head; if (hd && h.object.parent === hd) { _hz.copy(h.point); hd.worldToLocal(_hz); if (_hz.length() < (bot.headR || .3) * 1.15) return 'head'; }
+  return 'body';
+}
 function findBot(o) { while (o) { if (o.userData.bot) return o.userData.bot; o = o.parent; } return null; }
 function spreadNow(w) {
   if (w.perfect || adm.steady) return 0; // Stillwater: every bullet goes exactly where the crosshair is, moving, jumping or not
@@ -1366,7 +1381,7 @@ function trace(origin, dir, w, muzzle, pellet) {
   const wall = w.wallPierce ? null : rayWall(origin, dir, 320);
   raycaster.set(origin, dir); raycaster.far = wall ? wall.d : 320;
   const botObjs = bots.filter(b => b.alive && b.pos.distanceToSquared(origin) < 330 * 330).map(b => b.group);
-  const hits = raycaster.intersectObjects(botObjs, true).filter(h => h.object.isMesh && !h.object.userData.ui);
+  const hits = raycaster.intersectObjects(botObjs, true).filter(h => h.object.isMesh && !h.object.userData.ui && !h.object.parent?.userData.gun);
   if (rangeC) { // shooting range: targets are tested directly; only the course gun counts
     const counts = cur()?.base.id === courseById(rangeC.id).gun && !pellet && courseShot(rangeC);
     const rh = rangeRay(origin, dir, wall ? wall.d : 320);
@@ -1393,7 +1408,7 @@ function trace(origin, dir, w, muzzle, pellet) {
     if (!bot || !bot.alive || seen.has(bot)) continue;
     if (h.object.userData.shield && !w.wallPierce) { end = h.point; stopped = true; sparks(h.point, 0x9cc5d6, 4, 3); if (pellet < 2) SND.click(); break; } // riot shield stops bullets
     seen.add(bot); any = true;
-    const head = !!h.object.userData.head, limb = !!h.object.userData.limb, d = h.distance;
+    const zone = hitZone(bot, h), head = zone === 'head', limb = zone === 'limb', d = h.distance;
     const fall = d <= w.range ? 1 : Math.max(w.minMult, 1 - (1 - w.minMult) * (d - w.range) / (w.falloff - w.range));
     let dmg = w.dmg * thirst * fall * Math.pow(keep, pierced) * (head ? w.head * (w.apHead ? 1 : bot.t.head) : limb ? .75 : 1);
     // headshots are one-tap kills on everything except the Warden boss, which takes heavy headshot damage instead
@@ -1412,7 +1427,7 @@ function trace(origin, dir, w, muzzle, pellet) {
   }
   if (!stopped && wall?.c?.brk) { hitBreakable(wall.c.brk, w.dmg * (w.pellets > 1 ? 1 : 1.2), wall.point, dir); if (!wall.c.brk.glass) decal(wall.point, wall.normal); }
   else if (!stopped && wall) {
-    const n = wall.normal; decal(wall.point, n); if (pellet < 3) { sparks(wall.point, 0xb8a888, 3, 3); if (pellet < 1) smoke(wall.point.clone().addScaledVector(n, .05), 1, .12, .6); }
+    const n = wall.normal; if (!wall.c?.hide) decal(wall.point, n); // no bullet holes on the hidden shape inside a round rock if (pellet < 3) { sparks(wall.point, 0xb8a888, 3, 3); if (pellet < 1) smoke(wall.point.clone().addScaledVector(n, .05), 1, .12, .6); }
     // Ricochet: the round bounces off the wall into the closest bot it can see
     if (ml.ricochet && pellet < 2 && Math.random() < MV('ricochet', ml.ricochet)) {
       const from = wall.point.clone().addScaledVector(n, .1); let tb = null, td = 18;
@@ -2072,7 +2087,7 @@ function poseView(dt, it, w, speed, sliding) {
       const from = toWorld(view.laserFrom.clone()), dir = new V3(0, 0, -1).applyQuaternion(camera.quaternion), R = LV.range;
       raycaster.set(from, dir); raycaster.far = R;
       const wl = rayWall(from, dir, R); raycaster.far = wl ? wl.d : R;
-      const hit = raycaster.intersectObjects(bots.filter(b => b.alive).map(b => b.group), true).find(h => h.object.isMesh && !h.object.userData.ui) || wl;
+      const hit = raycaster.intersectObjects(bots.filter(b => b.alive).map(b => b.group), true).find(h => h.object.isMesh && !h.object.userData.ui && !h.object.parent?.userData.gun) || wl;
       if (hit) { laserDot.position.copy(hit.point); laserDot.scale.setScalar(.7 + Math.min(1.6, (hit.distance ?? hit.d) / R * 2)); laserDot.visible = true; }
     }
   } else laserDot.visible = false;
@@ -2490,7 +2505,8 @@ function drawRange() {
 // home-network test hook (DEV only: localhost and LAN addresses): lets a headless browser play the range without a mouse
 let devHold = false; // DEV test hook: keeps a headless browser (no mouse lock) from pausing
 if (DEV) window.psDev = { state: () => state, play: () => { state = 'playing'; devHold = true; aimHint(false); }, range: () => rangeC && { ...rangeC }, targets: () => targets().map(t => ({ kind: t.kind, x: t.x, y: t.y, z: t.z, alive: t.alive, up: t.up })),
-  shoot: (x, y, z) => { const o = camera.position.clone(), d = new V3(x, y, z).sub(o).normalize(); return trace(o, d, cur().w, o, 0); }, key: (k, v) => { keys[k] = v; }, bless: () => bananaBlessing(), tp: (x, z, yaw = 0, pitch = 0) => { player.pos.set(x, 0, z); player.vel.set(0, 0, 0); player.yaw = yaw; player.pitch = pitch; }, banana: () => ({ mul: bananaMul, gun: player.slots.primary?.base.id, cash: player.cash }) };
+  shoot: (x, y, z) => { const o = camera.position.clone(), d = new V3(x, y, z).sub(o).normalize(); return trace(o, d, cur().w, o, 0); }, key: (k, v) => { keys[k] = v; }, bless: () => bananaBlessing(), tp: (x, z, yaw = 0, pitch = 0) => { player.pos.set(x, 0, z); player.vel.set(0, 0, 0); player.yaw = yaw; player.pitch = pitch; }, banana: () => ({ mul: bananaMul, gun: player.slots.primary?.base.id, cash: player.cash }),
+  world: () => world, map: name => { const seed = seedFor(name, 3); if (seed == null) return null; clearBots(); forcedSeed = seed; enterFloor(3); clearBots(); return { name: mapDef.name, spawn: mapDef.spawn }; }, pos: () => [+player.pos.x.toFixed(2), +player.pos.y.toFixed(2), +player.pos.z.toFixed(2)], god: () => { player.hp = 1e9; player.maxHp = 1e9; }, bots: () => clearBots(), wave: n => { spawnWave(n); return bots.length; }, q: l => { settings.quality = l; applySettings(); return quality.level; }, drawlog: () => new Promise(res => { const orig = renderer.renderBufferDirect, C = {}; renderer.renderBufferDirect = function (cam, sc, geo, mat, obj, grp) { let o = obj, path = []; while (o && path.length < 4) { path.push(o.name || o.type); o = o.parent; } const k = (cam.isOrthographicCamera ? 'SHADOW ' : '') + path.reverse().join('>') + ' [' + mat.type + ']'; C[k] = (C[k] || 0) + 1; return orig.apply(this, arguments); }; setTimeout(() => { renderer.renderBufferDirect = orig; res(Object.entries(C).sort((a, b) => b[1] - a[1]).slice(0, 60)); }, +(window.__dlT || 60)); }), freeze: on => { adm.freeze = on; return on; }, botList: () => bots.map(b => { const h = b.head ? b.head.getWorldPosition(new V3()) : b.center(); return { kind: b.kind, alive: b.alive, hp: b.hp, x: +b.pos.x.toFixed(2), z: +b.pos.z.toFixed(2), hx: h.x, hy: h.y, hz: h.z, cy: b.center().y }; }), botParts: i => { const b = bots[i]; const L = []; b.group.traverse(o => { if (o.isMesh && o.visible) L.push((o.parent === b.group ? 'root' : o.parent === b.head ? 'head' : o.parent.userData.gun ? 'gun' : 'piv') + ' ' + o.material.type.slice(4, 8) + ' #' + o.material.color?.getHexString() + (o.userData.src ? ' J' + o.userData.src.length : '') + (o.userData.head ? ' H' : '') + (o.userData.limb ? ' L' : '') + (o.castShadow ? '' : ' ns')); }); return b.kind + ': ' + L.sort().join(' | '); }, bench: () => { benchStart(null); return !!bench; }, benchSim: (gapFn, workFn, n = 80) => { const log = []; for (let k = 0; k < n && bench; k++) { const B = bench; B.gaps = Array.from({ length: 60 }, () => gapFn(B.cq, B)); B.work = Array.from({ length: 60 }, () => workFn(B.cq, B)); B.t0 -= 9000; const before = B.phase + ':' + B.step; benchTick(); if (bench) log.push(before + ' -> ' + bench.phase + ':' + bench.step + ' ' + bench.label); } return log; }, benchInfo: () => bench ? { phase: bench.phase, step: bench.step, label: bench.label, target: +bench.target.toFixed(1), hz: bench.hz, last: bench.last, n: bench.gaps.length, t: +bench.t.toFixed(1), cam: camera.position.toArray().map(v => +v.toFixed(1)) } : { done: true, q: settings.quality, cq: settings.customQ, cap: settings.fpsCap }, holdSim: (gap, n) => { for (let i = 0; i < n; i++) holdTick(gap); return { holdBad, step: settings.customQ?.step }; }, holdInfo: () => ({ holdBad, holdT, step: settings.customQ?.step, probe: !!probe, capTold, capGpu }), perf: () => ({ botMeshes: bots.reduce((n, b) => { let k = 0; b.group.traverse(o => { if (o.isMesh && o.visible) k++; }); return n + k; }, 0), logic: +logicMs.toFixed(2), draw: +drawMs.toFixed(2), draws: drawCalls, work: +workMs.toFixed(2), tris: renderer.info.render.triangles, bots: bots.length, prog: renderer.info.programs?.length, geos: renderer.info.memory.geometries, tex: renderer.info.memory.textures }), look: () => { const L = []; scene.traverse(o => { if (o.isLight && o.intensity > 0) L.push(o.type + ":" + o.intensity.toFixed(2)); }); return { far: camera.far, fog: scene.fog?.density ?? scene.fog?.far, bg: scene.background?.getHexString?.(), env: scene.environmentIntensity, L, q: settings.quality }; } };
 function updateTraining(dt) {
   const t = training; t.moved += player.pos.distanceTo(t.last); t.last.copy(player.pos);
   t.kills = stats.kills - t.k0;
@@ -2567,7 +2583,7 @@ function hitmark(head, kill) { if (!settings.hitmarkers) return; const h = $('hi
 const mm = $('mm').getContext('2d');
 let lastSlotsKey = '', lastAbKey = '', lastRoundsKey = '', compassW = 0, lowBeatT = 0;
 let aimCheck = 0;
-let lastTags = '', lastCE = '';
+let lastTags = '', lastCE = '', lastFM = '';
 function renderSlots() {
   const s = player.slots, key = `${player.cur}|${s.melee?.w.id}|${s.primary?.w.id}|${s.secondary?.w.id}|${s.primary ? Object.values(s.primary.w.ml).join("") : ""}|${s.secondary ? Object.values(s.secondary.w.ml).join("") : ""}|${s.primary?.w.name}|${s.secondary?.w.name}|${s.primary?.pend}|${s.secondary?.pend}|${['primary', 'secondary', 'melee', 'mutate', 'shop'].map(keyLabel)}`;
   if (key === lastSlotsKey) return; lastSlotsKey = key;
@@ -2639,6 +2655,12 @@ function renderRounds(it) {
   else if (w.mag <= 40) { r.className = ''; let h = ''; for (let i = 0; i < w.mag; i++) h += `<i class="${i < it.mag ? '' : 'e'}"></i>`; r.innerHTML = h; }
   else { r.className = 'bar'; r.innerHTML = `<b style="width:${it.mag / w.mag * 100}%"></b>`; }
 }
+// little fire-selector badge next to the ammo count: bullets show what one trigger pull does, dots show which setting you're on
+const FM_PIPS = { semi: '<i></i>', bolt: '<i></i>', pump: '<i></i>', lever: '<i></i>', burst: '<i></i><i></i><i></i>', auto: '<i></i><i></i><i></i><i class="f"></i><i class="ff"></i>' };
+function fireModeHTML(modes, i) {
+  const m = modes[i]; if (!m || m === 'melee') return '';
+  return `<span class="fb">${FM_PIPS[m] || '<i></i>'}</span><b>${modeName(m)}</b>${modes.length > 1 ? `<span class="fd">${modes.map((_, j) => `<u class="${j === i ? 'on' : ''}"></u>`).join('')}</span>` : ''}|${modes.join()}`;
+}
 const modeName = m => ({ melee: 'MELEE', auto: 'AUTO', semi: 'SEMI', burst: 'BURST', bolt: 'BOLT', pump: 'PUMP', lever: 'LEVER' }[m]);
 // Reticles drawn in a -100..100 box, one style per magnification.
 let reticleFor = null;
@@ -2689,6 +2711,7 @@ function updateHUD(dt) {
   const L = levelOf(prog.xp[w.id] || 0);
   $('wname').textContent = w.name; $('wlvl').textContent = `LV ${L.level}`; $('wxp').firstChild.style.width = (L.need ? L.into / L.need * 100 : 100) + '%';
   const tagsH = `<span>${modeName(w.modes[it.mode])}${w.modes.length > 1 ? ` · ${keyLabel('mode')}` : ''}</span><span>${w.scope === 'iron' ? 'IRONS' : w.scope.toUpperCase()}</span><span>${w.wt} KG</span>` + (w.spin ? `<span>SPIN ${Math.round(player.spin * 100)}%</span>` : ''); if (tagsH !== lastTags) { lastTags = tagsH; $('wtags').innerHTML = tagsH; }
+  const fmH = w.melee ? '' : fireModeHTML(w.modes, it.mode); if (fmH !== lastFM) { const el = $('fmode'), same = lastFM.split('|')[1] === fmH.split('|')[1]; lastFM = fmH; el.innerHTML = fmH.split('|')[0]; if (same && fmH) { el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); } }
   if (w.melee) { $('mag').textContent = '∞'; $('mag').style.color = ''; $('res').textContent = 'MELEE'; }
   else { $('mag').textContent = it.mag; $('mag').style.color = it.mag <= Math.ceil(w.mag * .2) ? '#d6453d' : ''; $('res').textContent = '/ ' + it.reserve; }
   renderTeam();
@@ -2721,7 +2744,7 @@ function updateAim() {
   const ch = $("crosshair"), spread = spreadNow(w), gap = Math.tan(spread) / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * innerHeight / 2;
   spreadCrosshair(ch, Math.max(0, gap - 4) * .9);
   ch.style.opacity = player.adsT > .5 && !w.akimbo || player.sprinting || player.inspectT > 0 || player.detail || w.cat === "Sniper" ? 0 : 1;
-  if ((aimCheck = (aimCheck + 1) % 3) === 0) { raycaster.setFromCamera({ x: 0, y: 0 }, camera); const fr = Math.max(40, w.range * 1.5), wl = rayWall(camera.position, raycaster.ray.direction, fr); raycaster.far = wl ? wl.d : fr; const hit = raycaster.intersectObjects(bots.filter(b => b.alive).map(b => b.group), true).find(h => h.object.isMesh && !h.object.userData.ui); aimOnEnemy = !!(hit && findBot(hit.object)); ch.classList.toggle('enemy', settings.xh.enemyRed && aimOnEnemy); }
+  if ((aimCheck = (aimCheck + 1) % 3) === 0) { raycaster.setFromCamera({ x: 0, y: 0 }, camera); const fr = Math.max(40, w.range * 1.5), wl = rayWall(camera.position, raycaster.ray.direction, fr); raycaster.far = wl ? wl.d : fr; const hit = raycaster.intersectObjects(bots.filter(b => b.alive).map(b => b.group), true).find(h => h.object.isMesh && !h.object.userData.ui && !h.object.parent?.userData.gun); aimOnEnemy = !!(hit && findBot(hit.object)); ch.classList.toggle('enemy', settings.xh.enemyRed && aimOnEnemy); }
   const scoped = magnified(w) && player.adsT > .9;
   $('scope').classList.toggle('on', scoped);
   if (scoped) {
@@ -2854,124 +2877,293 @@ const putS = (k, v) => {
   settings[k] = v;
 };
 const pctF = v => Math.round(v * 100) + '%', mulF = v => (+v).toFixed(2) + '×', numF = v => (+v).toFixed(1);
-const FMT = { sens: mulF, adsSens: mulF, padSens: mulF, bob: pctF, wobble: pctF, hurtFx: pctF, fov: v => v + '°', vol: pctF, music: pctF, hud: pctF, 'xh.size': numF, 'xh.thick': numF, 'xh.gap': numF, 'xh.opacity': pctF };
+const FMT = { 'cq.res': v => v + '%', sens: mulF, adsSens: mulF, padSens: mulF, bob: pctF, wobble: pctF, hurtFx: pctF, fov: v => v + '°', vol: pctF, music: pctF, hud: pctF, 'xh.size': numF, 'xh.thick': numF, 'xh.gap': numF, 'xh.opacity': pctF };
 // ---------- graphics test: builds a Custom preset for this computer ----------
-// Runs on the main menu with extra bots on screen (so it's closer to a real fight). First it measures how fast the
-// screen refreshes, then starts from the best-looking settings and turns one thing down at a time (the costliest
-// first) until frames keep up with the screen. If a 120 Hz screen can only keep up by dropping the glow, it aims for
-// a steady 60 instead and keeps the nicer picture.
+// v0.99.14 rebuilt. The old test ran on the menu (a small map seen from the sky, nothing happening) and passed a setting
+// as soon as frames just kept up, and the setup it saved had more clouds, rain and ground detail than the one it tested.
+// So a Mac that only just held 60 on the menu dropped to 30 in a real fight. Now it:
+//  - loads a busy town map and walks a camera through the streets at eye height with your gun out, 22 bots and a
+//    fight's worth of shots, sparks and explosions going off;
+//  - draws every setting at 10% more pixels each way than it will really use, so what passes has room to spare;
+//  - needs frames to keep up with the screen AND the processor's own time per frame to stay under 60% of the frame;
+//  - runs the winner again for 5 seconds before keeping it, and saves exactly the setup it tested;
+//  - tells a browser held at 30 FPS by battery saving (nothing to do with the settings) apart from a slow graphics chip.
+// In play, Hold FPS (on for a tested setup) turns it down one more notch if it still can't hold its target (see holdTick).
 let bench = null;
-const BENCH_TOP = () => ({ pr: Math.min(devicePixelRatio, 2), shadow: IS_MAC ? 2048 : 4096, post: true, bloom: true, samples: 4, lite: 1, lod: 120, botShadow: 60 });
-const BENCH_LIGHT = { pr: .6, shadow: 0, post: false, bloom: false, samples: 0, lite: .35, lod: 32, botShadow: 0 };
+const BENCH_STRESS = 1.1, BENCH_MAPS = ['Maple Suburbs', 'Downtown', 'Hillside Village', 'Frost Base'];
+const benchRes = pr => Math.max(40, Math.min(100, Math.round(pr / devicePixelRatio * 100 / 5) * 5));
+const BENCH_TOP = () => ({ res: benchRes(Math.min(devicePixelRatio, 2)), shadow: IS_MAC ? 2048 : 4096, post: true, bloom: true, samples: 4, lite: 1, relief: true, scatter: 1, lod: 120, edges: 110,
+  drops: 5600, clouds: 32, think: 2, hudHz: 0, shadowR: 70, shadowEvery: IS_MAC ? 2 : 1, soft: !IS_MAC, botShadow: 60, mm: 2 });
+const BENCH_LIGHT = () => ({ ...BENCH_TOP(), res: benchRes(.6), shadow: 0, post: false, bloom: false, samples: 0, lite: .35, relief: false, scatter: 0, lod: 32, edges: 40, drops: 800, clouds: 0, think: 4, hudHz: 20, botShadow: 0, mm: 5 });
+// one thing at a time, costliest for the least visible difference first. Each works on a Custom setup (see CQ).
+const resTo = pr => c => { c.res = Math.min(c.res, benchRes(pr)); };
 const BENCH_STEPS = [
-  ['less edge smoothing', c => { c.samples = 2; }],
-  ['170% resolution', c => { c.pr = Math.min(c.pr, 1.7); }],
-  ['lighter shadows', c => { c.shadow = Math.min(c.shadow, 2048); c.botShadow = 40; }],
-  ['150% resolution', c => { c.pr = Math.min(c.pr, 1.5); }],
-  ['shorter bot detail range', c => { c.lod = 90; }],
-  ['135% resolution', c => { c.pr = Math.min(c.pr, 1.35); }],
-  ['low shadows', c => { c.shadow = Math.min(c.shadow, 1024); c.botShadow = 28; }],
+  ['less edge smoothing', c => { c.samples = Math.min(c.samples, 2); }],
+  ['fewer clouds and pebbles', c => { c.scatter = Math.min(c.scatter, .65); c.clouds = Math.min(c.clouds, 22); c.drops = Math.min(c.drops, 3800); }],
+  ['170% resolution', resTo(1.7)],
+  ['lighter shadows', c => { c.shadow = Math.min(c.shadow, 2048); c.botShadow = Math.min(c.botShadow, 40); c.soft = false; }],
+  ['150% resolution', resTo(1.5)],
+  ['shadows every other frame', c => { c.shadowEvery = 2; }],
+  ['shorter bot detail range', c => { c.lod = Math.min(c.lod, 90); }],
+  ['135% resolution', resTo(1.35)],
+  ['low shadows', c => { c.shadow = Math.min(c.shadow, 1024); c.botShadow = Math.min(c.botShadow, 28); c.shadowR = Math.min(c.shadowR, 70); }],
   ['no edge smoothing', c => { c.samples = 0; }],
-  ['120% resolution', c => { c.pr = Math.min(c.pr, 1.2); }],
-  ['short bot detail range', c => { c.lod = 70; c.botShadow = 18; }],
-  ['105% resolution', c => { c.pr = Math.min(c.pr, 1.05); }],
+  ['120% resolution', resTo(1.2)],
+  ['short bot detail range', c => { c.lod = Math.min(c.lod, 70); c.botShadow = Math.min(c.botShadow, 18); c.scatter = Math.min(c.scatter, .35); c.clouds = Math.min(c.clouds, 14); c.drops = Math.min(c.drops, 2200); }],
+  ['105% resolution', resTo(1.05)],
   ['glow off', c => { c.bloom = false; }],
-  ['95% resolution', c => { c.pr = Math.min(c.pr, .95); }],
+  ['95% resolution', resTo(.95)],
   ['shadows off', c => { c.shadow = 0; c.botShadow = 0; }],
-  ['effects off', c => { Object.assign(c, { post: false, lite: .7, lod: 55, think: 3, hudHz: 30, mm: 3, edges: 70 }); }],
-  ['80% resolution', c => { c.pr = Math.min(c.pr, .8); }],
-  ['potato mode', c => { Object.assign(c, { pr: Math.min(c.pr, .65), lite: .35, lod: 40, think: 4, hudHz: 20, mm: 5, edges: 40 }); }],
+  ['effects off', c => { Object.assign(c, { post: false, bloom: false, samples: 0, lite: Math.min(c.lite, .7), lod: Math.min(c.lod, 55), think: Math.max(c.think, 3), hudHz: 30, mm: 3, edges: 70, relief: false, scatter: 0, clouds: 8, drops: 1000 }); }],
+  ['80% resolution', resTo(.8)],
+  ['potato mode', c => { resTo(.65)(c); Object.assign(c, { lite: .35, lod: 40, think: 4, hudHz: 20, mm: 5, edges: 40, clouds: 0, drops: 800 }); }],
 ];
-const GLOW_OFF_STEP = 11;
-function benchApply(cfg, label) {
-  QUALITY.custom = cfg; settings.quality = 'custom'; lastQuality = null; applySettings(); setResScale(1);
-  bench.t = 0; bench.gaps.length = 0; bench.label = label;
-  const n = bench.tests++, total = BENCH_STEPS.length + 2;
-  $('benchStep').textContent = label; $('benchBar').style.width = Math.min(96, (n + 1) / total * 100) + '%';
+const GLOW_OFF_STEP = BENCH_STEPS.findIndex(s => s[0] === 'glow off');
+// apply the next step that changes something; returns its index, or -1 when there's nothing lighter left
+function stepDown(c, from) { for (let i = from + 1; i < BENCH_STEPS.length; i++) { const before = JSON.stringify(c); BENCH_STEPS[i][1](c); if (JSON.stringify(c) !== before) return i; } return -1; }
+const benchQ = $('bench');
+function benchSay(title, line) { benchQ.querySelector('b').textContent = title; $('benchStep').textContent = line; }
+function benchApply(cq, label) {
+  const B = bench;
+  QUALITY.custom = buildCustom(cq); settings.quality = 'custom'; lastQuality = null; applySettings(); setResScale(B.phase === 'refresh' ? 1 : BENCH_STRESS);
+  Object.assign(B, { t: 0, t0: performance.now(), gaps: [], work: [], label }); B.tests++;
+  $('benchBar').style.width = Math.min(96, (B.tests + 1) / (BENCH_STEPS.length * .6 + 3) * 100) + '%';
+  benchSay(B.phase === 'confirm' ? 'Checking it holds steady…' : 'Testing your ' + (IS_MAC ? 'Mac' : 'computer') + '…', label);
 }
 function benchStart(host) {
   if (state !== 'menu' || bench) return;
   const saved = { quality: settings.quality, res: settings.res, autoRes: settings.autoRes, fpsCap: settings.fpsCap };
-  bench = { saved, host, gaps: [], t: 0, tests: 0, step: -1, phase: 'refresh', target: 1000 / 60, retry: false, cap60: false, cfg: BENCH_TOP(), extra: [] };
-  settings.res = 'auto'; settings.autoRes = false; settings.fpsCap = '0'; macCap = 0;
-  // extra bots so the test is closer to a real fight
-  const kinds = ['grunt', 'heavy', 'scout', 'sniper', 'brawler', 'shield', 'medic'];
-  for (let i = 0; i < 14; i++) { const b = new Bot(kinds[i % kinds.length], openPoint()); bots.push(b); bench.extra.push(b); }
-  document.body.classList.add('benching'); $('bench').classList.add('on'); SND.ui();
-  benchApply({ ...BENCH_LIGHT }, 'Measuring your screen');
+  bench = { saved, host, gaps: [], work: [], t: 0, tests: 0, step: -1, phase: 'refresh', target: 1000 / 60, hz: 60, retry: false, cap60: false, cq: BENCH_TOP(), path: [], walk: 0, fxT: 0, boomT: 0, probe: 0 };
+  settings.res = 'auto'; settings.autoRes = false; settings.fpsCap = '0'; macCap = 0; gpuMs = 0;
+  // a busy town at eye height, like a real fight
+  try {
+    const name = BENCH_MAPS[Math.floor(Math.random() * BENCH_MAPS.length)], seed = seedFor(name, 6);
+    clearAll(); mapDef = generateMap(6, seed ?? undefined); mapDef.night = false; loadMap(mapDef);
+    const kinds = ['grunt', 'heavy', 'scout', 'sniper', 'brawler', 'shield', 'medic', 'bomber', 'drone'];
+    for (let i = 0; i < 22; i++) bots.push(new Bot(kinds[i % kinds.length], openPoint()));
+    const [sx, sz] = mapDef.spawn; bench.pos = new V3(sx, 0, sz); bench.look = 0;
+  } catch (e) { report('Graphics test map', e); }
+  $('benchLive').innerHTML = ''; document.body.classList.add('benching'); benchQ.classList.add('on'); SND.ui();
+  benchApply(BENCH_LIGHT(), 'Measuring your screen');
 }
+// the camera walks the streets (along the bots' own paths, so never through walls) and looks around as it goes
+function benchCam(dt) {
+  const B = bench; if (!B?.pos) return false;
+  if (!B.path.length && world.nav) { for (let i = 0; i < 6 && !B.path.length; i++) B.path = world.nav.findPath(B.pos, openPoint()) || []; }
+  const tgt = B.path[0];
+  if (tgt) { const dx = tgt.x - B.pos.x, dz = tgt.z - B.pos.z, d = Math.hypot(dx, dz), s = Math.min(d, 4.2 * dt); if (d < .3) B.path.shift(); else { B.pos.x += dx / d * s; B.pos.z += dz / d * s; const want = Math.atan2(-dx, -dz); B.look += Math.atan2(Math.sin(want - B.look), Math.cos(want - B.look)) * Math.min(1, dt * 2.5); } }
+  B.walk += dt; const y = groundAt(B.pos.x, B.pos.z, .3, 1) + 1.7;
+  camera.position.set(B.pos.x, y + Math.sin(B.walk * 9) * .03, B.pos.z); camera.rotation.set(Math.sin(B.walk * .7) * .08 - .03, B.look + Math.sin(B.walk * .45) * .5, 0);
+  camera.fov = settings.fov || 90; camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); camera.updateMatrixWorld();
+  if (view) { gunCam.aspect = camera.aspect; gunCam.updateProjectionMatrix(); }
+  // a fight's worth of effects: shots at the bots in view, sparks, and now and then an explosion
+  if (B.phase !== 'refresh' && fxSettings) {
+    const live = bots.filter(b => b.alive); if (live.length) {
+      if ((B.fxT -= dt) <= 0) { B.fxT = .09; const b = live[Math.floor(Math.random() * live.length)], p = b.center(); tracer(camera.position.clone().add(new V3(.2, -.2, 0).applyQuaternion(camera.quaternion)), p); sparks(p, 0xffd27a, 6, 4); }
+      if ((B.boomT -= dt) <= 0) { B.boomT = 1.1; const b = live[Math.floor(Math.random() * live.length)]; explosionFx(b.center(), 3); smoke(b.center(), 3, .5, 1.6); }
+    }
+  }
+  return true;
+}
+const pct = (a, p) => a.length ? a[Math.min(a.length - 1, Math.floor(a.length * p))] : 0;
 function benchTick() {
   const B = bench; if (!B) return;
   if (state !== 'menu') return benchEnd(false);
-  B.t += lastDt;
-  if (B.t < .6) { B.gaps.length = 0; return; } // warm-up: new shaders build and frame times settle
-  if (B.t < 2.1 || B.gaps.length < 20) return;
-  const g = B.gaps.slice().sort((a, b) => a - b), med = g[g.length >> 1], p90 = g[Math.floor(g.length * .9)];
+  B.t = (performance.now() - B.t0) / 1000; B.work.push(DEV && window.__bwork ? window.__bwork(B.cq, B) : workMs); // real seconds: a slow computer's frames are clamped in game time
+  if ((B.uiT = (B.uiT || 0) + lastDt) > .25) { // live readout: frames now, the aim, and how busy the processor is
+    B.uiT = 0; const w = B.work.slice(-30), cpu = w.reduce((a, b) => a + b, 0) / Math.max(1, w.length);
+    $('benchLive').innerHTML = `<span><b>${Math.round(fpsLive)}</b> FPS now</span><span>aiming for <b>${Math.round(1000 / B.target)}</b></span><span>processor <b>${Math.round(cpu / B.target * 100)}%</b> busy</span>${B.step >= 0 ? `<span>turned down <b>${B.step + 1}</b></span>` : ''}`;
+  }
+  if (B.probe) return;
+  const warm = B.phase === 'refresh' ? 1 : .9, span = B.phase === 'confirm' ? 5 : B.phase === 'refresh' ? 2.5 : 2.2;
+  if (B.t < warm) { B.gaps.length = 0; B.work.length = 0; return; } // new shaders build and frame times settle
+  if (B.t < warm + span || B.gaps.length < 24) return;
+  const g = B.gaps.filter(x => x < 250).sort((a, b) => a - b), w = B.work.slice().sort((a, b) => a - b);
+  const med = pct(g, .5), p90 = pct(g, .9), p99 = pct(g, .99), cpu = pct(w, .75);
   if (B.phase === 'refresh') {
-    // how fast the screen refreshes (capped at 120 FPS: going higher costs a lot of picture for little feel)
-    B.target = Math.max(med, 1000 / 120); B.phase = 'search';
-    return benchApply(B.cfg, `Best looks at ${Math.round(1000 / B.target)} FPS`);
+    // the screen's refresh rate (aiming no higher than 120: past that it costs a lot of picture for little feel)
+    const hz = RATES.reduce((a, b) => Math.abs(1000 / b - med) < Math.abs(1000 / a - med) ? b : a);
+    if (hz === 30 && cpu < 12) return benchProbe(); // held at 30: battery saving, or a very slow graphics chip?
+    B.hz = hz; B.target = 1000 / Math.min(120, hz); B.phase = 'search';
+    return benchApply(B.cq, `Best looks at ${Math.round(1000 / B.target)} FPS`);
   }
-  const ok = med <= B.target * 1.08 && p90 <= B.target * 1.2;
+  const T = B.target, slack = B.phase === 'confirm' ? 1.08 : 1.06;
+  const ok = med <= T * slack && p90 <= T * 1.3 && p99 <= T * 2.4 && cpu <= T * .6 && (!gpuMs || gpuMs <= T * .85);
+  B.last = { fps: 1000 / med, cpu, gpu: gpuMs };
+  if (ok && B.phase === 'search') { B.phase = 'confirm'; return benchApply(B.cq, `Holding ${Math.round(1000 / T)} FPS for 5 seconds…`); }
   if (ok) return benchFinish();
-  // turn the next thing down (skipping steps that wouldn't change anything)
-  while (++B.step < BENCH_STEPS.length) {
-    const before = JSON.stringify(B.cfg); BENCH_STEPS[B.step][1](B.cfg);
-    if (JSON.stringify(B.cfg) !== before) return benchApply(B.cfg, `Trying: ${BENCH_STEPS[B.step][0]}`);
-  }
-  benchFinish();
+  B.phase = 'search';
+  const i = stepDown(B.cq, B.step); if (i < 0) return benchFinish();
+  B.step = i; benchApply(B.cq, `${Math.round(1000 / med)} of ${Math.round(1000 / T)} FPS · trying: ${BENCH_STEPS[i][0]}`);
+}
+// frames held at exactly 30 with an idle processor: draw at a third of the resolution for a moment. If it's still 30,
+// the browser is holding it there (Low Power Mode, Energy Saver), and no setting will change that.
+function benchProbe() {
+  const B = bench; B.probe = 1; setResScale(.35); benchSay('Testing your ' + (IS_MAC ? 'Mac' : 'computer') + '…', 'Your screen shows 30 FPS: checking why');
+  setTimeout(() => { if (bench !== B) return; B.gaps = []; setTimeout(() => {
+    if (bench !== B) return; const g = B.gaps.filter(x => x < 250).sort((a, b) => a - b), fps = 1000 / (pct(g, .5) || 33);
+    if (fps < 36) { benchEnd(false); capTold = true; toast('HELD AT 30 FPS', 'Your browser is saving battery: the test stopped', IS_MAC ? 'Turn off Low Power Mode (System Settings > Battery) and Chrome\'s Energy Saver (Settings > Performance), or plug in. Then test again.' : 'Turn off your browser\'s Energy Saver / efficiency mode (Settings > Performance) and Windows battery saver, or plug in. Then test again.', '🔋'); return; }
+    B.probe = 0; B.hz = 60; B.target = 1000 / 60; B.phase = 'search'; benchApply(B.cq, 'Best looks at 60 FPS');
+  }, 1200); }, 500);
 }
 function benchFinish() {
   const B = bench;
   if (!B.retry && B.target < 13 && B.step >= GLOW_OFF_STEP) {
-    // a high refresh screen only kept up by losing the glow: aim for a steady 60 FPS instead
-    Object.assign(B, { retry: true, cap60: true, target: 1000 / 60, step: -1, cfg: BENCH_TOP() });
-    return benchApply(B.cfg, 'Best looks at a steady 60 FPS');
+    // a high refresh screen only kept up by losing the glow: aim for a steady 60 FPS instead and keep the nicer picture
+    Object.assign(B, { retry: true, cap60: true, target: 1000 / 60, step: -1, cq: BENCH_TOP(), phase: 'search' });
+    return benchApply(B.cq, 'Best looks at a steady 60 FPS');
   }
   benchEnd(true);
 }
 function benchEnd(ok) {
   const B = bench; if (!B) return; bench = null;
-  B.extra.forEach(b => { b.remove(); const i = bots.indexOf(b); if (i >= 0) bots.splice(i, 1); });
-  document.body.classList.remove('benching'); $('bench').classList.remove('on');
+  document.body.classList.remove('benching'); benchQ.classList.remove('on'); setResScale(1);
   Object.assign(settings, B.saved);
   if (ok) {
-    QUALITY.custom = { ...B.cfg }; settings.customQ = { ...cqFrom('custom'), fps: Math.round(1000 / B.target) };
-    settings.quality = 'custom'; settings.autoRes = true; if (B.cap60) settings.fpsCap = '60';
+    settings.customQ = { ...B.cq, fps: Math.round(1000 / B.target), hz: B.hz, step: B.step, hold: true, tested: B.last ? Math.round(B.last.cpu / B.target * 100) : 0 };
+    settings.quality = 'custom'; settings.res = 'auto'; settings.autoRes = true; if (B.cap60) settings.fpsCap = '60';
   }
   if (settings.customQ) QUALITY.custom = buildCustom(settings.customQ); else delete QUALITY.custom;
   if (settings.quality === 'custom' && !settings.customQ) settings.quality = 'high';
   lastQuality = null; applySettings();
+  try { setupMenuScene(); } catch (e) { report('Loading map', e); }
   if (B.host && document.body.contains(B.host)) renderSettings(B.host);
-  if (ok) toast('GRAPHICS TEST', 'Custom settings ready', `Built for your ${CHIP || 'computer'} · aims for ${settings.customQ.fps} FPS`, '⚙'); else SND.click();
+  if (ok) toast('GRAPHICS TEST', `Custom settings ready: ${settings.customQ.fps} FPS`, `Built for your ${CHIP || 'computer'} in a busy fight, with room to spare. Hold FPS is on: if a fight is ever too much, it turns down one more notch.`, '⚙'); else SND.click();
 }
 const customNote = () => {
   const c = settings.customQ; if (!c) return '';
-  return (c.fps ? `Built by the graphics test for this ${CHIP || 'computer'} (aims for ${c.fps} FPS). ` : '') + 'Change anything below. The cost of each choice is shown next to it, so you can see what to turn down first.';
+  return (c.fps ? `Built by the graphics test for this ${CHIP || 'computer'}: holds ${c.fps} FPS in a busy fight with room to spare. ` : '') + 'Every part of the picture on its own. The meters show roughly how hard your setup works the graphics chip and the processor, next to the presets.';
 };
-// the Custom graphics editor: each row says roughly how much it costs, so it's easy to see what to turn down first
-function customRows(choice, onoff) {
-  const c = settings.customQ || {}, cost = t => `<p class="shelp">${t}</p>`, post = !!c.post;
-  return `<div class="bindgrp">Custom graphics</div>`
-    + `<div class="set"><span>Start from</span><div class="seg-btn">${[['potato', 'Potato'], ['low', 'Low'], ['medium', 'Medium'], ['high', 'High'], ['ultra', 'Ultra']].map(([k, n]) => `<button data-cqfrom="${k}">${n}</button>`).join('')}</div><span></span></div>`
-    + cost('Copies a preset into Custom, then change what you like.')
-    + choice('cq.res', 'Resolution', [[50, '50%'], [60, '60%'], [67, '67%'], [75, '75%'], [85, '85%'], [100, '100%']])
-    + cost('BIGGEST COST. How many of your screen\'s pixels are drawn. 67-75% with Sharpen on looks close to 100% for about half the work.')
-    + choice('cq.shadow', 'Shadows', [[0, 'Off'], [1024, 'Low'], [2048, 'Medium'], [4096, 'High']])
-    + cost('BIG COST. Shadows from the sun on the world, you and the bots. Low is soft and much cheaper than High.')
-    + onoff('cq.post', 'Post effects') + cost('MEDIUM COST. Colour grading, glow, edge smoothing, sun rays and ray tracing all need this on.')
-    + (post ? onoff('cq.bloom', 'Glow (bloom)') + choice('cq.samples', 'Edge smoothing', [[0, 'Off'], [2, '2x'], [4, '4x']]) + cost('Glow: small cost. Edge smoothing: medium cost at 4x, small at 2x.') : '')
-    + choice('cq.lite', 'Materials & effects', [[.35, 'Light'], [.7, 'Medium'], [1, 'Full']])
-    + cost('MEDIUM COST. Full: shiny clear-coated guns and robots, every spark, blood drop and dust mote. Light: simple surfaces and fewer particles. Medium: simple surfaces, most particles.')
-    + onoff('cq.relief', 'Surface bumps') + cost('SMALL COST. Bumpy brick, stone, wood and metal on the world.')
-    + choice('cq.scatter', 'Ground details', [[0, 'Off'], [.35, 'Some'], [.65, 'Lots'], [1, 'Max']]) + cost('SMALL COST. Pebbles, grass tufts and debris on the floor.')
-    + choice('cq.lod', 'Bot detail range', [[32, '32 m'], [50, '50 m'], [70, '70 m'], [90, '90 m'], [120, '120 m'], [200, '200 m']]) + cost('MEDIUM COST in big fights. Past this, bots are drawn as simple shapes.')
-    + choice('cq.edges', 'Outline range', [[40, '40 m'], [70, '70 m'], [110, '110 m'], [160, '160 m']]) + cost('SMALL COST. How far away buildings keep their ink outlines.')
-    + choice('cq.drops', 'Rain & snow', [[0, 'Off'], [1000, 'Light'], [2200, 'Medium'], [3800, 'Heavy'], [5600, 'Max']]) + cost('SMALL COST. How many raindrops, snowflakes or sand grains fall in bad weather.')
-    + choice('cq.clouds', 'Clouds', [[0, 'Off'], [8, 'Few'], [14, 'Some'], [22, 'Lots'], [32, 'Max']]) + cost('SMALL COST. Clouds drifting across the sky.')
-    + choice('cq.think', 'Far bot updates', [[2, 'Smooth'], [3, 'Reduced'], [4, 'Minimal']]) + cost('CPU. Bots far away and not fighting you update less often. Helps on older laptops with many bots.')
-    + choice('cq.hudHz', 'HUD updates', [[0, 'Every frame'], [30, '30 a second'], [20, '20 a second']]) + cost('CPU. Redrawing the HUD and minimap less often helps slow laptops.');
-}$('benchCancel').onclick = () => benchEnd(false);
+// ---------- Hold FPS ----------
+// A tested Custom setup knows the frame rate it was built for. If real play keeps falling short of it (a bigger map, a
+// hotter laptop, a heavier fight than the test), it turns the setup down one more notch (the test's next step) and says
+// what changed. Never while the browser is holding frames back for battery, and never more than once every 10 seconds.
+let holdT = 0, holdN = 0, holdBad = 0, holdQuiet = 0, holdDef = null, holdQ = null, holdWork = 0;
+function holdTick(gap) {
+  const c = settings.customQ, now = performance.now();
+  if (settings.quality !== 'custom' || !c?.fps || c.hold === false || state !== 'playing' || document.hidden || capTold || probe) { holdT = holdN = 0; return; }
+  if (world.def !== holdDef || lastQuality !== holdQ) { holdDef = world.def; holdQ = lastQuality; holdQuiet = now + 6000; holdBad = 0; } // after a load, shaders build for a moment
+  if (now < holdQuiet || gap > 250) { holdT = holdN = 0; return; }
+  holdT += gap; holdN++; holdWork += workMs; if (holdT < 1000) return;
+  const fps = holdN / holdT * 1000, cpu = holdWork / holdN, cap = +settings.fpsCap || macCap, aim = Math.min(c.fps, cap || c.fps); holdT = holdN = holdWork = 0;
+  holdBad = fps < aim * .9 ? holdBad + 1 : Math.max(0, holdBad - 2);
+  if (holdBad < 5) return;
+  holdBad = 0; holdQuiet = now + 10000;
+  // stuck at exactly 30 with an idle processor could be battery saving: check before turning anything down
+  if (fps > 28 && fps < 32.5 && cpu < 12) return probeStart(f => { if (f < 36) { capTold = true; toast('HELD AT 30 FPS', 'Your browser is saving battery', IS_MAC ? 'Turn off Low Power Mode (System Settings > Battery) and Chrome\'s Energy Saver (Settings > Performance), or plug in.' : 'Turn off your browser\'s Energy Saver / efficiency mode (Settings > Performance) and Windows battery saver, or plug in.', '🔋'); } else holdStep(fps); });
+  holdStep(fps);
+}
+function holdStep(fps) {
+  const c = settings.customQ, i = stepDown(c, c.step ?? -1);
+  if (i < 0) { c.hold = false; applySettings(); toast('HOLD FPS', `Can't go any lighter`, `Running at about ${Math.round(fps)} FPS on the lightest setup.`, '⚙'); return; }
+  c.step = i; QUALITY.custom = buildCustom(c); lastQuality = null; applySettings();
+  toast('GRAPHICS TURNED DOWN', `To hold ${c.fps} FPS (was ${Math.round(fps)})`, `Changed: ${BENCH_STEPS[i][0]}. Turn Hold FPS off in Settings > Graphics > Custom.`, '⚙');
+}
+// a quick check: draw at a third of the resolution for a second and see whether frames come faster
+let probe = null;
+function probeStart(cb) { if (probe) return; const now = performance.now(); probe = { from: now + 400, to: now + 1600, n: 0, k: getResScale(), cb }; setResScale(.35); }
+function probeTick(now) {
+  const P = probe; if (!P || now < P.from) return; P.n++;
+  if (now < P.to) return; probe = null; setResScale(P.k); P.cb(P.n / (now - P.from) * 1000);
+}
+// ---------- Custom graphics editor ----------
+// Each row has a cost tag (GPU = graphics chip, CPU = processor; more dots costs more). Two meters at the top add the
+// choices up into a rough load, with the presets marked on them, so you can see at a glance where your setup sits.
+// It's an estimate from how heavy each option is in this game, not a measurement: the live FPS beside it is the real thing.
+const CQ = [
+  ['Picture', [
+    ['res', 'Resolution', 'slider', 'How many of your screen\'s pixels are drawn. The biggest cost of all: 75% is about half the work of 100%. Keep Sharpen on below 100%.', 'gpu3'],
+    ['post', 'Post effects', 'onoff', 'Colour grading, glow, edge smoothing, motion blur, sun rays and ray tracing all need this.', 'gpu2'],
+    ['samples', 'Edge smoothing', [[0, 'Off'], [2, '2x'], [4, '4x']], 'Smooths jagged edges. 4x is sharpest and costs about twice 2x.', 'gpu2', c => c.post],
+    ['bloom', 'Glow', 'onoff', 'Bright things (muzzle flashes, neon, the sun) glow softly.', 'gpu1', c => c.post],
+  ]],
+  ['Lighting & shadows', [
+    ['shadow', 'Shadows', [[0, 'Off'], [1024, 'Low'], [2048, 'Medium'], [4096, 'High']], 'Shadows from the sun. Off is a big saving, but the world looks flatter.', 'gpu3'],
+    ['soft', 'Shadow edges', [[false, 'Sharp'], [true, 'Soft']], 'Soft edges look more natural and cost a little more.', 'gpu1', c => c.shadow],
+    ['shadowR', 'Shadow range', [[40, '40 m'], [70, '70 m'], [100, '100 m'], [140, '140 m']], 'How far from you things cast shadows. Longer ranges spread the same shadow detail thinner.', 'gpu1', c => c.shadow],
+    ['shadowEvery', 'Shadow updates', [[1, 'Every frame'], [2, 'Every other']], 'Every other frame halves the cost of shadows. Moving shadows can look a touch less smooth.', 'gpu2', c => c.shadow],
+    ['botShadow', 'Bot shadows', [[0, 'Off'], [18, '18 m'], [28, '28 m'], [40, '40 m'], [60, '60 m']], 'How far away bots still cast shadows. Each bot\'s shadow is drawn separately, so this matters in big fights.', 'cpu2', c => c.shadow],
+  ]],
+  ['Detail', [
+    ['lite', 'Materials & effects', [[.35, 'Light'], [.7, 'Medium'], [1, 'Full']], 'Full: shiny clear-coated guns and robots, every spark, blood drop and dust mote. Light: simple surfaces and fewer particles.', 'gpu2'],
+    ['lod', 'Bot detail range', [[32, '32 m'], [50, '50 m'], [70, '70 m'], [90, '90 m'], [120, '120 m'], [200, '200 m']], 'Past this, bots are drawn as simple shapes. Lower helps a lot in big fights.', 'cpu2'],
+    ['relief', 'Surface bumps', 'onoff', 'Bumpy brick, stone, wood and metal.', 'gpu1'],
+    ['scatter', 'Ground details', [[0, 'Off'], [.35, 'Some'], [.65, 'Lots'], [1, 'Max']], 'Pebbles, grass tufts and debris on the floor.', 'gpu1'],
+    ['edges', 'Outline range', [[40, '40 m'], [70, '70 m'], [110, '110 m'], [160, '160 m']], 'How far away buildings keep their ink outlines.', 'gpu1'],
+  ]],
+  ['Sky & weather', [
+    ['clouds', 'Clouds', [[0, 'Off'], [8, 'Few'], [14, 'Some'], [22, 'Lots'], [32, 'Max']], 'Clouds drifting across the sky.', 'gpu1'],
+    ['drops', 'Rain & snow', [[0, 'Off'], [1000, 'Light'], [2200, 'Medium'], [3800, 'Heavy'], [5600, 'Max']], 'How many raindrops, snowflakes or sand grains fall in bad weather.', 'gpu1'],
+  ]],
+  ['Processor', [
+    ['think', 'Far bot updates', [[2, 'Smooth'], [3, 'Reduced'], [4, 'Minimal']], 'Bots far away that aren\'t fighting you update less often.', 'cpu2'],
+    ['hudHz', 'HUD updates', [[0, 'Every frame'], [30, '30 a second'], [20, '20 a second']], 'Redrawing the HUD less often helps slow laptops.', 'cpu1'],
+    ['mm', 'Minimap updates', [[2, 'Smooth'], [3, 'Reduced'], [5, 'Minimal']], 'How often the minimap is redrawn.', 'cpu1'],
+  ]],
+];
+const CQ_KEYS = CQ.flatMap(([, rows]) => rows.map(r => r[0]));
+// rough load of a setup (High is about 100 on both meters)
+function cqLoad(c) {
+  const px = (c.res / 100) ** 2, post = c.post ? 1 : 0;
+  const shade = 1 + post * (.3 + (c.samples === 4 ? .5 : c.samples === 2 ? .22 : 0) + (c.bloom ? .1 : 0)) + (c.relief ? .1 : 0) + (c.lite >= 1 ? .22 : c.lite >= .7 ? .08 : 0) + (c.shadow ? (c.soft ? .14 : .07) : 0);
+  const sh = c.shadow ? ({ 1024: 7, 2048: 13, 4096: 26 }[c.shadow] || 13) * (c.shadowEvery === 1 ? 1 : .55) * (.75 + .25 * c.shadowR / 70) : 0;
+  const gpu = 52 * px * shade + sh + 6 * c.scatter + c.clouds / 32 * 4 + c.drops / 5600 * 4 + c.edges / 160 * 3;
+  const cpu = 34 + c.lod / 120 * 22 + (c.shadow ? 10 + (c.botShadow || 0) / 60 * 20 : 0) * (c.shadowEvery === 1 ? 1 : .6) + ({ 2: 16, 3: 10, 4: 7 }[c.think] || 16) + (c.hudHz ? c.hudHz / 6 : 9) + 6 / (c.mm || 2) + c.lite * 7 + c.edges / 160 * 4;
+  return { gpu, cpu };
+}
+const CQ_PRESETS = [['potato', 'P'], ['low', 'L'], ['medium', 'M'], ['high', 'H'], ['ultra', 'U']];
+function cqMeters(c) {
+  const L = cqLoad(c), P = CQ_PRESETS.map(([k, n]) => [n, cqLoad(cqFrom(k)), k]);
+  const meter = (label, key, tag) => {
+    const max = Math.max(L[key], ...P.map(p => p[1][key])) * 1.08, pct = v => (v / max * 100).toFixed(1);
+    const near = P.reduce((a, b) => Math.abs(b[1][key] - L[key]) < Math.abs(a[1][key] - L[key]) ? b : a);
+    const v = L[key] / P[3][1][key] * 100, col = v > 130 ? '#d9435e' : v > 95 ? '#e0a030' : '#2f8f5b';
+    return `<div class="cqm"><div class="cqm-h"><b>${label}</b><span class="cqtag ${tag}">${tag.slice(0, 3).toUpperCase()}</span><em>about like ${QN[near[2]]}</em></div>`
+      + `<div class="cqm-bar"><u style="width:${pct(L[key])}%;background:${col}"></u>${P.map(([n, l]) => `<i style="left:${pct(l[key])}%" title="${n}">${n}</i>`).join('')}</div></div>`;
+  };
+  return meter('Graphics chip', 'gpu', 'gpu') + meter('Processor', 'cpu', 'cpu');
+}
+const QN = { potato: 'Potato', low: 'Low', medium: 'Medium', high: 'High', ultra: 'Ultra' };
+const cqCode = c => 'PSG1-' + btoa(JSON.stringify(CQ_KEYS.map(k => typeof c[k] === 'boolean' ? +c[k] : c[k]))).replace(/=+$/, '');
+function cqParse(code) {
+  try {
+    const m = String(code).trim().match(/^PSG1-([A-Za-z0-9+/]+)$/); if (!m) return null;
+    const a = JSON.parse(atob(m[1])); if (!Array.isArray(a) || a.length !== CQ_KEYS.length) return null;
+    const out = { ...cqFrom('high') };
+    for (const [i, k] of CQ_KEYS.entries()) {
+      const row = CQ.flatMap(([, r]) => r).find(r => r[0] === k), v = a[i];
+      if (row[2] === 'onoff' || (Array.isArray(row[2]) && typeof row[2][0][0] === 'boolean')) out[k] = !!v;
+      else if (row[2] === 'slider') out[k] = Math.max(40, Math.min(100, Math.round(+v / 5) * 5)) || 100;
+      else { const ok = row[2].find(o => o[0] === +v); if (!ok) return null; out[k] = ok[0]; }
+    }
+    return out;
+  } catch (e) { return null; }
+}
+let fpsLive = 0;
+function customRows() {
+  const c = settings.customQ || {}, slots = settings.cqSlots || [];
+  const tag = t => `<span class="cqtag ${t}" title="${t.startsWith('gpu') ? 'Graphics chip' : 'Processor'} cost">${t.slice(0, 3).toUpperCase()} ${'●'.repeat(+t[3])}<b>${'●'.repeat(3 - t[3])}</b></span>`;
+  const row = ([k, label, opts, help, cost, show]) => {
+    if (show && !show(c)) return '';
+    const v = c[k], key = 'cq.' + k; let ctl;
+    if (opts === 'slider') ctl = `<input type="range" data-k="${key}" min="40" max="100" step="5" value="${v}"><output>${v}%</output>`;
+    else if (opts === 'onoff') ctl = `<div><button class="switch${v ? ' on' : ''}" data-k="${key}" data-v="${!v}" role="switch" aria-checked="${!!v}" aria-label="${label}"></button></div><span></span>`;
+    else ctl = `<div class="seg-btn">${opts.map(([o, n]) => `<button data-k="${key}" data-v="${o}" class="${String(v) === String(o) ? 'sel' : ''}">${n}</button>`).join('')}</div><span></span>`;
+    return `<div class="set cqrow"><span>${label}${tag(cost)}</span>${ctl}</div><p class="shelp">${help}</p>`;
+  };
+  return `<div class="cqhead"><div class="cqmeters">${cqMeters(c)}</div><div class="cqlive"><div><b id="cqFps">--</b><span>FPS now</span></div><button class="go ghost" data-peek>${ic('eye')}HOLD TO LOOK</button></div></div>`
+    + `<p class="shelp">${state === 'paused' ? 'Changes show straight away: hold the button to see the game behind this menu.' : 'The scene behind the menu shows your changes as you make them.'} The meters are an estimate; the FPS is real.</p>`
+    + (c.fps ? `<div class="set"><span>Hold ${c.fps} FPS</span><div><button class="switch${c.hold !== false ? ' on' : ''}" data-k="cq.hold" data-v="${c.hold === false}" role="switch" aria-checked="${c.hold !== false}" aria-label="Hold FPS"></button></div><span></span></div>`
+      + `<p class="shelp">From the graphics test. If real play keeps falling short of ${c.fps} FPS, it turns this setup down one notch at a time (never more than once every 10 seconds) and tells you what changed.${c.step >= 0 ? ` Last change: ${BENCH_STEPS[c.step][0]}.` : ''}</p>` : '')
+    + `<div class="set"><span>Start from</span><div class="seg-btn">${CQ_PRESETS.map(([k]) => `<button data-cqfrom="${k}">${QN[k]}</button>`).join('')}</div><span></span></div>`
+    + CQ.map(([name, rows]) => `<div class="bindgrp">${name}</div>` + rows.map(row).join('')).join('')
+    + `<div class="bindgrp">Save & share</div>`
+    + `<div class="set"><span>Saved setups</span><div class="cqslots">${[0, 1, 2].map(i => `<div class="cqslot"><b>${i + 1}</b><button data-cqslot="save:${i}">SAVE</button><button data-cqslot="load:${i}" ${slots[i] ? '' : 'disabled'} title="${slots[i] ? 'Load setup ' + (i + 1) : 'Empty'}">LOAD</button></div>`).join('')}</div><span></span></div>`
+    + `<p class="shelp">Keep up to three setups, for example one for plugged in and one for battery.</p>`
+    + `<div class="set"><span>Share code</span><div class="codebox"><input id="cqCode" value="${cqCode(c)}" readonly style="width:100%;text-transform:none"><button data-cq="copy">COPY</button></div><span></span></div>`
+    + `<div class="set"><span>Load code</span><div class="codebox"><input id="cqLoad" placeholder="PSG1-..." style="width:100%;text-transform:none"><button data-cq="load">LOAD</button></div><span class="cqmsg"></span></div>`;
+}
+$('benchCancel').onclick = () => benchEnd(false);
 addEventListener('keydown', e => { if (bench && e.code === 'Escape') { e.stopImmediatePropagation(); e.preventDefault(); benchEnd(false); } }, true);
 const QUALITY_NOTE = { potato: 'For old or 1 GB laptops. Low resolution, no shadows or effects, simpler bots, less blood, and the HUD, minimap and far bots update less often.', low: 'No post effects or glow, lower resolution, shorter shadow range. HUD and far bots update a bit less often.', medium: 'Glow, colour grading and light anti-aliasing.', high: 'Recommended. Sharp image, smooth edges, detailed bots out to 90 m.', ultra: 'Full resolution, the sharpest shadows and detailed bots out to 120 m. Needs a strong GPU.', superultra: 'For screenshots, not for playing: drawn bigger than your screen, 8K soft shadows, ray tracing at Max (light that bounces colour off walls, soft shadows in every corner, reflections, sun rays), the most ground detail and cloud shadows. Expect a very low frame rate.' };
 const HM_COLORS = ['#fffaf0', '#ffe14d', '#4fd1c5', '#ff4fd8', '#ff3b30'];
@@ -4057,8 +4249,8 @@ function renderSettings(host) {
     + onoff('killfeed', 'Kill feed') + onoff('toasts', 'Pop-ups') + `<p class="shelp">Achievement and unlock banners at the top of the screen.</p>`
     + onoff('dmgNums', 'Damage numbers') + onoff('hitmarkers', 'Hit markers') + swatches('hmColor', 'Hit marker colour', HM_COLORS) + onoff('fps', 'FPS counter');
   else if (setTab === 'graphics') body = choice('quality', 'Quality', [['potato', 'Potato'], ['low', 'Low'], ['medium', 'Medium'], ['high', 'High'], ['ultra', 'Ultra'], ['superultra', 'SUPER ULTRA'], ['custom', 'Custom']]) + `<p class="shelp">${settings.quality === 'custom' ? customNote() : QUALITY_NOTE[settings.quality]}</p>`
-    + (settings.quality === 'custom' ? customRows(choice, onoff) : '')
-    + `<div class="set"><span>Auto-tune</span><div><button class="go benchbtn" data-bench="1">${settings.customQ ? 'RE-TEST' : 'TEST'} THIS ${IS_MAC ? 'MAC' : 'COMPUTER'} &amp; BUILD CUSTOM</button></div><span></span></div><p class="shelp">${state === 'menu' ? 'Takes 15 to 60 seconds. It tries the settings one by one on the menu with extra bots, and keeps the best picture your screen can keep up with. Press Esc to stop.' : 'Quit to the main menu to run the test.'}</p>`
+    + (settings.quality === 'custom' ? customRows() : '')
+    + `<div class="set"><span>Auto-tune</span><div><button class="go benchbtn" data-bench="1">${settings.customQ ? 'RE-TEST' : 'TEST'} THIS ${IS_MAC ? 'MAC' : 'COMPUTER'} &amp; BUILD CUSTOM</button></div><span></span></div><p class="shelp">${state === 'menu' ? 'Takes about a minute. It walks through a busy town fight at eye height (22 bots, shots and explosions), tries the settings one by one at a little more than their real size, and keeps the best picture that holds your screen\'s frame rate with room to spare, checked twice. Press Esc to stop.' : 'Quit to the main menu to run the test.'}</p>`
     + choice('res', 'Resolution', [['auto', 'Preset'], [50, '50%'], [67, '67%'], [75, '75%'], [85, '85%'], [100, '100%']]) + `<p class="shelp">How much of your screen's real resolution the game draws. 100% is pin-sharp but heaviest. Now drawing at ${renderPct()}%.</p>`
     + choice('sharpen', 'Sharpen', [[0, 'Off'], [0.2, 'Low'], [0.35, 'Medium'], [0.6, 'High']]) + `<p class="shelp">Crisps up the picture. Almost free. Not used on Potato or Low.</p>`
     + onoff('autoRes', 'Auto resolution') + `<p class="shelp">Lowers the resolution a little (never below 75%) when the game gets slow, so it stays smooth.</p>`
@@ -4108,7 +4300,7 @@ function renderSettings(host) {
     host.querySelectorAll('.sgrp').forEach(g => {
       let n = 0;
       g.querySelectorAll('.set').forEach(r => { const t = r.textContent.toLowerCase(), ok = words.every(w => t.includes(w)); r.style.display = ok ? '' : 'none'; if (ok) n++; });
-      g.querySelectorAll('.gnote, .shelp, .setfoot, .xhed, .bindgrp:not(:first-child), [data-bindreset]').forEach(el => { el.style.display = 'none'; });
+      g.querySelectorAll('.gnote, .shelp, .setfoot, .xhed, .cqhead, .bindgrp:not(:first-child), [data-bindreset]').forEach(el => { el.style.display = 'none'; });
       g.style.display = n ? '' : 'none'; hits += n;
     });
     host.querySelector('.snone').style.display = hits ? 'none' : '';
@@ -4119,8 +4311,22 @@ function renderSettings(host) {
     sq.oninput = () => { setQ = sq.value.trim() ? sq.value : ''; renderSettings(host); const n = host.querySelector('#setSearch'); n.focus(); n.setSelectionRange(n.value.length, n.value.length); };
     sq.onkeydown = e => { e.stopPropagation(); if (e.key === 'Escape' && sq.value) { e.preventDefault(); setQ = ''; renderSettings(host); host.querySelector('#setSearch').focus(); } };
   }
-  host.querySelectorAll('input[type=range]').forEach(r => { stop(r); r.oninput = () => { putS(r.dataset.k, +r.value); r.nextElementSibling.textContent = FMT[r.dataset.k](r.value); applySettings(); refreshPreview(); }; });
+  host.querySelectorAll('input[type=range][data-k^="cq."]').forEach(r => { stop(r); r.oninput = () => { r.nextElementSibling.textContent = FMT[r.dataset.k](r.value); }; r.onchange = () => { putS(r.dataset.k, +r.value); applySettings(); renderSettings(host); }; });
+  host.querySelectorAll('input[type=range]:not([data-k^="cq."])').forEach(r => { stop(r); r.oninput = () => { putS(r.dataset.k, +r.value); r.nextElementSibling.textContent = FMT[r.dataset.k](r.value); applySettings(); refreshPreview(); }; });
   host.querySelectorAll('button[data-cqfrom]').forEach(b => { stop(b); b.onclick = () => { settings.customQ = cqFrom(b.dataset.cqfrom); QUALITY.custom = buildCustom(settings.customQ); settings.quality = 'custom'; lastQuality = null; applySettings(); SND.ui(); renderSettings(host); }; });
+  host.querySelectorAll('[data-cqslot]').forEach(b => { stop(b); b.onclick = () => {
+    const [act, i] = b.dataset.cqslot.split(':'); settings.cqSlots = settings.cqSlots || [];
+    if (act === 'save') { settings.cqSlots[i] = { ...settings.customQ }; applySettings(); SND.ui(); toast('CUSTOM GRAPHICS', `Saved as setup ${+i + 1}`, '', '⚙'); }
+    else if (settings.cqSlots[i]) { settings.customQ = { ...cqFrom('high'), ...settings.cqSlots[i] }; QUALITY.custom = buildCustom(settings.customQ); settings.quality = 'custom'; lastQuality = null; applySettings(); SND.ui(); }
+    renderSettings(host); }; });
+  host.querySelectorAll('[data-cq]').forEach(b => { stop(b); b.onclick = () => {
+    const msg = host.querySelector('.cqmsg');
+    if (b.dataset.cq === 'copy') { const v = host.querySelector('#cqCode').value; navigator.clipboard?.writeText(v).then(() => { msg.textContent = 'Copied!'; }, () => { msg.textContent = 'Select and copy it'; }); return; }
+    const c = cqParse(host.querySelector('#cqLoad').value); if (!c) { msg.textContent = 'Invalid code'; SND.deny(); return; }
+    settings.customQ = c; QUALITY.custom = buildCustom(c); settings.quality = 'custom'; lastQuality = null; applySettings(); SND.code(); renderSettings(host); }; });
+  host.querySelectorAll('input#cqLoad, input#cqCode').forEach(stop);
+  host.querySelectorAll('[data-peek]').forEach(b => { stop(b); const off = () => document.body.classList.remove('peek'); b.onpointerdown = e => { e.preventDefault(); document.body.classList.add('peek'); }; b.onpointerup = b.onpointerleave = b.onpointercancel = off; });
+  const cf = host.querySelector('#cqFps'); if (cf) { const tick = () => { if (!document.body.contains(cf)) return; cf.textContent = state === 'paused' && !document.body.classList.contains('peek') ? 'paused' : fpsLive ? Math.round(fpsLive) : '--'; setTimeout(tick, 400); }; tick(); }
   host.querySelectorAll('button[data-v]').forEach(b => { stop(b); b.onclick = () => { const v = b.dataset.v; putS(b.dataset.k, v === 'true' ? true : v === 'false' ? false : v); applySettings(); SND.ui(); renderSettings(host); }; });
   host.querySelectorAll('input[data-color]').forEach(i => { stop(i); i.oninput = () => { putS(i.dataset.color, i.value); applySettings(); refreshPreview(); }; i.onchange = () => renderSettings(host); });
   host.querySelectorAll('[data-bind]').forEach(b => { stop(b); b.onclick = () => startRebind(b, host); });
@@ -4306,7 +4512,7 @@ document.addEventListener('fullscreenchange', fsLabel); document.addEventListene
 if (!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen)) { $('fsBtn').hidden = true; $('pauseFs').hidden = true; }
 fsLabel(); menuTitle();
 // ---------- update notes: What's new on Play, the Updates page, and a box after each update ----------
-// CHANGELOG.md is the one place update notes are written (updates_v0.99.13.js reads it). The game fetches it fresh when it
+// CHANGELOG.md is the one place update notes are written (updates_v0.99.14.js reads it). The game fetches it fresh when it
 // starts (the saved copy when offline), so a release shows its notes with no extra step. A problem with the notes can
 // only hide them: everything here is wrapped so it can never break the menu.
 const upd = { list: null, loading: false, seen: null, want: false, box: null, timer: 0 };
@@ -4531,8 +4737,9 @@ const pvpLive = () => pvp && !!coop && NET.net.on && !training;
 const pvpRate = new Map();
 // a ray against a player standing at pos (feet): a head sphere and three body spheres, shorter when crouched
 function rayPlayer(o, dir, pos, c) {
-  const k = 1 - .35 * c; let best = null;
-  for (const [y, r, head] of [[1.6 * k, .25, true], [1.22 * k, .36, false], [.85 * k, .36, false], [.45, .3, false]]) {
+  // crouching lowers the body exactly as the avatar does (its hips drop by .9 * (1 - cos(.95 * c)), scaled by .9)
+  const dy = .81 * (1 - Math.cos(.95 * c)); let best = null;
+  for (const [y, r, head] of [[1.6 - dy, .25, true], [1.22 - dy, .36, false], [Math.max(.6, .85 - dy), .36, false], [.45 - dy * .3, .3, false]]) {
     const cx = pos.x - o.x, cy = pos.y + y - o.y, cz = pos.z - o.z, t = cx * dir.x + cy * dir.y + cz * dir.z;
     if (t < .4) continue;
     const d2 = cx * cx + cy * cy + cz * cz - t * t; if (d2 > r * r) continue;
@@ -5348,7 +5555,7 @@ let menuT = 0, loopErr = false, fpsT0 = 0, fpsLast = 0, fpsTimes = [], mmTick = 
 let arT = 0, arN = 0, arGood = 0;
 function autoRes(dt) {
   if (!settings.autoRes || (QUALITY[quality.level] || {}).noAuto || (+settings.fpsCap && +settings.fpsCap < 60)) { if (getResScale() !== 1) setResScale(1); return; }
-  arT += dt; arN++; if (arT < 1) return;
+  if (probe) return; arT += dt; arN++; if (arT < 1) return;
   const avg = arT / arN, k = getResScale(); arT = arN = 0;
   if (avg > 1 / 50 && k > .75) { setResScale(Math.max(.75, k - .05)); arGood = 0; } // small steps and never below 75%, so it can't turn blurry
   else if (avg < 1 / 58 && k < 1 && ++arGood >= 2) { setResScale(Math.min(1, k + .05)); arGood = 0; }
@@ -5383,12 +5590,21 @@ function updateTorch() {
 }
 const _tdir = new V3();
 // ProMotion (120 Hz) MacBook Pros: if the game can't hold 120 it jumps between 120 and 60, which feels like lag.
-// On "Monitor" frame rate, a Mac that keeps missing frames locks to a steady 60 for the rest of the session.
-let macCap = 0, macGap = 8.3, macMin = 99, macT = 0;
+// On "Monitor" frame rate, a Mac that keeps missing frames for a few seconds locks to a steady 60. The lock used to last
+// the whole session, so one slow moment (a map loading, a big fight on Ultra) held every preset at 60 afterwards. Now it
+// starts over when you change graphics or a map loads, ignores the first seconds after a load, and lets go by itself
+// when the game has plenty of room again.
+let macCap = 0, macGap = 8.3, macMin = 99, macT = 0, macQuiet = 0, macHold = 0, macWork = 0, macDef = null, macQ = null;
+function macReset(quiet = 4) { macCap = 0; macGap = 8.3; macMin = 99; macT = 0; macHold = 0; macQuiet = performance.now() + quiet * 1000; }
 function macPace(gap) {
-  if (gap > 50) return; // tab switch or a one-off hitch
+  if (gap > 50 || performance.now() < macQuiet) return; // tab switch, a one-off hitch, or just after a load
   macMin = Math.min(macMin, gap); macGap = lerp(macGap, gap, .03);
-  if (macMin < 9.5 && macGap > 10.4) { if ((macT += gap / 1000) > 2) macCap = 60; } else macT = 0;
+  if (macMin < 9.5 && macGap > 10.4) { if ((macT += gap / 1000) > 3) { macCap = 60; macHold = 0; } } else macT = 0;
+}
+// while locked: if a frame only takes a third of the 120 Hz budget for ten seconds straight, try 120 again
+function macUnlock(dt) {
+  macWork = lerp(macWork, Math.max(workMs, gpuMs || 0), .05);
+  if (macWork < 2.8) { if ((macHold += dt) > 10) macReset(1); } else macHold = 0;
 }
 // ---------- performance readouts ----------
 // CPU: how long the game's own work takes each frame. GPU: how long the graphics chip spends drawing it (browsers that
@@ -5396,7 +5612,7 @@ function macPace(gap) {
 let workMs = 0, cpuTimes = [], gpuMs = 0, gpuQ = null, gpuX;
 const gl2 = renderer.getContext();
 function gpuBegin() {
-  if (!settings.fps || gpuQ) return;
+  if (!(settings.fps || bench) || gpuQ) return;
   if (gpuX === undefined) gpuX = gl2.getExtension('EXT_disjoint_timer_query_webgl2');
   if (!gpuX) return; gpuQ = gl2.createQuery(); gl2.beginQuery(gpuX.TIME_ELAPSED_EXT, gpuQ); gpuQ.open = true;
 }
@@ -5409,25 +5625,73 @@ function gpuEnd() {
     gl2.deleteQuery(gpuQ); gpuQ = null;
   }
 }
+// Macs (and Safari) have no GPU timer, so there the counter checks a fence instead: a marker put in after a frame's
+// drawing, looked at once at the start of each following frame (never waited on). If the graphics chip has already
+// passed it, it is keeping up; each frame it hasn't means the chip is that far behind. Only while the counter is on.
+let fence = null, fenceN = 0, fenceWait = 0, gpuBehind = 0; // gpuBehind: 0 keeping up, 1+ frames behind (smoothed)
+function fenceAfterDraw() {
+  if (!settings.fps || gpuX || fence || ++fenceN % 4) return;
+  fence = gl2.fenceSync(gl2.SYNC_GPU_COMMANDS_COMPLETE, 0); fenceWait = 0; if (fence) gl2.flush();
+}
+function fenceCheck() {
+  if (!fence) return;
+  if (gl2.getSyncParameter(fence, gl2.SYNC_STATUS) === gl2.SIGNALED || ++fenceWait > 8) { gpuBehind = lerp(gpuBehind, fenceWait, .25); gl2.deleteSync(fence); fence = null; }
+}
+// ---------- FPS counter (Settings > HUD) ----------
+// The number is real frames per second, not the game's clamped time step. "1% low" is the frame rate of the slowest
+// 1% of frames over the last five seconds: that's the stutter you feel even when the average looks fine. Underneath it
+// says what is holding the frame rate back right now (your screen, a cap, the processor or the graphics chip) and how
+// fast the game could go if that limit wasn't there, so you can tell whether a lower preset would help at all.
+const RATES = [30, 48, 50, 60, 72, 75, 90, 100, 120, 144, 165, 170, 180, 200, 240, 280, 360];
+let fpsWin = [], fpsHz = 0, fpsHzT = 0;
+function fpsTick() {
+  const now = performance.now(); if (fpsLast) { const g = now - fpsLast; fpsTimes.push(g); fpsWin.push(g); if (fpsWin.length > 1500) fpsWin.splice(0, fpsWin.length - 1500); } fpsLast = now; if (workMs) cpuTimes.push(workMs);
+  if (now - fpsT0 < 500 || fpsTimes.length < 5) return;
+  const span = now - fpsT0, n = fpsTimes.length, avg = fpsTimes.reduce((a, b) => a + b, 0) / n, fps = n / span * 1000; fpsT0 = now;
+  const recent = fpsWin.slice(-Math.min(fpsWin.length, Math.round(5000 / Math.max(1, avg)))).sort((a, b) => b - a);
+  const low = 1000 / recent[Math.floor(recent.length * .01)], worst = recent[0];
+  const mean = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0;
+  const cpu = mean(cpuTimes), lg = mean(logicT), dr = mean(drawT); cpuTimes = []; logicT = []; drawT = []; fpsTimes = [];
+  // the screen's refresh rate: the shortest steady gap between frames, snapped to a real rate (only when frames wait for the screen)
+  const vsync = !(settings.fpsCap === 'uncapped' && !IS_MAC);
+  if (vsync && recent.length > 30) { const p5 = recent[Math.floor(recent.length * .95)], hz = RATES.reduce((a, b) => Math.abs(1000 / b - p5) < Math.abs(1000 / a - p5) ? b : a); if (Math.abs(1000 / hz - p5) < 1000 / hz * .08 && (hz > fpsHz || now - fpsHzT > 10000)) { fpsHz = hz; fpsHzT = now; } }
+  const gpuSlow = gpuMs ? gpuMs > cpu * 1.1 : !gpuX && (gpuBehind > .6 || (capGpu && avg > 31));
+  const cap = +settings.fpsCap || macCap, busy = Math.max(cpu, gpuMs || (gpuSlow ? avg : 0)), could = busy > .5 ? Math.min(999, Math.round(1000 / busy)) : 999;
+  let lim, why, col;
+  if (capTold || (!capGpu && avg > 31 && avg < 35.5 && cpu < 14 && (!gpuMs || gpuMs < 20) && cap !== 30)) { lim = 'BATTERY SAVER: 30 FPS'; why = IS_MAC ? 'Low Power Mode or Chrome Energy Saver is on' : 'Your browser is saving battery'; col = '#ffb454'; }
+  else if (cap && fps > cap * .93) { lim = macCap ? 'HELD AT 60 (Mac)' : `FRAME CAP: ${cap}`; why = macCap ? `120 Hz was too uneven, so it locked to a steady 60. Could do ~${could}` : `Settings > Graphics > Frame rate. Could do ~${could}`; col = '#7ee2a8'; }
+  else if (fpsHz && fps > fpsHz * .93) { lim = `SCREEN: ${fpsHz} Hz`; why = `Your screen shows at most ${fpsHz} frames a second. The game could do ~${could}`; col = '#7ee2a8'; }
+  else if (gpuSlow) { lim = 'GRAPHICS CHIP'; why = 'Lower Resolution or Shadows, or a lower preset'; col = '#ff8a7a'; }
+  else { lim = 'PROCESSOR'; why = 'Fewer bots and effects help; a lower preset helps less'; col = '#ffb454'; }
+  const budget = 1000 / (cap && cap < (fpsHz || 999) ? cap : fpsHz || 60), seg = (v, c) => `<u style="width:${Math.min(100, v / budget * 100).toFixed(1)}%;background:${c}"></u>`;
+  const el = $('fps'); el.style.setProperty('--fc', fps < 30 ? '#ff8a7a' : fps < (fpsHz || 60) * .85 ? '#ffd166' : '#7ee2a8');
+  el.innerHTML = `<div class="fbig"><b>${Math.round(fps)}</b><i>FPS</i><em>1% low ${Math.round(low)}</em></div>`
+    + `<div class="fbar">${seg(lg, '#8fb8ff')}${seg(dr, '#c79bff')}${gpuMs ? seg(Math.max(0, gpuMs - cpu), '#ff9f80') : ''}</div>`
+    + `<div><span style="color:#8fb8ff">game ${lg.toFixed(1)}</span> · <span style="color:#c79bff">draw ${dr.toFixed(1)}</span> · ${gpuMs ? `<span style="color:#ff9f80">GPU ${gpuMs.toFixed(1)}</span>` : `<span style="color:#ff9f80">GPU ${gpuBehind > .6 ? 'behind' : 'keeps up'}</span>`} <span class="fdim">ms</span></div>`
+    + `<div class="fdim">frame ${avg.toFixed(1)} ms · worst ${worst.toFixed(0)} · ${drawCalls} draws · ${renderPct()}% res · ${settings.quality === 'superultra' ? 'Super Ultra' : settings.quality[0].toUpperCase() + settings.quality.slice(1)}</div>`
+    + `<div class="flim" style="color:${col}">${lim}<small>${why}</small></div>`;
+}
 // Battery savers (Chrome's Energy Saver, Edge's efficiency mode, a Mac's Low Power Mode, Windows battery saver) hold every
 // web page to 30 FPS, whatever the settings. If frames keep arriving exactly 33 ms apart while the game only needs a
 // fraction of that, it's the browser, not the game, so say so once.
-let capN = 0, capSeen = 0, capTold = false;
+let capN = 0, capSeen = 0, capTold = false, capGpu = false; // capGpu: a check showed it's the graphics chip, not battery saving
 function capWatch(gap) {
   if (capTold || state !== 'playing' || document.hidden || +settings.fpsCap === 30) return;
   if (gap > 31 && gap < 35.5 && workMs < 14) capN++; else if (gap < 28) capN = Math.max(0, capN - 3);
-  if (++capSeen > 240 && capN > 150) {
-    capTold = true;
-    toast('HELD AT 30 FPS', 'Your browser is saving battery', IS_MAC ? 'Turn off Low Power Mode (System Settings > Battery) and Chrome\'s Energy Saver (Settings > Performance), or plug in.' : 'Turn off your browser\'s Energy Saver / efficiency mode (Settings > Performance) and Windows battery saver, or plug in.', '🔋');
+  if (++capSeen > 240 && capN > 150 && !capGpu) {
+    capSeen = capN = 0; // frames held at 30 with little work: battery saving, or a graphics chip that's flat out? Check first.
+    return probeStart(f => { if (f >= 36) { capGpu = true; return; } capTold = true; toast('HELD AT 30 FPS', 'Your browser is saving battery', IS_MAC ? 'Turn off Low Power Mode (System Settings > Battery) and Chrome\'s Energy Saver (Settings > Performance), or plug in.' : 'Turn off your browser\'s Energy Saver / efficiency mode (Settings > Performance) and Windows battery saver, or plug in.', '🔋'); });
   }
   if (capSeen > 600) { capSeen = 0; capN = 0; }
 }
 function loop() {
   const cap = +settings.fpsCap || macCap, now = performance.now();
   if (cap && now - lastFrame < 1000 / cap - .6) { schedule(); return; }
-  if (lastFrame && IS_MAC && !+settings.fpsCap && !macCap && state === 'playing' && !document.hidden) macPace(now - lastFrame);
-  if (bench && lastFrame) bench.gaps.push(now - lastFrame);
-  if (lastFrame) capWatch(now - lastFrame);
+  if (IS_MAC && (world.def !== macDef || lastQuality !== macQ)) { macDef = world.def; macQ = lastQuality; macReset(5); } // a new map or new graphics: shaders build and frames are slow for a moment
+  if (lastFrame && IS_MAC && !+settings.fpsCap && state === 'playing' && !document.hidden) { if (!macCap) macPace(now - lastFrame); else macUnlock((now - lastFrame) / 1000); }
+  if (bench && lastFrame) bench.gaps.push(DEV && window.__bfake ? window.__bfake(bench.cq, bench) : now - lastFrame); // (__bfake: a pretend computer, for testing the test)
+  if (lastFrame && now - lastFrame < 250) fpsLive = fpsLive ? lerp(fpsLive, 1000 / (now - lastFrame), .04) : 1000 / (now - lastFrame);
+  if (lastFrame) { capWatch(now - lastFrame); holdTick(now - lastFrame); }
   lastFrame = now; schedule();
   try { frame(); } catch (e) { if (!loopErr) { loopErr = true; report('Game loop', e); } }
   workMs = performance.now() - now;
@@ -5435,7 +5699,9 @@ function loop() {
   try { netFrame(lastDt); } catch (e) { if (!mpErr) { mpErr = true; report("Multiplayer", e); } }
 }
 const _doorPts = [];
+let logicMs = 0, drawMs = 0, logicT = [], drawT = [];
 function frame() {
+  const fStart = performance.now();
   const raw = Math.max(Math.min(clock.getDelta(), .05), 1e-5);
   // hit-stop: a split-second near-freeze on kills so they land with a punch (solo only: in co-op the host's world can't pause for one player)
   let stopK = 1; if (hitStopT > 0) { hitStopT -= raw; if (state === 'playing' && !NET.net.peers.size && settings.shake) stopK = .08; }
@@ -5444,18 +5710,8 @@ function frame() {
   try { pollPad(dt); } catch (e) { }
   playState(state === 'playing');
   if (thumbQ.length) pumpThumbs();
-  // FPS counter from real frame times (not the clamped game step). "1% low" is the speed of the slowest frames,
-  // and "worst" is the longest frame: those are what you feel as stutter, even when the average is high.
-  if (settings.fps) {
-    const now = performance.now(); if (fpsLast) fpsTimes.push(now - fpsLast); fpsLast = now; if (workMs) cpuTimes.push(workMs);
-    if (now - fpsT0 > 1000 && fpsTimes.length > 5) {
-      const s = fpsTimes.slice().sort((a, b) => b - a), avg = fpsTimes.reduce((a, b) => a + b, 0) / fpsTimes.length;
-      const low = s.slice(0, Math.max(1, Math.round(s.length / 100))).reduce((a, b) => a + b, 0) / Math.max(1, Math.round(s.length / 100));
-      const cpu = cpuTimes.length ? cpuTimes.reduce((a, b) => a + b, 0) / cpuTimes.length : 0; cpuTimes = [];
-      const el = $('fps'); el.textContent = `${Math.round(1000 / avg)} FPS · 1% low ${Math.round(1000 / low)} · worst ${s[0].toFixed(1)} ms · CPU ${cpu.toFixed(1)} ms${gpuMs ? ` · GPU ${gpuMs.toFixed(1)} ms` : ''} · res ${renderPct()}% · ${drawCalls} draws`;
-      el.style.color = s[0] > avg * 3 && s[0] > 25 ? '#ff6b5e' : ''; fpsTimes = []; fpsT0 = now;
-    }
-  } else fpsLast = 0;
+  if (settings.fps) { fenceCheck(); fpsTick(); } else fpsLast = 0;
+  if (probe) probeTick(performance.now());
   const live = liveNow(), me = state === 'playing';
   if (live) {
     runTime += dt;
@@ -5497,15 +5753,17 @@ function frame() {
     if (fxSettings.lite < 1 && mmTick % 90 === 0) liteMats(scene, true); // new bots and pickups get the lighter surfaces too
     autoRes(dt);
   } else if (state === 'menu') {
-    menuT += dt * .07; const r = Math.min(world.size * .9, 62);
-    camera.position.set(Math.sin(menuT) * r, 30, Math.cos(menuT) * r); camera.lookAt(0, 0, 0);
-    camera.fov = 75; camera.updateProjectionMatrix();
+    if (!(bench && benchCam(dt))) { // the graphics test walks its own camera through the streets
+      menuT += dt * .07; const r = Math.min(world.size * .9, 62);
+      camera.position.set(Math.sin(menuT) * r, 30, Math.cos(menuT) * r); camera.lookAt(0, 0, 0);
+      camera.fov = 75; camera.updateProjectionMatrix();
+    }
     for (let i = bots.length - 1; i >= 0; i--) if (!bots[i].update(dt)) bots.splice(i, 1);
   }
   if (live || state === "menu") { const q = QUALITY[quality.level] || QUALITY.high; updateDebris(dt); updateMags(dt, scene, magFloor, insideSolid, (p, h) => at3(p, () => SND.magDrop(Math.min(1, h / 4)))); updateLOD(camera.position, world.night ? Math.min(q.lod, 44) : q.lod, quality.shadow && !world.night ? q.botShadow : 0); }
   if (live || state === 'menu') { _doorPts.length = 0; _doorPts.push(player.pos); for (const b of bots) if (b.alive && !b.t.fly && _doorPts.length < 40 && Math.abs(b.pos.x - player.pos.x) < 60 && Math.abs(b.pos.z - player.pos.z) < 60) _doorPts.push(b.pos); for (const m of mates) if (m.pos) _doorPts.push(m.pos); updateExtras(dt, _doorPts); }
   updateFx(dt); updateAtmos(dt); updatePads(performance.now() / 1000); updateWeatherFx(dt); updateImmersion(dt);
-  followShadow(state === "menu" ? { x: 0, z: 0 } : player.pos); setListener(camera);
+  followShadow(state === "menu" ? bench?.pos || { x: 0, z: 0 } : player.pos); setListener(camera);
   updateTorch(); updateEdges(camera.position);
   // music follows the fight: calm in menus and between waves, drums when spotted, full score for the boss
   musicLevel(state === 'menu' ? -1 : state === "playing" ? (breakT > 0 ? 0 : diff.rampage || bots.some(b => b.alive && b.t.boss) ? 3 : bots.some(b => b.alive && b.sees) ? 2 : 1) : 0);
@@ -5515,12 +5773,13 @@ function frame() {
   const frozen = !live && (state === 'paused' || state === 'mutate' || state === 'shop');
   if (frozen && frozenDrawn) return;
   frozenDrawn = frozen;
+  const rStart = performance.now(); logicMs = rStart - fStart;
   renderer.info.reset(); // count draws over the whole frame (scene, shadows, gun and effects), not just the last pass
   post.sunOn = world.night || world.nvg ? 0 : 1;
   gpuBegin();
   post.render(() => renderer.render(scene, camera), performance.now() / 1000,
-    view && state !== "menu" ? () => { renderer.clearDepth(); renderer.render(gunScene, gunCam); } : null, camera, frozen ? 12 : 0); // a still frame gets extra ray tracing passes so it's smooth at once
-  gpuEnd();
+    view && (state !== "menu" || bench?.pos) ? () => { renderer.clearDepth(); renderer.render(gunScene, gunCam); } : null, camera, frozen ? 12 : 0); // a still frame gets extra ray tracing passes so it's smooth at once
+  gpuEnd(); drawMs = performance.now() - rStart; fenceAfterDraw(); if (settings.fps) { logicT.push(logicMs); drawT.push(drawMs); }
   drawEsp(); shown.p.copy(camera.position); shown.q.copy(camera.quaternion); shown.ok = state === "playing"; // the view on screen right now: your next shot is checked against this
   drawCalls = renderer.info.render.calls;
 }

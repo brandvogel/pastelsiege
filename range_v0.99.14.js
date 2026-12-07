@@ -1,7 +1,7 @@
 // The shooting range: an outdoor range with a covered firing line, lanes, distance boards and a high backstop,
 // and four timed courses, each with its own leaderboard. Targets are not bots: shots are tested against them
 // directly (a flat face turned toward the firing line), so they are cheap and exact.
-import { THREE, scene, sparks, SND } from './world_v0.99.13.js';
+import { THREE, scene, sparks, SND } from './world_v0.99.14.js';
 
 export const COURSES = [
   { id: 'speed', name: 'Speed', gun: 'viper', icon: '⚡', blurb: '20 pop-up targets, one after another. Clear them all as fast as you can.', unit: 'time' },

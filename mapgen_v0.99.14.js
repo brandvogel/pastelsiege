@@ -12,6 +12,21 @@ export function makeBuilder(seed) {
     rock(x, z, w, d, h, color, y0 = 0) { B.box(x, z, w, d, h, color, y0, 'rock'); },
     slab(x, z, w, d, top, thick, color) { B.box(x, z, w, d, top, color, top - thick); },
     decor(x, y, z, w, h, d, color, shadow = true, kind = 'box') { decorList.push({ x, y, z, w, h, d, color, shadow, kind }); },
+    // an invisible collider: stops you and your bullets, but isn't drawn (it sits inside something round that is)
+    solid(x, z, w, d, h, y0 = 0) { if (w > 0 && d > 0 && h > y0) boxes.push({ x, z, w, d, h, color: 0, y0, hide: true }); },
+    // a round (or oval) collider from three boxes: an octagon whose corners touch the circle, so it hugs the shape
+    round(x, z, rx, rz, h, y0 = 0) {
+      B.solid(x, z, rx * 1.848, rz * .765, h, y0); B.solid(x, z, rx * .765, rz * 1.848, h, y0); B.solid(x, z, rx * 1.306, rz * 1.306, h, y0);
+    },
+    // a rock you can't walk or shoot through. Small ones are low enough to step up onto.
+    boulder(x, y, z, w, h, d, color, shadow = true) {
+      B.decor(x, y, z, w, h, d, color, shadow, 'ball');
+      const bot = y - h / 2, top = y + h / 2; if (top < .25) return;
+      if (top < .75) { const k = Math.sqrt(Math.max(0, 1 - ((.15 - y) / (h / 2)) ** 2)); if (k > .3) B.round(x, z, w / 2 * k * .95, d / 2 * k * .95, .3); return; }
+      // widest slice the player's body (feet to head) can touch
+      const y0 = Math.max(0, bot), yc = Math.min(Math.max(y, y0), 1.8), k = Math.sqrt(Math.max(0, 1 - ((yc - y) / (h / 2)) ** 2));
+      B.round(x, z, w / 2 * k * .96, d / 2 * k * .96, y + h / 2 * .75, y0);
+    },
     pad(x, z) { pads.push({ x, z, r: 1.1 }); },
     // things that break when shot: glass panes (one hit) and wooden crates and planks (a few)
     brk(x, z, w, d, h, color, kind = 'wood', y0 = 0) { if (w > 0 && d > 0 && h > y0) brks.push({ x, z, w, d, h, y0, color, kind }); },
@@ -122,7 +137,7 @@ function hideChests(B, seed) {
 }
 
 function buildFloor(B, T, S) {
-  const r = B.r, pal = T.pal, col = () => B.pick(pal), info = { roofs: [] };
+  const r = B.r, pal = T.pal, col = () => B.pick(pal), info = { roofs: [], S };
   const spawn = [0, S - 6], nearSpawn = (x, z, rad) => Math.hypot(x - spawn[0], z - spawn[1]) < rad;
   const weights = Object.entries(T.feats), total = weights.reduce((s, [, w]) => s + w, 0);
   const pickFeat = () => { let x = r() * total; for (const [k, w] of weights) { x -= w; if (x <= 0) return k; } return 'crates'; };
@@ -248,7 +263,11 @@ function rockGrid(B, x0, z0, n, m, cs, solid, top, ceil, color, r, tex = 'rock')
   for (let k = 0; k < n * 2; k++) {
     const side = Math.floor(r() * 4), a = r() * n * cs, R = 1.2 + r() * 1.8;
     const x = side < 2 ? x0 + a : side === 2 ? x0 - R * .3 : x0 + n * cs + R * .3, z = side >= 2 ? z0 + a : side === 0 ? z0 - R * .3 : z0 + m * cs + R * .3;
-    B.decor(x, R * .35, z, R * 2, R * 1.1, R * 1.8, color, true, 'ball');
+    // keep the way in clear: skip a boulder that would sit in front of an opening in the hill's edge
+    const L = side < 2 ? n : m, c0 = Math.max(0, Math.floor((a - R) / cs)), c1 = Math.min(L - 1, Math.floor((a + R) / cs)); let open = false;
+    for (let c = c0; c <= c1; c++) { const [i, j] = side === 0 ? [c, 0] : side === 1 ? [c, m - 1] : side === 2 ? [0, c] : [n - 1, c]; if (!solid[i]?.[j]) open = true; }
+    if (open) continue;
+    B.boulder(x, R * .35, z, R * 2, R * 1.1, R * 1.8, color);
   }
 }
 
@@ -308,7 +327,7 @@ const FEATS = {
   },
   // a cave: a rocky hill with winding passages carved through it, a big chamber in the middle, light shafts from
   // holes in the roof, glowing crystals and a camp fire. You can climb the outside and fight on top too.
-  cave(B, cx, cz, L, r, col) {
+  cave(B, cx, cz, L, r, col, info = {}) {
     const cs = 3, n = Math.max(4, Math.floor((L + 2) / cs)), x0 = cx - n * cs / 2, z0 = cz - n * cs / 2;
     if (!B.free(cx, cz, n * cs, n * cs, .5)) return;
     const solid = Array.from({ length: n }, () => Array(n).fill(1)), ceil = Array.from({ length: n }, () => Array(n).fill(3.3));
@@ -332,9 +351,11 @@ const FEATS = {
     rockGrid(B, x0, z0, n, n, cs, solid, top, ceil, rc, r);
     // the hill's top is lumpy: boulders to hide behind up there, and rough steps up one side
     for (let k = 0; k < 3; k++) B.rock(x0 + cs + r() * (n - 2) * cs, z0 + cs + r() * (n - 2) * cs, 1.5 + r() * 2, 1.5 + r() * 2, top + .8 + r() * .8, rc, top - .05);
-    const side = B.pick(['n', 's', 'e', 'w']), off = n * cs / 2 + Math.ceil(top / .45) * .7;
-    const q = -1.5 * cs, [sx, sz] = { n: [cx + q, cz + off], s: [cx + q, cz - off], e: [cx - off, cz + q], w: [cx + off, cz + q] }[side]; // beside the entrances, not in front of them
-    for (let i = 0, N = Math.ceil(top / .45), dx = { e: 1, w: -1 }[side] || 0, dz = { n: -1, s: 1 }[side] || 0; i < N; i++) { const o = i * .7 + .35; B.rock(sx + dx * o, sz + dz * o, dx ? .72 : 2.2, dz ? .72 : 2.2, Math.min(top, (i + 1) * .45), rc); }
+    const off = n * cs / 2 + Math.ceil(top / .34) * .62, q = -1.5 * cs, lim = (info.S ?? 1e9) - 1.5;
+    const at = sd => ({ n: [cx + q, cz + off], s: [cx + q, cz - off], e: [cx - off, cz + q], w: [cx + off, cz + q] })[sd]; // beside the entrances, not in front of them
+    let side = B.pick(['n', 's', 'e', 'w']); if (at(side).some(v => Math.abs(v) > lim)) side = ['n', 's', 'e', 'w'].find(sd => at(sd).every(v => Math.abs(v) < lim)) || side; // never out past the arena wall
+    const [sx, sz] = at(side);
+    for (let i = 0, N = Math.ceil(top / .34), dx = { e: 1, w: -1 }[side] || 0, dz = { n: -1, s: 1 }[side] || 0; i < N; i++) { const o = i * .62 + .31; B.rock(sx + dx * o, sz + dz * o, dx ? .64 : 2.2, dz ? .64 : 2.2, Math.min(top, (i + 1) * .34), rc); }
     // inside: glowing crystals, a camp fire in the chamber, rubble to take cover behind
     const cc = B.pick([0x9b8cff, 0x7bd8e0, 0xff9ecf, 0x8fe3a8]);
     for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) if (!solid[i][j] && r() < .35) {
@@ -369,8 +390,8 @@ const FEATS = {
     // portals: a frame around each end
     for (const e of [-1, 1]) { put(e * (len / 2 + .15), 0, .3, pw + .6, ph + .6, ph, metro ? 'concrete' : 'rock'); }
     // rough steps up the side, boulders on top
-    const N = Math.ceil(top / .45), so = tw / 2 + N * .7 - .35;
-    for (let i = 0; i < N; i++) { const o = so - i * .7; put(len / 2 - 2.5, -side * o, 2.2, .72, Math.min(top, (i + 1) * .45), 0, 'rock'); }
+    const N = Math.ceil(top / .34), so = tw / 2 + N * .62 - .31;
+    for (let i = 0; i < N; i++) { const o = so - i * .62; put(len / 2 - 2.5, -side * o, 2.2, .64, Math.min(top, (i + 1) * .34), 0, 'rock'); }
     for (let k = 0; k < 2; k++) put((r() - .5) * (len - 4), (r() - .5) * 3, 1.4 + r(), 1.4 + r(), top + .9, top - .05, 'rock');
     { const at = (a, o, y) => along ? [cx + a, y, cz + o, y ? 'ridge' : 'tunnel'] : [cx + o, y, cz + a, y ? 'ridge' : 'tunnel'], in_ = pw / 2 - .55;
       B.spot(at(len / 2 - 3, in_, 0), at(-len / 2 + 3, -in_, 0), at(len * .15, -in_, 0), at(-len / 2 + 1.2, side * (pw / 2 + sw / 2), top)); }
@@ -418,8 +439,8 @@ const FEATS = {
   dunes(B, cx, cz, L, r) {
     const w = L * (.6 + r() * .4), d = L * (.4 + r() * .3), c = B.pick([0xe8cf9a, 0xe3c58c, 0xedd6a6]);
     for (let s = 0; s < 4; s++) {
-      const k = 1 - s * .22, h = .45 * (s + 1);
-      B.box(cx + (r() - .5) * s, cz + (r() - .5) * s, w * k, d * k, h, c, h - .45);
+      const k = 1 - s * .22, h = .34 * (s + 1);   // each tier is low enough to walk up
+      B.box(cx + (r() - .5) * s, cz + (r() - .5) * s, w * k, d * k, h, c, h - .34);
     }
   },
   cacti(B, cx, cz, L, r) {
@@ -482,7 +503,7 @@ const FEATS = {
     B.box(cx, z0 + .12, w, .25, ph, c, h); B.box(x0 + .12, cz, .25, d, ph, c, h);
     B.box((x0 + sxp - 1.4) / 2, z1 - .12, sxp - 1.4 - x0, .25, ph, c, h); B.box((sxp + 1.4 + x1) / 2, z1 - .12, x1 - sxp - 1.4, .25, ph, c, h);
     B.box(x1 - .12, cz, .25, d, ph, c, h);
-    if (r() < .8) B.stairs(sxp, z1 + Math.ceil(h / .33) * .55, 'n', 2, h, 0x8d99a6);
+    if (r() < .8 && Math.abs(z1 + Math.ceil(h / .33) * .55) < (info.S ?? 1e9) - 1) B.stairs(sxp, z1 + Math.ceil(h / .33) * .55, 'n', 2, h, 0x8d99a6);
     // interior cover and roof clutter
     for (let k = 0; k < 2 + r() * 3; k++) { const x = cx + (r() - .5) * (w - 3), z = cz + (r() - .5) * (d - 3), bw = 1.2 + r(), bd = 1.2 + r(), bh = B.pick([1.1, 1.6]); if (r() < .5) B.brk(x, z, bw, bd, bh, C.wood, 'wood'); else B.box(x, z, bw, bd, bh, B.pick([C.wood, C.paper, C.sand])); }
     B.drain(x0 - .12, z1 + .12, h); if (w > 10) B.drain(x1 + .12, z0 - .12, h); // rain spouts at two corners
@@ -543,24 +564,27 @@ const FEATS = {
     const c = col();
     for (let k = 0; k < 3 + r() * 3; k++) {
       const x = cx + (r() - .5) * (L - 4), z = cz + (r() - .5) * (L - 4), len = 3 + r() * 6, h = 1.2 + r() * 3.2;
-      if (r() < .5) { B.box(x, z, len, .6, h, c); B.box(x + len / 2 - .3, z + len / 4, .6, len / 2, h * .7, c); }
+      const ax = r() < .5;
+      if (ax) { B.box(x, z, len, .6, h, c); B.box(x + len / 2 - .3, z + len / 4, .6, len / 2, h * .7, c); }
       else { B.box(x, z, .6, len, h, c); B.box(x + len / 4, z - len / 2 + .3, len / 2, .6, h * .6, c); }
-      if (r() < .5) B.box(x + 1.2, z + 1.2, 2.4, .6, h + .8, c, h - .2); // broken lintel
-      for (let q = 0; q < 3; q++) B.box(x + (r() - .5) * 4, z + (r() - .5) * 4, .5 + r() * .6, .5 + r() * .6, .3 + r() * .4, c);
+      if (r() < .5 && h > 2) { const o = (r() - .5) * (len - 2.4); ax ? B.box(x + o, z, 2.4, .7, h + .6, c, h) : B.box(x, z + o, .7, 2.4, h + .6, c, h); } // a fallen block lying on top
+      for (let q = 0; q < 3; q++) { const rx = x + (r() - .5) * 4, rz = z + (r() - .5) * 4, rw = .5 + r() * .6, rd = .5 + r() * .6, low = r() < .65;
+        if (B.free(rx, rz, rw, rd, .15)) B.box(rx, rz, rw, rd, low ? .16 + r() * .16 : .85 + r() * .35, c); }   // rubble: step over it, or crouch behind it
     }
     if (r() < .5) { B.box(cx, cz, .8, .8, 5, c); B.box(cx + 4, cz, .8, .8, 5, c); B.slab(cx + 2, cz, 5.4, 1.4, 5.6, .6, c); }
   },
   rocks(B, cx, cz, L, r, col) {
     for (let k = 0; k < 3 + r() * 4; k++) {
       const x = cx + (r() - .5) * L, z = cz + (r() - .5) * L, s = 2 + r() * 4, h = 1 + r() * 3; if (!B.free(x, z, s, s, 1.5)) continue;
-      const c = B.pick([0x8a7f72, 0xa39a8a, col()]); B.rock(x, z, s, s * (.6 + r() * .6), h, c); B.rock(x + s * .2, z - s * .1, s * .6, s * .5, h + 1 + r(), c, h - .1);
+      const c = B.pick([0x8a7f72, 0xa39a8a, col()]); B.rock(x, z, s, s * (.6 + r() * .6), h, c); B.rock(x + s * .2, z - s * .05, s * .6, s * .45, h + 1 + r(), c, h - .1);
     }
   },
   tanks(B, cx, cz, L, r, col) {
     for (let k = 0; k < 1 + r() * 2; k++) {
       const x = cx + (r() - .5) * (L - 8), z = cz + (r() - .5) * (L - 8), R = 2.2 + r() * 1.5, h = 4 + r() * 4; if (!B.free(x, z, R * 2, R * 2, 2)) continue;
-      const c = col(); B.box(x, z, R * 1.42, R * 1.42, h, c); B.decor(x, h / 2, z, R * 2, h, R * 2, c, true, 'cyl'); B.decor(x, h + .3, z, R * 1.6, .6, R * 1.6, C.steel, true, 'cyl');
-      B.stairs(x, z + R * .71 + Math.ceil(h / .33) * .55, 'n', 1.2, h, C.steel);
+      // the collider follows the round tank (a square box inside it let you walk half a metre into the side)
+      const c = col(); B.round(x, z, R, R, h); B.decor(x, h / 2, z, R * 2, h, R * 2, c, true, 'cyl'); B.decor(x, h + .15, z, R * 1.6, .3, R * 1.6, C.steel, true, 'cyl'); B.round(x, z, R * .8, R * .8, h + .3, h);
+      B.stairs(x, z + R * .97 + Math.ceil(h / .33) * .55, 'n', 1.2, h, C.steel);
     }
   },
   hedges(B, cx, cz, L) {
@@ -671,7 +695,7 @@ function furnish(B, room, role, r, trim) {
     B.decor(bx, y + .6, bz, fw - .1, .12, fd - .1, bc);
     const hd = { L: [-(fw / 2 - .1), 0], R: [fw / 2 - .1, 0], F: [0, fd / 2 - .1], K: [0, -(fd / 2 - .1)] }[side];
     B.decor(bx + hd[0] * .8, y + .72, bz + hd[1] * .8, side === 'L' || side === 'R' ? .35 : 1.2, .15, side === 'L' || side === 'R' ? 1.2 : .35, C.paper);
-    if (role === 'kids') { B.box(bx, bz, fw, fd, y + 1.75, C.wood, y + 1.55); B.decor(bx, y + 1.85, bz, fw - .1, .12, fd - .1, B.pick([C.coral, C.mustard])); // bunk
+    if (role === 'kids') { B.box(bx, bz, fw, fd, y + 1.75, C.wood, y + 1.55); for (const a of [-1, 1]) for (const b of [-1, 1]) B.decor(bx + a * (fw / 2 - .05), y + .9, bz + b * (fd / 2 - .05), .08, 1.5, .08, C.wood); B.decor(bx, y + 1.85, bz, fw - .1, .12, fd - .1, B.pick([C.coral, C.mustard])); // bunk
       for (let k = 0; k < 6; k++) B.decor(cx + (r() - .5) * W * .5, y + .12, cz + (r() - .5) * D * .5, .25, .25, .25, B.pick([C.coral, C.mustard, C.sky, C.sage]), false); }
     put(side, side === 'L' || side === 'F' ? 1 : 0, .5, .45, .55, C.wood);   // nightstand
     if (ext.length > 1) { const s2 = ext.find(e => e !== side); put(s2, .5, 1.6, .6, 2, C.wood, 0, 'planks'); }  // wardrobe
@@ -877,7 +901,7 @@ function river(B, S, info, T) {
     ax === 'x' ? B.decor(m, .03, at, seg + 1, .04, wd, 0x7cc4d6, false) : B.decor(at, .03, m, wd, .04, seg + 1, 0x7cc4d6, false);
     ax === 'x' ? B.decor(m, .02, at, seg + 1, .03, wd + 2.4, 0xbfae8a, false) : B.decor(at, .02, m, wd + 2.4, .03, seg + 1, 0xbfae8a, false);  // muddy banks
     for (let k = 0; k < 2; k++) if (r() < .6) { const s = r() < .5 ? -1 : 1, o = at + s * (wd / 2 + .4 + r()), p = m + (r() - .5) * seg, R2 = .6 + r() * .9;
-      ax === 'x' ? B.decor(p, R2 * .3, o, R2 * 2, R2, R2 * 1.6, 0x9c8f7e, true, 'ball') : B.decor(o, R2 * .3, p, R2 * 1.6, R2, R2 * 2, 0x9c8f7e, true, 'ball'); }
+      ax === 'x' ? B.boulder(p, R2 * .3, o, R2 * 2, R2, R2 * 1.6, 0x9c8f7e) : B.boulder(o, R2 * .3, p, R2 * 1.6, R2, R2 * 2, 0x9c8f7e); }
     if (r() < .5) { const o = at + (r() < .5 ? -1 : 1) * (wd / 2 + .2), p = m + (r() - .5) * seg; for (let k = 0; k < 4; k++) ax === 'x' ? B.decor(p + k * .3, .5, o, .06, 1, .06, 0x6f9f6a, false) : B.decor(o, .5, p + k * .3, .06, 1, .06, 0x6f9f6a, false); } // reeds
     if (Math.abs(q) % 40 < seg && Math.abs(q) > 4) {  // a bridge every 40m
       const bl = wd + 3; ax === 'x' ? B.box(m, at, 3, bl, .3, C.wood, 0, 'planks') : B.box(at, m, bl, 3, .3, C.wood, 0, 'planks');
@@ -1032,7 +1056,7 @@ function rockLayout(B, T, S, info, spawn) {
       if (r() < .05) B.decor(x + (r() - .5) * 2, .25, z + (r() - .5) * 2, .4, .5, .4, B.pick([0xc9f2a0, 0xa0e8f2]), false, 'ball'); // glowing mushroom
     } else if (canyon) {
       if (r() < .04) cactus(B, x + (r() - .5), z + (r() - .5), r);
-      if (r() < .05) B.decor(x, .25, z, 1.2 + r(), .6, 1 + r(), 0x9c8f7e, true, 'ball');
+      if (r() < .05) B.boulder(x, .25, z, 1.2 + r(), .6, 1 + r(), 0x9c8f7e);
       // natural arches over narrow passages
       const ns = solid[i - 1][j] && solid[i + 1][j], ew = solid[i][j - 1] && solid[i][j + 1];
       if ((ns || ew) && r() < .08) B.rock(x, z, ns ? cs * 3 : cs, ew ? cs * 3 : cs, 6.4 + r(), color, 5 + r());
@@ -1082,7 +1106,7 @@ Object.assign(FEATS, {
   pond(B, cx, cz, L, r) {
     const R = L / 2 * (.5 + r() * .3); if (!B.free(cx, cz, R * 2, R * 2, .5)) return;
     B.decor(cx, .03, cz, R * 2, .05, R * 1.6, 0x7cc4d6, false, 'cyl'); B.decor(cx, .02, cz, R * 2 + 1.5, .03, R * 1.6 + 1.5, 0xbfae8a, false, 'cyl');
-    for (let k = 0; k < 6; k++) { const a = k / 6 * 6.28 + r(), x = cx + Math.cos(a) * (R + .4), z = cz + Math.sin(a) * (R * .8 + .4); if (r() < .5) B.decor(x, .3, z, 1 + r(), .7, 1 + r(), 0x9c8f7e, true, 'ball'); else for (let m = 0; m < 4; m++) B.decor(x + m * .25, .5, z, .06, 1, .06, 0x6f9f6a, false); }
+    for (let k = 0; k < 6; k++) { const a = k / 6 * 6.28 + r(), x = cx + Math.cos(a) * (R + .4), z = cz + Math.sin(a) * (R * .8 + .4); if (r() < .5) B.boulder(x, .3, z, 1 + r(), .7, 1 + r(), 0x9c8f7e); else for (let m = 0; m < 4; m++) B.decor(x + m * .25, .5, z, .06, 1, .06, 0x6f9f6a, false); }
     for (let k = 0; k < 4; k++) B.decor(cx + (r() - .5) * R, .07, cz + (r() - .5) * R, .7, .04, .7, 0x6f9f6a, false, 'cyl');  // lily pads
     B.box(cx + R * .6, cz, 3, 1.2, .3, C.wood, 0, 'planks');   // a little jetty
   },
