@@ -4,8 +4,8 @@
 // The 3D world: a red and gold sky and haze, buildings recoloured in Soviet concrete and brick, propaganda posters on the
 // walls, red banners on tall buildings and gold stars on the ground. Music: a 1919 recording of the Internationale sung in
 // Russian (public domain: music/README.md). Remembered in this browser; nothing here touches saves or gameplay.
-import { THREE, scene, world, themeFx, setSky } from './world_v0.99.14.js';
-import { music, musicMute } from './audio_v0.99.14.js';
+import { THREE, scene, world, themeFx, setSky } from './world_v0.99.15.js';
+import { music, musicMute } from './audio_v0.99.15.js';
 const KEY = 'psTheme', RU_KEY = 'psThemeRu';
 
 // ---------- English: angry propaganda (kept short so buttons still fit) ----------

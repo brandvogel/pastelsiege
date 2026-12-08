@@ -369,8 +369,18 @@ export async function kick(name, minutes) {
 // ---------- the global leaderboard (signed-in players only) ----------
 // A finished run goes up through submit_score, which checks the numbers look possible and that you aren't sending
 // lots at once. Players can't write to the scores table directly. top_scores gives each player's best run.
-export const submitScore = s => call('/rest/v1/rpc/submit_score', { method: 'POST', auth: true, keepalive: true, body: { score_: s.score, floor_: s.floor, kills_: s.kills, secs_: s.secs, mode_: s.mode } });
-export async function topScores(mode) {
+// input_ ('pc' or 'touch') needs docs/mobile.sql; until that's run, runs go up the old way (without it)
+const noFn = e => e && (e.status === 404 || e.code === 'PGRST202');
+export async function submitScore(s) {
+  const body = { score_: s.score, floor_: s.floor, kills_: s.kills, secs_: s.secs, mode_: s.mode };
+  try { return await call('/rest/v1/rpc/submit_score', { method: 'POST', auth: true, keepalive: true, body: { ...body, input_: s.input || 'pc' } }); }
+  catch (e) { if (noFn(e) && s.input !== 'touch') return call('/rest/v1/rpc/submit_score', { method: 'POST', auth: true, keepalive: true, body }); throw e; } // phone runs wait for the phone board
+}
+export async function topScores(mode, input) {
+  if (input && input !== 'all') {
+    try { return { ready: true, rows: (await call('/rest/v1/rpc/top_scores_by', { method: 'POST', auth: true, body: { mode_: mode || 'all', input_: input } })) || [] }; }
+    catch (e) { if (noFn(e)) return { ready: true, rows: [], old: true }; throw new Error(nice(e)); }
+  }
   try { return { ready: true, rows: (await call('/rest/v1/rpc/top_scores', { method: 'POST', auth: true, body: { mode_: mode || 'all' } })) || [] }; }
   catch (e) { if (e.status === 404 || e.code === 'PGRST202' || e.code === '42P01') return { ready: false, rows: [] }; throw new Error(nice(e)); }
 }

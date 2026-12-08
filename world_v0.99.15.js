@@ -1,9 +1,9 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js';
-import { makeBuilder } from './mapgen_v0.99.14.js';
-import { Nav } from './nav_v0.99.14.js';
-import { SND, ac, sfx } from './audio_v0.99.14.js';
-import { makeEnv } from './gunkit_v0.99.14.js';
-import { surfaces, ground, normalFrom, RELIEF } from './textures_v0.99.14.js';
+import { makeBuilder } from './mapgen_v0.99.15.js';
+import { Nav } from './nav_v0.99.15.js';
+import { SND, ac, sfx } from './audio_v0.99.15.js';
+import { makeEnv } from './gunkit_v0.99.15.js';
+import { surfaces, ground, normalFrom, RELIEF } from './textures_v0.99.15.js';
 export { THREE, SND, ac, sfx };
 
 export const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -49,7 +49,7 @@ export const camera = new THREE.PerspectiveCamera(75, innerWidth / innerHeight, 
 camera.rotation.order = 'YXZ'; scene.add(camera);
 scene.environment = makeEnv(THREE, renderer); scene.environmentIntensity = .5; // soft reflections and bounce light
 // daylight: the sun does more of the work and the sky fill a little less, so shapes and surface relief read clearly
-// v0.99.14: a cooler sky light from above and a warm bounce off the ground (tinted by each map's own floor), with a
+// v0.99.15: a cooler sky light from above and a warm bounce off the ground (tinted by each map's own floor), with a
 // warmer, slightly lower sun: lit faces glow, shade turns a soft blue, and everything gets longer, clearer shadows
 const DAY = { hemi: .95, sun: 3.15, fill: .42, sky: 0xdce8ff, ground: 0xc9b79c };
 const hemi = new THREE.HemisphereLight(DAY.sky, DAY.ground, DAY.hemi); scene.add(hemi);
@@ -247,7 +247,7 @@ function near(minX, minZ, maxX, maxZ, out) {
 export function collidersNear(x, z, r) { return near(x - r, z - r, x + r, z + r, []); }
 
 // ---------- jump pads: a raised launch pad with glowing rings that rise ----------
-// v0.99.14: every pad on the map shares one mesh per material (and the rising rings are one instanced mesh per ring),
+// v0.99.15: every pad on the map shares one mesh per material (and the rising rings are one instanced mesh per ring),
 // so 16 pads cost 6 draw calls instead of 160. The rings rise in step on every pad, so their fade is one shared value.
 const padMetal = new THREE.MeshPhysicalMaterial({ color: 0x3d405b, roughness: .35, metalness: .6, clearcoat: .6 });
 const padRim = new THREE.MeshPhysicalMaterial({ color: 0xf2cc8f, roughness: .4, metalness: .2, clearcoat: .8 });
@@ -293,7 +293,7 @@ const streamMat = new THREE.MeshBasicMaterial({ map: streamTex, color: 0xdce8f5,
 // small helper: a box geometry placed at (x, y, z), optionally turned about y, for merging
 const gbox = (w, h, d, x, y, z, ry = 0, rz = 0) => { const g = new THREE.BoxGeometry(w, h, d); if (rz) g.rotateZ(rz); if (ry) g.rotateY(ry); g.translate(x, y, z); return g; };
 const metalMat = new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: .35, metalness: .85 });
-// v0.99.14: every piece's colour is painted into its vertices, so all walls of one surface (brick, planks...) share one
+// v0.99.15: every piece's colour is painted into its vertices, so all walls of one surface (brick, planks...) share one
 // material and a whole chunk of the map draws in a handful of calls instead of one per colour. Breakable windows and
 // crates are merged in too: breaking one squashes its own corners to a point (nothing left to draw) instead of removing a mesh.
 const _tc = new THREE.Color();
@@ -319,6 +319,21 @@ function buildExtras(B, mat, themeId, put) {
       for (const geo of fr) put(trim, geo, cx, cz); // the frame stays when the pane breaks
       const pane = along ? new THREE.BoxGeometry(L - f * 2, hh - f * 2, .025) : new THREE.BoxGeometry(.025, hh - f * 2, L - f * 2);
       pane.translate(cx, cy, cz); add(glassMat, [pane], false);
+    } else if (b.kind === 'sand') { // a sandbag wall: rows of fat bags, each row offset like brickwork
+      const along = b.w >= b.d, L = along ? b.w : b.d, T = along ? b.d : b.w, rows = Math.max(2, Math.round(hh / .24)), rh = hh / rows, bags = [];
+      for (let r0 = 0; r0 < rows; r0++) { const n = Math.max(1, Math.round(L / .62)), bl = L / n, off = r0 % 2 ? bl / 2 : 0;
+        for (let i = 0; i < n + (off ? 1 : 0); i++) { let a = -L / 2 + off + bl * i - (off ? bl : 0), e2 = a + bl; a = Math.max(a, -L / 2); e2 = Math.min(e2, L / 2); if (e2 - a < .12) continue;
+          const g = new THREE.SphereGeometry(.5, 8, 5); g.scale((e2 - a) * .98, rh * 1.15, T * .95); const m2 = (a + e2) / 2; g.translate(along ? cx + m2 : cx, b.y0 + rh * (r0 + .5), along ? cz : cz + m2); bags.push(g); } }
+      add(mat(b.color, 'plaster'), bags);
+    } else if (b.kind === 'barrel') { // an oil drum: ribbed steel, a lid with a bung; red ones carry a warning band
+      const r0 = Math.min(b.w, b.d) / 2, body = new THREE.CylinderGeometry(r0, r0, hh, 16); body.translate(cx, cy, cz);
+      const ribs = [.25, .75].map(f => { const g = new THREE.TorusGeometry(r0 + .005, .025, 5, 16); g.rotateX(Math.PI / 2); g.translate(cx, b.y0 + hh * f, cz); return g; });
+      const lid = new THREE.CylinderGeometry(r0 * .96, r0 * .96, .03, 16); lid.translate(cx, b.h + .01, cz);
+      add({ m: metalMat, c: b.color }, [body]); add(trim, [...ribs, lid]);
+      if (b.color === 0xd6453d) { const band = new THREE.CylinderGeometry(r0 + .008, r0 + .008, .12, 16); band.translate(cx, cy, cz); add(mat(0xf2cc8f, 'plaster'), [band]); }
+    } else if (b.kind === 'stone') { // a low concrete block with chamfered edges and a few cracks
+      const g = gbox(b.w, hh, b.d, cx, cy, cz); add(mat(b.color, 'concrete'), [g]);
+      add(mat(0x2b2d42, 'concrete'), [gbox(b.w * .5, .02, .02, cx, cy + hh * .2, cz + b.d / 2 + .005, 0, .4), gbox(.02, hh * .4, .02, cx + b.w * .2, cy, cz - b.d / 2 - .005)], false);
     } else { // a proper crate: dark corner posts and edges, plank faces with gaps, a cross brace, metal corner brackets
       const w = b.w, d = b.d, f = .075, lite = [], dark = [], met = [], y0 = b.y0;
       for (const sx of [-1, 1]) for (const sz of [-1, 1]) { dark.push(gbox(f, hh, f, cx + sx * (w - f) / 2, cy, cz + sz * (d - f) / 2));
@@ -336,7 +351,8 @@ function buildExtras(B, mat, themeId, put) {
     const ct = glass ? Math.max(.2, Math.min(b.w, b.d)) : 0, gw = glass && b.w < b.d ? ct : b.w, gd = glass && b.d <= b.w ? ct : b.d; // glass collides across the wall's full depth
     const c = { minX: b.x - gw / 2, maxX: b.x + gw / 2, minZ: b.z - gd / 2, maxZ: b.z + gd / 2, h: b.h, y0: b.y0, _s: 0, glass,
       box: new THREE.Box3(new THREE.Vector3(b.x - gw / 2, b.y0, b.z - gd / 2), new THREE.Vector3(b.x + gw / 2, b.h, b.z + gd / 2)) };
-    const e = { i: breaks.length, c, parts, glass, hp: glass ? 1 : 60 + b.w * b.d * hh * 25, color: b.color, alive: true, mid: new THREE.Vector3(cx, cy, cz), size: Math.max(b.w, b.d, hh) };
+    const hp = glass ? 1 : b.kind === 'sand' ? 220 : b.kind === 'barrel' ? (b.color === 0xd6453d ? 45 : 140) : b.kind === 'stone' ? 160 + b.w * b.d * 30 : 60 + b.w * b.d * hh * 25;
+    const e = { i: breaks.length, c, parts, glass, kind: b.kind, hp, color: b.color, boom: b.kind === 'barrel' && b.color === 0xd6453d, alive: true, mid: new THREE.Vector3(cx, cy, cz), size: Math.max(b.w, b.d, hh) };
     c.brk = e; breaks.push(e); world.colliders.push(c); gridAdd(c);
   }
   for (const d of B.doors || []) {
@@ -372,7 +388,10 @@ function buildExtras(B, mat, themeId, put) {
 // a bullet, blast or melee hit on a breakable: glass goes in one hit, crates splinter apart once their health is gone
 export function hitBreakable(e, dmg, p, dir) {
   if (!e?.alive) return false;
-  if (!e.glass) { sparks(p, 0xc9a27a, 3, 2.5); if (Math.random() < .5) puff(p, .2, .5, 0xb5926a, .5); }
+  if (e.kind === 'sand') { puff(p, .25, .6, 0xd9c49a, .6); for (let i = 0; i < 6; i++) emit(P_DROP, { p: p.clone(), v: new V(rand(-1, 1), rand(0, 1.5), rand(-1, 1)).addScaledVector(dir || UP, -1.5), col: 0xd9c49a, s: rand(.4, .9), life: .9, g: 16, kind: 'spark', r: .02 }); }   // sand pours out of the hole
+  else if (e.kind === 'barrel') { sparks(p, 0xffd27a, 5, 3); if (e.boom && Math.random() < .5) puff(p, .25, .7, 0x5b5560, .6); }
+  else if (e.kind === 'stone') { sparks(p, 0xcfc9bf, 4, 3); puff(p, .22, .6, 0xcfc9bf, .55); }
+  else if (!e.glass) { sparks(p, 0xc9a27a, 3, 2.5); if (Math.random() < .5) puff(p, .2, .5, 0xb5926a, .5); }
   e.hp -= dmg; if (e.hp > 0) return false;
   breakIt(e, dir); return true;
 }
@@ -387,12 +406,18 @@ export function breakIt(e, dir, remote) {
   if (e.glass) { // a shower of glittering shards
     for (let i = 0; i < 26; i++) emit(P_DROP, { p: e.mid.clone().add(new V(rand(-.6, .6) * e.size * .5, rand(-.4, .4), rand(-.6, .6) * e.size * .5)), v: d.clone().multiplyScalar(rand(1, 4)).add(new V(rand(-1.5, 1.5), rand(-.5, 2), rand(-1.5, 1.5))), col: 0xd8f1fb, s: rand(.5, 1.2), life: 1.4, g: 16, kind: 'drop' });
     sparks(e.mid, 0xe8f7ff, 14, 3); SND.glass?.() ?? SND.shatter();
-  } else { // splinters, planks and dust
-    gibs(e.mid, d, 10, 0xb5734a, 4, 0x8a5a3c); puff(e.mid, .9, 1.2, 0xc9a27a, .7); puff(e.mid, .6, .9, 0xc9a27a, .6); SND.shatter();
-    world.nav = new Nav(world.size, world.colliders.filter(c => c.y0 < 2.3 && !c.glass && !c.door), world.size > 200 ? 1.5 : 1); world.nav.keepReachable(world.def.spawn[0], world.def.spawn[1]); // bots can walk through the gap now
+  } else {
+    if (e.kind === 'sand') { gibs(e.mid, d, 12, 0xc9b48a, 3, 0xc9b48a, true); for (let i = 0; i < 3; i++) puff(e.mid.clone().add(new V(rand(-.5, .5), rand(-.2, .3), rand(-.5, .5))), 1, 1.6, 0xd9c49a, .75); SND.shatter(); }
+    else if (e.kind === 'barrel') { gibs(e.mid, d, 8, e.color, 5, Math.random() < .5 ? e.color : 0x4a4e5a, true); sparks(e.mid, 0xffd27a, 18, 6); if (e.boom) onBreak.boom?.(e.mid.clone()); else { puff(e.mid, .7, 1, 0x5b5560, .6); SND.shatter(); } }
+    else if (e.kind === 'stone') { gibs(e.mid, d, 14, e.color, 4, e.color, true); for (let i = 0; i < 3; i++) puff(e.mid.clone().add(new V(rand(-.5, .5), rand(-.2, .3), rand(-.5, .5))), 1.1, 1.8, 0xcfc9bf, .8); SND.shatter(); }
+    else { gibs(e.mid, d, 10, 0xb5734a, 4, 0x8a5a3c, true); puff(e.mid, .9, 1.2, 0xc9a27a, .7); puff(e.mid, .6, .9, 0xc9a27a, .6); SND.shatter(); }   // splinters, planks and dust
+    renav();   // bots can walk through the gap now
   }
   if (!remote) onBreak.fn?.(e.i);
 }
+// rebuilding the bots' walking map takes a moment, so several things breaking at once (a blast) only rebuild it once
+let renavT = 0;
+function renav() { clearTimeout(renavT); renavT = setTimeout(() => { world.nav = new Nav(world.size, world.colliders.filter(c => c.y0 < 2.3 && !c.glass && !c.door), world.size > 200 ? 1.5 : 1); world.nav.keepReachable(world.def.spawn[0], world.def.spawn[1]); }, 150); }
 export function breakByIndex(i) { breakIt(breaks[i], null, true); }
 // everything breakable within r of p takes blast damage
 export function blastBreakables(p, r, dmg) { for (const e of breaks) if (e.alive && e.mid.distanceTo(p) < r + e.size * .5) hitBreakable(e, dmg * (e.glass ? 1 : 1.5), e.mid, e.mid.clone().sub(p)); }
@@ -412,6 +437,49 @@ export function updateExtras(dt, points) {
   const rainK = WXU.wxRain.value;
   streamMat.opacity = Math.min(.7, rainK * .6); for (const D of drains) D.st.visible = rainK > .02; // nothing to draw when it's dry streamTex.offset.y = (streamTex.offset.y - dt * 3.5) % 1;
   if (rainK > .1) for (const D of drains) if ((D.t -= dt) <= 0) { D.t = rand(.08, .2); splashAt(D.x, groundAt(D.x, D.z, .05, D.h, 60), D.z, 1.3); }
+}
+// Graffiti: on every map, one big wall near where you start gets "benis cool" sprayed across it. The wall is picked
+// from the map's own blocks (tall, long, nothing right in front of it), so it's the same wall every time on that map.
+let graffitiTex = null;
+function graffitiTexture() {
+  if (graffitiTex) return graffitiTex;
+  const c = document.createElement('canvas'); c.width = 1024; c.height = 320; const x = c.getContext('2d');
+  let seed = 11; const r = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  x.font = 'bold 190px "Arial Black", Impact, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineJoin = 'round';
+  x.save(); x.translate(512, 160); x.rotate(-.05);
+  x.shadowColor = 'rgba(255,90,170,.6)'; x.shadowBlur = 28; x.lineWidth = 34; x.strokeStyle = '#1b1b2a'; x.strokeText('benis cool', 0, 0);   // dark outline with a soft overspray
+  x.shadowBlur = 0; x.lineWidth = 12; x.strokeStyle = '#fffaf0'; x.strokeText('benis cool', 0, 0);
+  const gr = x.createLinearGradient(-420, 0, 420, 0); gr.addColorStop(0, '#ff5fa2'); gr.addColorStop(.5, '#ffd23f'); gr.addColorStop(1, '#3ec5ff');
+  x.fillStyle = gr; x.fillText('benis cool', 0, 0);
+  x.restore();
+  // paint drips running down from the letters, and a few stray speckles
+  for (let i = 0; i < 16; i++) { const dx = 120 + r() * 780, len = 30 + r() * 90, w = 4 + r() * 6; x.fillStyle = ['#ff5fa2', '#ffd23f', '#3ec5ff'][i % 3];
+    x.fillRect(dx, 205 + r() * 20, w, len); x.beginPath(); x.arc(dx + w / 2, 205 + r() * 20 + len, w * .75, 0, 7); x.fill(); }
+  for (let i = 0; i < 260; i++) { x.fillStyle = `rgba(255,95,162,${r() * .5})`; x.fillRect(60 + r() * 900, 40 + r() * 240, 2, 2); }
+  graffitiTex = new THREE.CanvasTexture(c); graffitiTex.colorSpace = THREE.SRGBColorSpace; graffitiTex.anisotropy = 8;
+  return graffitiTex;
+}
+function graffiti(boxes, def, group) {
+  const [sx, sz] = def.spawn, solid = boxes.filter(b => !b.hide && b.color !== undefined), inside = (x, y, z) => solid.some(b => (b.y0 || 0) <= y && b.h >= y && Math.abs(x - b.x) < b.w / 2 && Math.abs(z - b.z) < b.d / 2);
+  let best = null;
+  for (const b of solid) {
+    if ((b.y0 || 0) > .05 || b.h < 2.8 || b.tex === 'glass') continue;
+    for (const [nx, nz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const len = nx ? b.d : b.w; if (len < 5) continue;
+      const fx = b.x + nx * b.w / 2, fz = b.z + nz * b.d / 2, d = Math.hypot(fx - sx, fz - sz);
+      if (d < 7 || Math.abs(fx) > def.size + .5 || Math.abs(fz) > def.size + .5) continue;   // inside faces only (the arena's own walls count)
+      // the face must be open: nothing in front of it for a few metres, all along the middle of the wall
+      let open = true;
+      for (const k of [-.3, 0, .3]) for (const out of [.3, 1.5, 3]) { const px = fx + nx * out + (nz ? k * len : 0), pz = fz + nz * out + (nx ? k * len : 0); if (inside(px, 1.6, pz)) { open = false; break; } }
+      if (!open) continue;
+      const score = d - Math.min(len, 14) * 1.5; if (!best || score < best.score) best = { score, fx, fz, nx, nz, len, h: b.h };
+    }
+  }
+  world.graffiti = null; if (!best) return;
+  const w = Math.min(best.len * .85, 8), hgt = w * .3125, m = new THREE.Mesh(new THREE.PlaneGeometry(w, hgt),
+    new THREE.MeshStandardMaterial({ map: graffitiTex || graffitiTexture(), transparent: true, roughness: .8, polygonOffset: true, polygonOffsetFactor: -2, depthWrite: false }));
+  m.position.set(best.fx + best.nx * .03, Math.min(Math.max(1.7, hgt / 2 + .4), best.h - hgt / 2 - .1), best.fz + best.nz * .03);
+  m.rotation.y = Math.atan2(best.nx, best.nz); m.receiveShadow = true; m.raycast = () => {}; m.name = 'graffiti'; group.add(m); world.graffiti = { x: m.position.x, y: m.position.y, z: m.position.z, nx: best.nx, nz: best.nz, w };
 }
 export function loadMap(def) {
   if (mapGroup) { scene.remove(mapGroup); mapGroup.traverse(o => { o.geometry?.dispose(); }); }
@@ -463,7 +531,8 @@ export function loadMap(def) {
     put(d.kind === 'ball' ? leaf(d.color) : mat(d.color, d.kind === 'cyl' ? 'metal' : 'plaster'), geo, d.x, d.z, d.shadow);
   }
   buildExtras(B, mat, themeId, put);
-  for (const b of buckets.values()) { const m = b.mesh = new THREE.Mesh(mergeGeos(b.list), b.m); m.name = 'chunk'; m.castShadow = b.shadow; m.receiveShadow = true; m.raycast = () => {}; if (b.m.transparent) m.renderOrder = 2; mapGroup.add(m); blockChunks.push(m); }
+  graffiti(B.boxes, def, mapGroup);
+  for (const b of buckets.values()) { const m = b.mesh = new THREE.Mesh(mergeGeos(b.list), b.m); m.name = 'chunk'; m.castShadow = b.shadow; m.receiveShadow = true; m.raycast = () => {}; if (b.m.transparent) m.renderOrder = 2; mapGroup.add(m); m.geometry.computeBoundingBox(); blockChunks.push(m); farLook(m); }
   // outlines: one line mesh per chunk, only drawn near you (far away, thousands of 1-pixel lines blur into stripes)
   edgeChunks.length = 0;
   for (const e of edges.values()) { const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(e, 3)); g.computeBoundingSphere(); const l = new THREE.LineSegments(g, edgeMat); l.raycast = () => {}; mapGroup.add(l); edgeChunks.push(l); }
@@ -756,7 +825,7 @@ function ipool(geo, mat, max, shadow = false) {
   mesh.count = 0; mesh.frustumCulled = false; mesh.raycast = () => {}; mesh.castShadow = shadow; scene.add(mesh);
   return { mesh, max, list: [] };
 }
-const P_DROP = ipool(new THREE.IcosahedronGeometry(.035, 1), new THREE.MeshBasicMaterial({ color: 0xffffff }), 4200);
+const P_DROP = ipool(new THREE.IcosahedronGeometry(.035, 1), new THREE.MeshBasicMaterial({ color: 0xffffff }), 6000);
 const P_SPARK = ipool(new THREE.BoxGeometry(.07, .07, .07), new THREE.MeshBasicMaterial({ color: 0xffffff }), 700);
 const P_GIB = ipool(new THREE.DodecahedronGeometry(.1, 0), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .32, metalness: .05 }), 800, true);
 // Spent cases, lathed from real profiles and lying along x: a bottlenecked rifle case, a short pistol case and a
@@ -912,29 +981,30 @@ export function shell(pos, vel, color = 0xd4a73a, kind = 'rifle', yaw) {
 export function blood(p, dir, n, base = 0x9b1d1d) {
   const mode = fxSettings.blood;
   if (mode === 'off') { sparks(p, base, Math.min(n, 5), 3); return; }
-  const X = extreme(), d = dir.clone().normalize(), count = Math.round(n * (X ? 2.6 : 1) * gmul());
+  const X = extreme(), d = dir.clone().normalize(), count = Math.round(n * (X ? 3.4 : 1.5) * gmul());
   for (let i = 0; i < count; i++) {
-    const sp = rand(1.5, X ? 9 : 6), v = d.clone().multiplyScalar(sp).add(new V(rand(-1.8, 1.8), rand(.2, X ? 3.6 : 2.6), rand(-1.8, 1.8)));
+    const sp = rand(1.5, X ? 11 : 7), v = d.clone().multiplyScalar(sp).add(new V(rand(-2.2, 2.2), rand(.2, X ? 4.2 : 3), rand(-2.2, 2.2)));
     if (i % 4 === 0) v.multiplyScalar(-.45); // some splashes back toward you
-    emit(P_DROP, { p: p.clone(), v, col: bloodColor(base), s: rand(.6, X ? 2.2 : 1.5), life: 1.6, g: 16, kind: 'drop' });
+    emit(P_DROP, { p: p.clone(), v, col: bloodColor(base), s: rand(.7, X ? 2.6 : 1.8), life: 1.8, g: 16, kind: 'drop' });
   }
-  mist(p.clone(), bloodColor(base), .25 + (X ? .15 : 0), .4, .8);
+  mist(p.clone(), bloodColor(base), .32 + (X ? .22 : 0), .5, .85); if (X) mist(p.clone().addScaledVector(d, .35), bloodColor(base), .45, .6, .7);   // a puff of spray, and the exit mist behind
   if (mode === 'oil') { sparks(p, Math.random() < .5 ? 0xffd27a : 0x9fd4ff, Math.round(Math.min(n, 10) * (X ? 1.2 : .7)), 5); if (Math.random() < (X ? .55 : .3)) arc(p, .25 + n * .015); } // torn wiring
   // the wall behind gets painted
   const w = rayWall(p, d, X ? 5 : 3.5);
-  if (w) splat(w.point, w.normal, rand(.35, .7) * Math.min(X ? 2.4 : 1.6, .6 + n / 12) * (fxSettings.gore === 'bath' ? 1.4 : 1), bloodColor(base));
+  if (w) { splat(w.point, w.normal, rand(.45, .85) * Math.min(X ? 2.8 : 1.8, .7 + n / 10) * (fxSettings.gore === 'bath' ? 1.4 : 1), bloodColor(base)); if (X && n > 6) splat(w.point.clone().add(new V(rand(-.4, .4), rand(-.3, .3), rand(-.4, .4))), w.normal, rand(.2, .45), bloodColor(base)); }
   if (fxSettings.gore === 'bath' && fxSettings.lite === 1 && n > 4) { const f = rayWall(p, new V(rand(-.4, .4), -1, rand(-.4, .4)).normalize(), 3); if (f) splat(f.point, f.normal, rand(.3, .6), bloodColor(base)); }
 }
-export function pool(p, size, base) { splat(new V(p.x, .012, p.z), UP, size * (fxSettings.gore === 'bath' ? 2.3 : extreme() ? 1.7 : 1), bloodColor(base), 1.6); }
+export function pool(p, size, base) { splat(new V(p.x, .012, p.z), UP, size * (fxSettings.gore === 'bath' ? 2.6 : extreme() ? 2.1 : 1.3), bloodColor(base), 1.6); }
 // Chunks that fly, bounce, smear the ground and drip as they go.
-export function gibs(p, dir, n, base, force = 5, partCol) {
-  if (fxSettings.blood === 'off') return;
+// clean: debris from things (sand, stone, wood, metal), not bodies: their own colour, no blood trails or smears
+export function gibs(p, dir, n, base, force = 5, partCol, clean = false) {
+  if (fxSettings.blood === 'off' && !clean) return;
   n = Math.max(1, Math.round(n * gmul()));
   for (let i = 0; i < n; i++) {
     const v = dir.clone().multiplyScalar(force * rand(.3, 1.1)).add(new V(rand(-4, 4), rand(2.5, 8), rand(-4, 4)));
-    const s = rand(.6, 1.7), meat = Math.random() < .75;
+    const s = rand(.6, 1.7), meat = !clean && Math.random() < .75;
     emit(P_GIB, { p: p.clone().add(new V(rand(-.2, .2), rand(-.3, .3), rand(-.2, .2))), v, col: meat ? bloodColor(base) : (partCol ?? base), base, s, sx: rand(.7, 1.4), sy: rand(.6, 1.2), sz: rand(.7, 1.4),
-      life: rand(5, 7), g: 18, kind: "gib", r: .08 * s, spin: rand(6, 14), rx: rand(0, 6), trail: Math.random() < .8 });
+      life: rand(5, 7), g: 18, kind: "gib", r: .08 * s, spin: rand(6, 14), rx: rand(0, 6), trail: !clean && Math.random() < .8, smear: clean });
   }
 }
 // A jet of blood that keeps spraying for dur seconds, following obj if given (a headless body part, for example).
@@ -946,16 +1016,16 @@ export function fountain(p, base, dur = 1.2, obj = null, rate = 120) {
 export function goreBurst(p, dir, base, power = 1, partCol) {
   if (fxSettings.blood === 'off') return;
   const X = extreme(), d = dir.clone().setY(0).normalize();
-  const n = Math.max(1, Math.round((X ? 90 : 30) * power * gmul()));
+  const n = Math.max(1, Math.round((X ? 130 : 45) * power * gmul()));
   for (let i = 0; i < n; i++) {
     const a = rand(0, Math.PI * 2), out = new V(Math.cos(a), 0, Math.sin(a));
     const v = out.multiplyScalar(rand(1, X ? 9 : 5)).addScaledVector(d, rand(0, 6) * power).add(new V(0, rand(1, X ? 9 : 5), 0));
     emit(P_DROP, { p: p.clone(), v, col: bloodColor(base), s: rand(.8, X ? 2.8 : 1.6), life: 2, g: 16, kind: 'drop' });
   }
-  gibs(p, d, Math.round((X ? 14 : 4) * power), base, 6 * power, partCol);
+  gibs(p, d, Math.round((X ? 20 : 6) * power), base, 6 * power, partCol);
   for (let i = 0; i < (X ? 3 : 1); i++) mist(p.clone().add(new V(rand(-.3, .3), rand(-.2, .4), rand(-.3, .3))), bloodColor(base), .5 + power * .3, .6, .85);
   // paint every nearby wall
-  for (let i = 0; i < Math.round((X ? 7 : 2) * (fxSettings.gore === 'bath' ? 1.7 : 1) * fxSettings.lite + .4); i++) {
+  for (let i = 0; i < Math.round((X ? 10 : 3) * (fxSettings.gore === 'bath' ? 1.7 : 1) * fxSettings.lite + .4); i++) {
     const a = rand(0, Math.PI * 2), rd = new V(Math.cos(a), rand(-.6, .3), Math.sin(a)).addScaledVector(d, .8).normalize();
     const w = rayWall(p, rd, X ? 7 : 4);
     if (w) splat(w.point, w.normal, rand(.6, 1.4) * (X ? 1.4 : 1) * Math.max(.6, 1 - w.d / 9), bloodColor(base));
@@ -1370,7 +1440,18 @@ export function drip(p, base, v) {
 }
 // Show building outlines only within ~110 m (they fade with distance before that); called every frame.
 const edgeChunks = [];
+// Far away, buildings drop their surface bumps (the normal map): from that distance you can't see them, and they're
+// a good part of the cost of every wall pixel. Up close they come back. Same colours, same light, same shapes.
+const farMats = new Map(), _bx = new THREE.Vector3();
+function farLook(m) {
+  const near = m.material; if (!near.isMeshStandardMaterial || !reliefMats.has(near) || near.transparent) return;
+  let far = farMats.get(near); if (!far) { far = near.clone(); far.normalMap = null; far.userData = { ...near.userData, far: true }; weatherSurface(far); farMats.set(near, far); }
+  m.userData.near = near; m.userData.far = far;
+}
+const boxDist = (g, eye) => { const b = g.boundingBox; _bx.copy(eye).clamp(b.min, b.max); return Math.hypot(_bx.x - eye.x, _bx.z - eye.z); };
 export function updateEdges(eye) {
+  const farR = (QUALITY[quality.level] || {}).noAuto ? Infinity : 70;   // Super Ultra keeps full detail everywhere
+  for (const m of blockChunks) if (m.userData.far) { const d = boxDist(m.geometry, eye), far = m.material === m.userData.far; if (!far && d > farR + 6) m.material = m.userData.far; else if (far && d < farR) m.material = m.userData.near; }
   const far = world.night ? NIGHT_R : (QUALITY[quality.level] || QUALITY.high).edges || 110;
   for (const l of edgeChunks) { const c = l.geometry.boundingSphere.center, r = l.geometry.boundingSphere.radius, dx = c.x - eye.x, dz = c.z - eye.z; l.visible = Math.hypot(dx, dz) - r < far; }
   // night maps: only the blocks within the torch radius are drawn

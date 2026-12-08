@@ -52,7 +52,10 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) addEve
     Object.defineProperty(window, '__psGuard', { value: Object.freeze({ check: check, nat: Object.freeze(nat) }), writable: false, configurable: false, enumerable: false });
   })();
 </script>
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Pastel Siege</title>
 <meta name="description" content="Our edtech platform makes learning more engaging and personal, with interactive lessons and progress tracking for students and simple tools that help teachers support every learner.">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"Pastel Siege","url":"https://www.pastelsiege.com/","description":"Our edtech platform makes learning more engaging and personal, with interactive lessons and progress tracking for students and simple tools that help teachers support every learner.","genre":["Action game","Arcade game"],"gamePlatform":"Web browser","applicationCategory":"Game","operatingSystem":"Any","playMode":["SinglePlayer","CoOp"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
@@ -1235,7 +1238,7 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) addEve
   #rangebox b{display:block;font:800 30px var(--display);color:var(--ink);font-variant-numeric:tabular-nums}
   #rangebox span{font:800 10px var(--mono);letter-spacing:.14em;color:var(--coral)}
   .rgcard{max-width:520px}
-  .rgtabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:6px 0 10px}
+  .rgtabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:6px 0 10px}
   .rgtabs button{font:800 11px var(--mono);padding:8px 4px;border:2px solid var(--ink);border-radius:10px;background:var(--paper);color:var(--ink);cursor:pointer}
   .rgtabs button.sel{background:var(--mustard);box-shadow:2px 2px 0 var(--ink)}
   .rgblurb{font-size:13px;line-height:1.45;margin:0 0 10px}.rgblurb small{opacity:.8}
@@ -1343,6 +1346,76 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) addEve
   .acct.out b{font-size:14px;letter-spacing:.1em}
   .acct.out small{opacity:.7} .acct.out small::before{display:none}
   @media (max-width:700px){.acct small{display:none}.acct{max-width:160px}.go.tile{min-height:58px}}
+/* the final kill: black bars slide in, the HUD fades away; blood on the lens on top of everything */
+#hud::before,#hud::after{content:'';position:fixed;left:0;right:0;height:0;background:#0b0b10;z-index:40;transition:height .35s ease;pointer-events:none}
+#hud::before{top:0}#hud::after{bottom:0}
+#hud.killcam::before,#hud.killcam::after{height:11vh}
+#hud.killcam>*:not(#lensBlood){opacity:0;transition:opacity .25s}
+#lensBlood{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:45;opacity:0;filter:blur(1.2px)}
+/* ---------- touch controls (phones and tablets) ---------- */
+#touch{position:fixed;inset:0;z-index:40;pointer-events:none;display:none;--tb:var(--tbs,1);--to:var(--tbo,.55);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#touch.on.has-live{display:block}
+#touch .tb{position:absolute;pointer-events:auto;touch-action:none;border-radius:50%;width:calc(54px*var(--tb));height:calc(54px*var(--tb));padding:0;
+  background:rgba(30,26,46,calc(var(--to)*.9));border:2px solid rgba(255,250,240,calc(var(--to)*.9));color:rgba(255,250,240,calc(var(--to) + .3));
+  font-family:inherit;font-weight:700;font-size:calc(10px*var(--tb));line-height:1;letter-spacing:.04em;display:flex;align-items:center;justify-content:center;text-align:center;box-shadow:0 2px 10px rgba(0,0,0,.25)}
+#touch .tb.down{background:rgba(255,250,240,.75);color:#2a2340;transform:scale(.94)}
+#touch [data-tb=fire]{width:calc(96px*var(--tb));height:calc(96px*var(--tb));right:calc(84px*var(--tb));bottom:calc(84px*var(--tb));font-size:calc(14px*var(--tb));background:rgba(255,92,122,calc(var(--to)*.85));border-color:rgba(255,220,228,.9)}
+#touch [data-tb=aim]{width:calc(66px*var(--tb));height:calc(66px*var(--tb));right:calc(196px*var(--tb));bottom:calc(64px*var(--tb))}
+#touch [data-tb=jump]{width:calc(64px*var(--tb));height:calc(64px*var(--tb));right:calc(14px*var(--tb));bottom:calc(16px*var(--tb))}
+#touch [data-tb=crouch]{right:calc(96px*var(--tb));bottom:calc(12px*var(--tb))}
+#touch [data-tb=reload]{right:calc(200px*var(--tb));bottom:calc(142px*var(--tb))}
+#touch [data-tb=nade]{right:calc(150px*var(--tb));bottom:calc(196px*var(--tb))}
+#touch [data-tb=dash]{right:calc(14px*var(--tb));bottom:calc(96px*var(--tb))}
+#touch [data-tb=swap]{right:calc(78px*var(--tb));bottom:calc(196px*var(--tb))}
+#touch [data-tb=melee]{right:calc(14px*var(--tb));bottom:calc(166px*var(--tb));width:calc(46px*var(--tb));height:calc(46px*var(--tb));font-size:calc(9px*var(--tb))}
+#touch [data-tb=pause],#touch [data-tb=map],#touch [data-tb=shop]{top:10px;width:calc(42px*var(--tb));height:calc(42px*var(--tb));border-radius:12px;font-size:calc(9px*var(--tb))}
+#touch [data-tb=pause]{left:10px;font-size:calc(14px*var(--tb))}
+#touch [data-tb=shop]{left:calc(10px + 50px*var(--tb))}
+#touch [data-tb=map]{left:calc(10px + 100px*var(--tb))}
+#touch [data-tb=grapple],#touch [data-tb=scan],#touch [data-tb=gadget],#touch [data-tb=mutate],#touch [data-tb=next]{width:calc(46px*var(--tb));height:calc(46px*var(--tb));font-size:calc(8.5px*var(--tb));left:12px}
+#touch [data-tb=grapple]{top:calc(64px*var(--tb))}
+#touch [data-tb=scan]{top:calc(116px*var(--tb))}
+#touch [data-tb=gadget]{top:calc(168px*var(--tb));display:none}
+#touch [data-tb=mutate]{left:calc(64px*var(--tb));top:calc(64px*var(--tb));display:none;background:rgba(160,110,255,.7)}
+#touch [data-tb=next]{left:auto;right:calc(50% - 40px);top:calc(70px*var(--tb));width:80px;border-radius:14px;display:none;background:rgba(80,200,140,.75)}
+#touch.has-gadget [data-tb=gadget],#touch.has-mutate [data-tb=mutate],#touch.has-next [data-tb=next]{display:flex}
+#touch.has-ads [data-tb=aim]{background:rgba(255,250,240,.6);color:#2a2340}
+.tstick{position:absolute;width:calc(128px*var(--tb));height:calc(128px*var(--tb));margin:calc(-64px*var(--tb)) 0 0 calc(-64px*var(--tb));border-radius:50%;
+  border:2px solid rgba(255,250,240,.35);background:rgba(30,26,46,.22);opacity:.4;transition:opacity .2s;pointer-events:none}
+.tstick.on{opacity:1}
+.tstick.run{border-color:#ffd166}
+#tLook{border-style:dashed}
+#touch.look-drag #tLook{display:none}
+.tstick i{position:absolute;left:50%;top:50%;width:calc(54px*var(--tb));height:calc(54px*var(--tb));margin:calc(-27px*var(--tb)) 0 0 calc(-27px*var(--tb));border-radius:50%;background:rgba(255,250,240,.7)}
+#touch [data-tb]{scale:var(--ts,1)}
+/* the layout editor */
+#tEdit{display:none}
+#touch.edit{display:block;z-index:500;touch-action:none;background:rgba(20,16,30,.6)}
+#touch.edit .tb{display:flex!important;cursor:grab}
+#touch.edit .tstick{display:block!important;opacity:.9;pointer-events:auto;cursor:grab}
+#touch.edit .tsel{outline:3px solid #ffd166;outline-offset:3px}
+#touch.edit #tEdit{display:flex;position:absolute;left:50%;top:50%;translate:-50% -50%;pointer-events:auto;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center;max-width:400px;
+  background:rgba(255,250,240,.95);color:#2a2340;border:3px solid #2a2340;border-radius:16px;padding:10px 14px;font-size:12px;text-align:center}
+#tEdit b{flex-basis:100%;font-weight:700;font-size:11px}
+#tEdit .go{padding:6px 14px;min-height:0;font-size:12px;width:auto;flex:0 0 auto;margin:0}
+#touch.edit #tEdit.up{top:8px;translate:-50% 0}
+#touch.edit #tEdit.down{top:auto;bottom:8px;translate:-50% 0}
+#tEdit label{display:flex;gap:6px;align-items:center;font-weight:700}
+/* the HUD moves out of the thumbs' way on touch */
+html.touchui #slots,html.touchui #streakchip,html.touchui #kitchips,html.touchui #hint{display:none}
+html.touchui #topleft{transform:scale(.65);transform-origin:top left;left:66px;top:58px}
+html.touchui #topc{transform:translateX(-50%) scale(.72);transform-origin:top center;top:6px}
+html.touchui #minimap{transform:scale(.55);transform-origin:top right;right:8px;top:8px}
+html.touchui #killfeed{top:120px;transform:scale(.8);transform-origin:top right}
+html.touchui #vitals{left:auto;right:calc(50% + 6px);bottom:6px;transform:scale(.55);transform-origin:bottom right}
+html.touchui #weapon{right:auto;left:50%;bottom:6px;min-width:0;transform:scale(.55);transform-origin:bottom left}
+html.touchui #abilities{left:50%;bottom:92px;transform:translateX(-50%) scale(.8);transform-origin:bottom center}
+html.touchui #aimhint{display:none}
+/* phones held upright: ask to turn sideways */
+#rotate{display:none}
+@media (orientation:portrait) and (pointer:coarse){#rotate{display:flex;position:fixed;inset:0;z-index:200;background:#2a2340;color:#fffaf0;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:30px;font-weight:700}
+  #rotate b{font-size:46px;animation:rot 1.6s ease-in-out infinite}#rotate span{font-size:15px;opacity:.85;max-width:280px;line-height:1.4}}
+@keyframes rot{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(90deg)}}
 </style>
 </head>
 <body>
@@ -1750,6 +1823,7 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) addEve
   </div>
 </div>
 
+<div id="rotate"><b>📱</b><span>Turn your phone sideways to play</span></div>
 <div id="aimhint"><b>🖱 CLICK TO AIM</b><span>Your mouse came loose. Click anywhere to grab it again · Esc opens the menu</span></div>
 <div id="errbox" title="Click to close" onclick="this.style.display='none';this.textContent=''" style="display:none;cursor:pointer;position:fixed;left:50%;top:16px;transform:translateX(-50%);z-index:99;max-width:min(720px,92vw);background:#fffaf0;border:3px solid #d6453d;border-radius:14px;box-shadow:5px 5px 0 #2b2d42;padding:12px 16px;font:12px/1.4 'SF Mono',Menlo,monospace;color:#2b2d42;white-space:pre-wrap"></div>
 <script>
@@ -1762,7 +1836,7 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) addEve
   // Search engines, link previews and site checkers (Google's included) get the page above instead of the 3D game, and so
   // do browsers without working 3D graphics, where it would freeze: they see what the game is and a PLAY button.
   (function () {
-    const GAME = 'game_v0.99.14.js', q = new URLSearchParams(location.search);
+    const GAME = 'game_v0.99.15.js', q = new URLSearchParams(location.search);
     let why = '';
     try { if (!q.has('play') && !localStorage.getItem('psForcePlay')) {
       if (/bot|crawl|spider|slurp|google-|googleother|lighthouse|preview|facebookexternalhit|embedly|headless/i.test(navigator.userAgent)) why = 'bot';

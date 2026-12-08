@@ -1,14 +1,21 @@
 // The shooting range: an outdoor range with a covered firing line, lanes, distance boards and a high backstop,
 // and four timed courses, each with its own leaderboard. Targets are not bots: shots are tested against them
 // directly (a flat face turned toward the firing line), so they are cheap and exact.
-import { THREE, scene, sparks, SND } from './world_v0.99.14.js';
+import { THREE, scene, sparks, SND } from './world_v0.99.15.js';
 
 export const COURSES = [
   { id: 'speed', name: 'Speed', gun: 'viper', icon: '⚡', blurb: '20 pop-up targets, one after another. Clear them all as fast as you can.', unit: 'time' },
   { id: 'precision', name: 'Precision', gun: 'duke', icon: '◎', blurb: '60 seconds on ring targets. Bullseye is 10 points; misses cost 2.', unit: 'pts' },
   { id: 'long', name: 'Long Range', gun: 'needle', icon: '➶', blurb: '10 steel plates from 60 to 150 m, 15 rounds. Each hit scores its distance.', unit: 'pts' },
   { id: 'moving', name: 'Moving', gun: 'hornet', icon: '⇄', blurb: '45 seconds of targets sliding across the lanes. Headshots score double.', unit: 'pts' },
+  // aim trainers: glowing orbs that float in the air in front of the firing line
+  { id: 'grid', name: 'Gridshot', gun: 'viper', icon: '▦', blurb: '60 seconds. Three orbs hang in front of you: every one you pop puts a new one somewhere else. Keep a streak going for bonus points.', unit: 'pts' },
+  { id: 'track', name: 'Tracking', gun: 'hornet', icon: '◌', blurb: '30 seconds on one orb that zig-zags, dodges and drops. Every bullet that stays on it scores.', unit: 'pts' },
+  { id: 'reflex', name: 'Reflex', gun: 'pip', icon: '⚑', blurb: '10 rounds. Wait for the orb, then shoot it as fast as you can. Firing too early adds 0.3 s. Scored on your average reaction time.', unit: 'time' },
+  { id: 'micro', name: 'Micro', gun: 'duke', icon: '·', blurb: '45 seconds of tiny far-off orbs that shrink away. The quicker you hit one, the more it scores.', unit: 'pts' },
+  { id: 'foe', name: 'Friend or Foe', gun: 'kestrel', icon: '☺', blurb: '45 seconds. Robots and blue civilians pop up. Shoot the robots (headshots double), never the civilians. A robot you miss costs points.', unit: 'pts' },
 ];
+export const timed = id => courseById(id)?.unit === 'time';
 export const courseById = id => COURSES.find(c => c.id === id);
 export const LINE_Z = 70;       // the firing line (players stand behind it, looking toward -z)
 const W = 26;                    // half-width of the shooting area between the side berms
@@ -61,6 +68,17 @@ function face(kind) {
   } else if (kind === 'plate') {
     const m = new THREE.Mesh(new THREE.CircleGeometry(.3, 32), new THREE.MeshStandardMaterial({ color: 0xf6efe2, metalness: .5, roughness: .4, side: THREE.DoubleSide })); g.add(m);
     const ch = new THREE.Mesh(new THREE.BoxGeometry(.6, .06, .06), mat(0x2b2d42)); ch.position.set(0, .34, -.03); g.add(ch);
+  } else if (kind === 'orb') { // a glowing ball, radius 1 (scaled to its size), with a bright ring round it
+    g.remove(post);
+    const ball = new THREE.Mesh(new THREE.IcosahedronGeometry(1, 3), new THREE.MeshStandardMaterial({ color: 0xff7aa8, emissive: 0xff4f8b, emissiveIntensity: 1.4, roughness: .35 })); g.add(ball);
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(1.25, .06, 6, 32), new THREE.MeshBasicMaterial({ color: 0xfffaf0 })); g.add(ring); g.userData.ball = ball;
+  } else if (kind === 'civ') { // a civilian: blue, round head with a smile, hands up. Don't shoot.
+    const body = new THREE.Mesh(new THREE.BoxGeometry(.56, .8, .05), mat(0x9cc5d6)); body.position.y = .4; g.add(body);
+    for (const sd of [-1, 1]) { const arm = new THREE.Mesh(new THREE.BoxGeometry(.1, .45, .05), mat(0x9cc5d6)); arm.position.set(sd * .36, .9, 0); arm.rotation.z = sd * -.3; g.add(arm); }
+    const head = new THREE.Mesh(new THREE.CircleGeometry(.15, 24), new THREE.MeshStandardMaterial({ color: 0xfffaf0, side: THREE.DoubleSide })); head.position.set(0, .98, .03); g.add(head);
+    const smile = new THREE.Mesh(new THREE.TorusGeometry(.07, .012, 4, 12, Math.PI), mat(0x2b2d42)); smile.position.set(0, .97, .05); smile.rotation.z = Math.PI; g.add(smile);
+    for (const sd of [-1, 1]) { const e = new THREE.Mesh(new THREE.CircleGeometry(.018, 8), mat(0x2b2d42)); e.position.set(sd * .05, 1.02, .05); g.add(e); }
+    const sign = new THREE.Mesh(new THREE.BoxGeometry(.3, .12, .02), mat(0xfffaf0)); sign.position.set(0, .55, .04); g.add(sign);
   } else { // a pastel robot silhouette: head and body
     const body = new THREE.Mesh(new THREE.BoxGeometry(.56, .8, .05), mat(0xe07a5f)); body.position.y = .4; g.add(body);
     const head = new THREE.Mesh(new THREE.CircleGeometry(.15, 24), new THREE.MeshStandardMaterial({ color: 0xf2cc8f, side: THREE.DoubleSide })); head.position.set(0, .98, .03); g.add(head);
@@ -72,8 +90,9 @@ function face(kind) {
 // x, z = where it stands; y = height of the face centre (silhouettes: their feet)
 export function addTarget(kind, x, z, o = {}) {
   if (!tg.group) { tg.group = new THREE.Group(); scene.add(tg.group); }
-  const mesh = face(kind), t = { kind, x, z, y: o.y ?? (kind === 'pop' || kind === 'mover' ? 0 : 1.2), up: 0, want: 1, alive: true, vx: o.vx || 0, minX: o.minX ?? -W + 3, maxX: o.maxX ?? W - 3, mesh, dist: LINE_Z - z, life: o.life ?? Infinity };
-  mesh.position.set(x, t.y, z); mesh.rotation.x = -Math.PI / 2; tg.group.add(mesh); tg.list.push(t);
+  const mesh = face(kind), t = { kind, x, z, y: o.y ?? (kind === 'pop' || kind === 'mover' || kind === 'civ' ? 0 : 1.2), up: 0, want: 1, alive: true, vx: o.vx || 0, minX: o.minX ?? -W + 3, maxX: o.maxX ?? W - 3, mesh, dist: LINE_Z - z, life: o.life ?? Infinity,
+    r: o.r || .35, shrink: o.shrink || 0, track: !!o.track, born: o.born ?? 0, vy: 0, ax: 0, ay: 0, cx: x, cy: o.y ?? 1.6, flash: 0 };
+  mesh.position.set(x, t.y, z); if (kind !== 'orb') mesh.rotation.x = -Math.PI / 2; else mesh.scale.setScalar(.001); tg.group.add(mesh); tg.list.push(t);
   return t;
 }
 export function clearTargets() { for (const t of tg.list) tg.group?.remove(t.mesh); tg.list.length = 0; }
@@ -83,7 +102,19 @@ export function updateTargets(dt) {
   for (let i = tg.list.length - 1; i >= 0; i--) {
     const t = tg.list[i];
     if (t.alive && (t.life -= dt) <= 0) { t.alive = false; t.expired = true; }
-    t.want = t.alive ? 1 : 0; t.up += Math.sign(t.want - t.up) * Math.min(Math.abs(t.want - t.up), dt * 6);
+    t.want = t.alive ? 1 : 0; t.up += Math.sign(t.want - t.up) * Math.min(Math.abs(t.want - t.up), dt * (t.kind === 'orb' ? 12 : 6));
+    if (t.kind === 'orb') {
+      if (t.alive && t.track) { // the tracking orb: random pushes, pulled back toward the middle, so it zig-zags, dodges and drops
+        if ((t.turn = (t.turn || 0) - dt) <= 0) { t.turn = .25 + Math.random() * .7; t.ax = (Math.random() * 2 - 1) * 26; t.ay = (Math.random() * 2 - 1) * 12; }
+        t.vx += (t.ax - (t.x - t.cx) * 3 - t.vx * 1.6) * dt; t.vy += (t.ay - (t.y - t.cy) * 6 - t.vy * 2.2) * dt;
+        t.x += t.vx * dt; t.y += t.vy * dt; t.y = Math.max(.6, Math.min(3.4, t.y));
+      } else if (t.alive && t.vx) { t.x += t.vx * dt; if (t.x < t.minX || t.x > t.maxX) { t.vx *= -1; t.x = Math.max(t.minX, Math.min(t.maxX, t.x)); } }
+      if (t.alive && t.shrink) { t.r -= t.shrink * dt; if (t.r < .035) { t.alive = false; t.expired = true; } }
+      t.flash = Math.max(0, t.flash - dt * 6); const b = t.mesh.userData.ball; if (b) b.material.emissiveIntensity = 1.4 + t.flash * 3;
+      t.mesh.position.set(t.x, t.y, t.z); t.mesh.scale.setScalar(Math.max(.001, t.r * t.up * (1 + t.flash * .25))); t.mesh.lookAt(t.x, t.y, LINE_Z + 10);
+      if (!t.alive && t.up <= 0) { tg.group.remove(t.mesh); tg.list.splice(i, 1); }
+      continue;
+    }
     if (t.alive && t.vx) { t.x += t.vx * dt; if (t.x < t.minX || t.x > t.maxX) { t.vx *= -1; t.x = Math.max(t.minX, Math.min(t.maxX, t.x)); } }
     t.mesh.position.x = t.x; t.mesh.rotation.x = -Math.PI / 2 * (1 - t.up);
     if (!t.alive && t.up <= 0) { tg.group.remove(t.mesh); tg.list.splice(i, 1); }
@@ -95,6 +126,12 @@ const _p = new THREE.Vector3();
 export function rangeRay(origin, dir, maxD) {
   let best = null;
   for (const t of tg.list) {
+    if (t.kind === 'orb') { // a ball: hit if the shot passes within its radius
+      if (!t.alive || t.up < .5) continue; const ox = t.x - origin.x, oy = t.y - origin.y, oz = t.z - origin.z, along = ox * dir.x + oy * dir.y + oz * dir.z;
+      if (along <= 0 || along > maxD || (best && along > best.d)) continue;
+      const miss2 = ox * ox + oy * oy + oz * oz - along * along, R = t.r * 1.08; if (miss2 > R * R) continue;
+      best = { d: along, t, point: origin.clone().addScaledVector(dir, along - Math.sqrt(Math.max(0, R * R - miss2))) }; continue;
+    }
     if (!t.alive || t.up < .7 || dir.z >= -1e-4) continue;
     const d = (t.z - origin.z) / dir.z; if (d <= 0 || d > maxD || (best && d > best.d)) continue;
     _p.copy(origin).addScaledVector(dir, d);
@@ -102,7 +139,7 @@ export function rangeRay(origin, dir, maxD) {
     let hit = null;
     if (t.kind === 'ring') { const r = Math.hypot(lx, ly); if (r <= .5) hit = { ring: Math.max(1, 10 - Math.floor(r / .05)) }; }
     else if (t.kind === 'plate') { if (Math.hypot(lx, ly) <= .3) hit = {}; }
-    else { if (Math.hypot(lx, ly - .98) <= .15) hit = { head: true }; else if (Math.abs(lx) <= .28 && ly >= 0 && ly <= .8) hit = { head: false }; }
+    else { if (Math.hypot(lx, ly - .98) <= .15) hit = { head: true }; else if (Math.abs(lx) <= .28 && ly >= 0 && ly <= .8) hit = { head: false }; else if (t.kind === 'civ' && Math.abs(Math.abs(lx) - .36) < .1 && ly > .65 && ly < 1.15) hit = { head: false }; }
     if (hit) best = { ...hit, d, t, point: _p.clone() };
   }
   return best;
@@ -110,6 +147,7 @@ export function rangeRay(origin, dir, maxD) {
 export function knockDown(h) {
   const t = h.t; t.alive = false;
   if (t.kind === 'plate') { SND.ding?.() ?? SND.head?.(); sparks(h.point, 0xfff1c0, 10, 4); }
+  else if (t.kind === 'orb') sparks(h.point, 0xff7aa8, 14, 5);
   else sparks(h.point, t.kind === 'ring' ? 0xfffaf0 : 0xe07a5f, 6, 3);
 }
 
@@ -124,6 +162,11 @@ export function makeCourse(id) {
   if (id === 'precision') c.time = 60;
   if (id === 'long') { c.total = 10; c.left = 10; c.ammo = 15; }
   if (id === 'moving') c.time = 45;
+  if (id === 'grid') { c.time = 60; c.streak = 0; c.best = 0; }
+  if (id === 'track') c.time = 30;
+  if (id === 'reflex') { c.total = 10; c.left = 10; c.wait = 1.2; c.times = []; c.pen = 0; }
+  if (id === 'micro') c.time = 45;
+  if (id === 'foe') c.time = 45;
   return c;
 }
 export function tickCourse(c, dt) {
@@ -134,42 +177,75 @@ export function tickCourse(c, dt) {
   if (c.id === 'speed') { if (!live && c.left > 0) popNext(c); else if (c.left <= 0 && !live) finish(c); }
   if (c.id === 'precision') { if (live < 3) addTarget('ring', laneX(), LINE_Z - rnd(10, 25), { y: rnd(1, 1.6) }); if (c.t >= c.time) finish(c); }
   if (c.id === 'long') { if (!live && c.left > 0 && c.ammo > 0) { const d = 60 + (10 - c.left) * 10; addTarget('plate', laneX(), LINE_Z - d, { y: rnd(.8, 1.6) }); c.left--; } else if ((c.left <= 0 && !live) || c.ammo <= 0) finish(c); }
+  if (c.id === 'grid') { while (tg.list.filter(t => t.alive).length < 3) gridOrb(c); if (c.t >= c.time) finish(c); }
+  if (c.id === 'track') { if (!tg.list.length) addTarget('orb', 0, LINE_Z - 14, { y: 1.8, r: .42, track: true }); if (c.t >= c.time) finish(c); }
+  if (c.id === 'reflex') {
+    if (!live && c.left > 0) { if ((c.wait -= dt) <= 0) { addTarget('orb', rnd(-7, 7), LINE_Z - rnd(9, 15), { y: rnd(.9, 3), r: .3, born: c.t }); c.left--; c.wait = rnd(1, 2.8); } }
+    else if (!live && c.left <= 0) finish(c);
+  }
+  if (c.id === 'micro') { if (live < 2) addTarget('orb', rnd(-12, 12), LINE_Z - rnd(20, 34), { y: rnd(.8, 3.6), r: .16, shrink: .055, born: c.t }); if (c.t >= c.time) finish(c); }
+  if (c.id === 'foe') {
+    for (const t of tg.list) if (t.expired && !t.counted) { t.counted = true; if (t.kind === 'pop') { c.score -= 50; c.msg = 'MISSED ONE -50'; } }
+    if (live < 2 + Math.floor(c.t / 15) && (c.gap = (c.gap ?? 0) - dt) <= 0) { c.gap = rnd(.3, .9); addTarget(Math.random() < .3 ? 'civ' : 'pop', laneX(), LINE_Z - rnd(10, 40), { life: rnd(1.6, 2.6) - Math.min(.8, c.t / 60) }); }
+    if (c.t >= c.time) finish(c);
+  }
   if (c.id === 'moving') {
     if (live < 2 + Math.floor(c.t / 15)) { const d = rnd(12, 45), s = rnd(3, 6 + d / 10) * (Math.random() < .5 ? -1 : 1); addTarget('mover', s > 0 ? -W + 4 : W - 4, LINE_Z - d, { vx: s, life: rnd(4, 7) }); }
     if (c.t >= c.time) finish(c);
   }
 }
 function start(c) { clearTargets(); if (c.id === 'speed') popNext(c); }
+// Gridshot orbs sit on an invisible 5 x 3 grid 12 m out, never two in the same cell
+function gridOrb(c) {
+  const taken = new Set(tg.list.filter(t => t.alive).map(t => t.cell)); let cell;
+  do cell = Math.floor(Math.random() * 15); while (taken.has(cell) || cell === c.lastCell);
+  const t = addTarget('orb', -4.4 + (cell % 5) * 2.2, LINE_Z - 12, { y: 1 + Math.floor(cell / 5) * 1.05, r: .36 }); t.cell = cell;
+}
 function popNext(c) { const d = rnd(8, 40); addTarget('pop', laneX(), LINE_Z - d); c.left--; }
 function finish(c) {
   c.done = true; c.ms = Math.round(c.t * 1000);
   for (const t of tg.list) t.alive = false;
   if (c.id === 'speed') c.score = 0;
+  if (c.id === 'reflex') { c.score = 0; c.ms = c.times.length ? Math.round((c.times.reduce((a, b) => a + b, 0) + c.pen) / c.times.length * 1000) : 600000; }
   c.score = Math.max(0, Math.round(c.score));
 }
 // a shot was fired (call before the hit, if any)
 export function courseShot(c) { if (!c || c.done || c.count > 0) return false; c.shots++; if (c.id === 'long') c.ammo--; return true; }
 export function courseHit(c, h) {
   if (!c || c.done || c.count > 0) return;
-  c.hits++; knockDown(h);
+  c.hits++;
+  if (c.id === 'track') { h.t.flash = 1; c.score += 10; sparks(h.point, 0xff7aa8, 3, 2); return; }   // the tracking orb never goes down
+  knockDown(h);
+  if (c.id === 'grid') { c.streak++; c.best = Math.max(c.best, c.streak); c.score += 100 + Math.min(10, c.streak) * 10; c.lastCell = h.t.cell; }
+  if (c.id === 'reflex') { const rt = c.t - h.t.born; c.times.push(rt); c.msg = `${Math.round(rt * 1000)} ms`; }
+  if (c.id === 'micro') { c.score += Math.round(50 + 250 * Math.max(0, h.t.r - .035) / (.16 - .035)); }
+  if (c.id === 'foe') { if (h.t.kind === 'civ') { c.score -= 300; c.msg = 'CIVILIAN! -300'; SND.deny?.(); } else c.score += h.head ? 200 : 100; }
   if (c.id === 'precision') c.score += h.ring;
   if (c.id === 'long') c.score += Math.round(h.t.dist);
   if (c.id === 'moving') c.score += h.head ? 200 : 100;
   if (c.id === 'speed') c.score += 1;
 }
-export function courseMiss(c) { if (c && !c.done && c.count <= 0 && c.id === 'precision') c.score = Math.max(0, c.score - 2); }
+export function courseMiss(c) {
+  if (!c || c.done || c.count > 0) return;
+  if (c.id === 'precision') c.score = Math.max(0, c.score - 2);
+  if (c.id === 'grid') c.streak = 0;
+  if (c.id === 'reflex' && !tg.list.some(t => t.alive)) { c.pen += .3; c.msg = 'TOO EARLY +0.3 s'; }
+}
 export function courseHud(c) {
   const C = courseById(c.id);
   if (c.count > 0) return { big: String(Math.ceil(c.count)), sub: `${C.name.toUpperCase()} · GET READY` };
   const tm = c.time ? `${Math.max(0, c.time - c.t).toFixed(1)}s` : `${c.t.toFixed(2)}s`;
-  const what = c.id === 'speed' ? `${c.total - c.left - tg.list.filter(t => t.alive).length}/${c.total} DOWN` : c.id === 'long' ? `${c.score} PTS · ${c.ammo} ROUNDS` : `${c.score} PTS`;
+  const what = c.id === 'speed' ? `${c.total - c.left - tg.list.filter(t => t.alive).length}/${c.total} DOWN` : c.id === 'long' ? `${c.score} PTS · ${c.ammo} ROUNDS`
+    : c.id === 'grid' ? `${c.score} PTS · STREAK ${c.streak}` : c.id === 'reflex' ? `ROUND ${c.total - c.left}/${c.total}${c.msg ? ' · ' + c.msg : ''}`
+    : c.id === 'foe' && c.msg ? `${c.score} PTS · ${c.msg}` : `${c.score} PTS`;
+  if (c.id === 'reflex') { const n = c.times.length; return { big: n ? `${Math.round((c.times.reduce((a, b) => a + b, 0) + c.pen) / n * 1000)} ms` : '—', sub: `${C.name.toUpperCase()} · ${what}` }; }
   return { big: tm, sub: `${C.name.toUpperCase()} · ${what} · ${c.shots ? Math.round(c.hits / c.shots * 100) : 0}% ACC` };
 }
-export const fmtResult = (id, r) => !r ? '-' : id === 'speed' ? `${(r.ms / 1000).toFixed(2)}s` : `${r.score} pts`;
+export const fmtResult = (id, r) => !r ? '-' : id === 'speed' ? `${(r.ms / 1000).toFixed(2)}s` : id === 'reflex' ? `${r.ms} ms` : `${r.score} pts`;
 // is result a better than b?
-export const better = (id, a, b) => !b ? true : id === 'speed' ? a.ms < b.ms : a.score > b.score || (a.score === b.score && a.ms < b.ms);
+export const better = (id, a, b) => !b ? true : timed(id) ? a.ms < b.ms : a.score > b.score || (a.score === b.score && a.ms < b.ms);
 
-export const RANGE_SQL = `-- Pastel Siege shooting range leaderboards (v0.99.13). Safe to run again.
+export const RANGE_SQL = `-- Pastel Siege shooting range leaderboards (v0.99.15: adds the aim trainers). Safe to run again.
 create table if not exists public.range_scores (
   id bigint generated always as identity primary key,
   user_id uuid not null references auth.users (id) on delete cascade,
@@ -182,12 +258,16 @@ create or replace function public.submit_range(course_ text, score_ int, ms_ int
 language plpgsql security definer set search_path = '' as $$
 begin
   if auth.uid() is null then raise exception 'sign in first'; end if;
-  if course_ not in ('speed', 'precision', 'long', 'moving') then raise exception 'bad course'; end if;
+  if course_ not in ('speed', 'precision', 'long', 'moving', 'grid', 'track', 'reflex', 'micro', 'foe') then raise exception 'bad course'; end if;
   if score_ < 0 or ms_ < 1 or ms_ > 600000 then raise exception 'bad score'; end if;
   -- what is humanly possible: 20 targets take at least 4 s, Precision tops out near 10 points a shot for 60 s,
   -- Long Range can't pass 10 plates x 150 m, Moving can't pass about 4 headshots a second
   if (course_ = 'speed' and ms_ < 4000) or (course_ = 'precision' and score_ > 3000) or (course_ = 'long' and score_ > 1500)
-     or (course_ = 'moving' and score_ > 40000) then raise exception 'bad score'; end if;
+     or (course_ = 'moving' and score_ > 40000)
+     -- aim trainers: Gridshot can't pass about 5 pops a second for 60 s, Tracking 20 hits a second for 30 s,
+     -- nobody reacts in under 120 ms on average, Micro and Friend or Foe can't pass about 4 hits a second
+     or (course_ = 'grid' and score_ > 60000) or (course_ = 'track' and score_ > 6000) or (course_ = 'reflex' and ms_ < 120)
+     or (course_ = 'micro' and score_ > 54000) or (course_ = 'foe' and score_ > 36000) then raise exception 'bad score'; end if;
   if exists (select 1 from public.range_scores s where s.user_id = auth.uid() and s.created_at > now() - interval '5 seconds') then raise exception 'slow down'; end if;
   insert into public.range_scores (user_id, course, score, ms) values (auth.uid(), course_, score_, ms_);
 end $$;
@@ -203,8 +283,8 @@ begin
     select distinct on (s.user_id) p.username, p.role, s.score, s.ms, s.created_at
       from public.range_scores s join public.profiles p on p.id = s.user_id
       where s.course = course_
-      order by s.user_id, case when course_ = 'speed' then s.ms else -s.score end, s.ms) t
-    order by case when course_ = 'speed' then t.ms else -t.score end, t.ms limit 50;
+      order by s.user_id, case when course_ in ('speed', 'reflex') then s.ms else -s.score end, s.ms) t
+    order by case when course_ in ('speed', 'reflex') then t.ms else -t.score end, t.ms limit 50;
 end $$;
 revoke execute on function public.top_range(text) from public, anon;
 grant execute on function public.top_range(text) to authenticated;

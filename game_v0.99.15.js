@@ -1,37 +1,37 @@
 import { uiFont, THREE, renderer, scene, camera, world, loadMap, resolveCircle, groundAt, ceilingAt, lineOfSight, boxAt, insideSolid, openPoint, clamp, rand,
-  tracer, beam, sparks, shell, decal, smoke, explosionFx, flashLight, updateFx, updateAtmos, fxSettings, SND, ac, setQuality, SUN_DIR, setWeather, lightningBolt, skyFlash, WEATHER, underCover, rayWall, collidersNear, followShadow, updatePads, updateEdges, setNight, followGlow, setResScale, getResScale, setResPct, renderPct, QUALITY, quality, IS_MAC, RETINA, DEV, liteMats, WXU, WX_OPT, refreshWeather, arc, hitBreakable, blastBreakables, breakByIndex, onBreak, updateExtras, stepSplash, footprint, slideMark, APPLE_SI, CHIP, presetPR, goreBurst, gibs, splat, bloodColor } from './world_v0.99.14.js';
-import { setVolume, musicStart, musicLevel, musicSong, setMusicVolume, at3, setListener, audioSettings, setAmbience, ambienceLevel, ambienceTick, ambienceCover, setStepSurface, audioClock } from './audio_v0.99.14.js';
-import { makePost } from './post_v0.99.14.js';
-import { buildMail, BLANK as MAIL_BLANK } from './mail_v0.99.14.js';
-import { themeOn, applyTheme, ruRow } from './theme_v0.99.14.js';
-import { XH_STYLES, XH_COLORS, XH_DEFAULT, XH_PRESETS, mountCrosshair, spreadCrosshair, crosshairSVG, crosshairCode, parseCrosshair } from './crosshair_v0.99.14.js';
-import { generateMap, MAP_NAMES, seedFor } from './mapgen_v0.99.14.js';
-import { BANANA_GUNS, bananaPetting, bananaReady, pickMul, spawnBanana, clearBanana, updateBanana, bananaPrompt, spinWheel, clearWheel } from './banana_v0.99.14.js';
-import { COURSES, courseById, rangeMap, makeCourse, tickCourse, rangeRay, targets, courseShot, courseHit, courseMiss, courseHud, clearTargets, updateTargets, fmtResult, better, RANGE_SQL } from './range_v0.99.14.js';
-import { byId, WEAPONS, drawSilhouette, PIP_TIERS, applyPipTier } from './weapons_v0.99.14.js';
-import { buildGun, addArms, decorateGun, makeEnv } from './models_v0.99.14.js';
-import { muzzleFlash, mergeChildren } from './gunkit_v0.99.14.js';
-import { prepare as vmPrepare, reloadPose, flourishPose, FLOURISH, dropMag, updateMags, clearMags, makeHandShell, reloadTier, RELOAD_SPEED } from './vmanim_v0.99.14.js';
-import { Bot, bots, ctx, guardProps, updateShots, clearBots, updateDebris, updateLOD, TYPES, SPAWN_EXTRA, mates, botByNid, ghostBolt, puppetStep, laserOf as botLaser } from './bots_v0.99.14.js';
-import { Shop, compareBars, fineStats, ttk } from './shop_v0.99.14.js';
-import { computeWeapon, attById, SLOT_NAMES, LASER_COLS, LASER_LV, laserCol } from './attachments_v0.99.14.js';
-import { SKINS, skinById, prog, saveProg, sealSave, openSave, dropSave, tamper, levelOf, gunLevel, applyLevel, xpForLevel, MAX_LEVEL, TIER_COL } from './skins_v0.99.14.js';
-import { CHARMS, charmById, buildCharm, updateCharm } from './charms_v0.99.14.js';
+  tracer, beam, sparks, shell, decal, smoke, explosionFx, flashLight, updateFx, updateAtmos, fxSettings, SND, ac, setQuality, SUN_DIR, setWeather, lightningBolt, skyFlash, WEATHER, underCover, rayWall, collidersNear, followShadow, updatePads, updateEdges, setNight, followGlow, setResScale, getResScale, setResPct, renderPct, QUALITY, quality, IS_MAC, RETINA, DEV, liteMats, WXU, WX_OPT, refreshWeather, arc, hitBreakable, blastBreakables, breakByIndex, onBreak, updateExtras, stepSplash, footprint, slideMark, APPLE_SI, CHIP, presetPR, goreBurst, gibs, splat, bloodColor, blood as bloodFx, fountain, breaks as breakList } from './world_v0.99.15.js';
+import { setVolume, musicStart, musicLevel, musicSong, setMusicVolume, at3, setListener, audioSettings, setAmbience, ambienceLevel, ambienceTick, ambienceCover, setStepSurface, audioClock } from './audio_v0.99.15.js';
+import { makePost } from './post_v0.99.15.js';
+import { buildMail, BLANK as MAIL_BLANK } from './mail_v0.99.15.js';
+import { themeOn, applyTheme, ruRow } from './theme_v0.99.15.js';
+import { XH_STYLES, XH_COLORS, XH_DEFAULT, XH_PRESETS, mountCrosshair, spreadCrosshair, crosshairSVG, crosshairCode, parseCrosshair } from './crosshair_v0.99.15.js';
+import { generateMap, MAP_NAMES, seedFor } from './mapgen_v0.99.15.js';
+import { COURSES, courseById, rangeMap, makeCourse, tickCourse, rangeRay, targets, courseShot, courseHit, courseMiss, courseHud, clearTargets, updateTargets, fmtResult, better, RANGE_SQL } from './range_v0.99.15.js';
+import { byId, WEAPONS, drawSilhouette, PIP_TIERS, applyPipTier } from './weapons_v0.99.15.js';
+import { buildGun, addArms, decorateGun, makeEnv } from './models_v0.99.15.js';
+import { muzzleFlash, mergeChildren } from './gunkit_v0.99.15.js';
+import { prepare as vmPrepare, reloadPose, flourishPose, FLOURISH, dropMag, updateMags, clearMags, makeHandShell, reloadTier, RELOAD_SPEED } from './vmanim_v0.99.15.js';
+import { Bot, bots, ctx, guardProps, updateShots, clearBots, updateDebris, updateLOD, TYPES, SPAWN_EXTRA, mates, botByNid, ghostBolt, puppetStep, laserOf as botLaser } from './bots_v0.99.15.js';
+import { Shop, compareBars, fineStats, ttk } from './shop_v0.99.15.js';
+import { computeWeapon, attById, SLOT_NAMES, LASER_COLS, LASER_LV, laserCol } from './attachments_v0.99.15.js';
+import { SKINS, skinById, prog, saveProg, sealSave, openSave, dropSave, tamper, levelOf, gunLevel, applyLevel, xpForLevel, MAX_LEVEL, TIER_COL } from './skins_v0.99.15.js';
+import { CHARMS, charmById, buildCharm, updateCharm } from './charms_v0.99.15.js';
 prog.charms = prog.charms || ['none']; prog.charmOf = prog.charmOf || {};
-import { SUPPORT, support, hctx, buySupport, buyCharge, setSupport, useScan, slv, supById, supNextPrice, owned, deployTurret, launchStriker, updateSupport, floorChange, clearSupport } from './helpers_v0.99.14.js';
-import { ABILITIES, abById, abNextPrice, abMax, AB } from './abilities_v0.99.14.js';
-import { MUTATIONS, mutById, MUT_STEPS, nextStep, applyMuts, offers, MV, mutDesc, ROMAN, MAX_MLV } from './mutations_v0.99.14.js';
-import { levelInfo, levelPerks, LEVEL_REWARDS, nextReward, XP_FOR, xpForFloor, ensureDaily, questById, markPlayed, streakXp, questTick, recordRun } from './meta_v0.99.14.js';
-import { ACTIONS, NOBIND, setBinds, bindIn, rebind, keyLabel } from './controls_v0.99.14.js';
-import { PLATFORM, allowed, enforce, sdkInit, sdkLoaded, playState, midAd, happy, audioGate, adBusy } from './platform_v0.99.14.js';
-import * as NET from './net_v0.99.14.js';
-import { submitRange, topRange, championRuns, account, staff, played, saveSig, progressSig, signIn, signUp, resendSignUp, sendMagicLink, sendReset, setPassword, signInWith, pickName, PROVIDERS, GOOGLE_CLIENT_ID, googleButton, changeEmail, refreshUser, confirmsEmail, finishLink, signOut, resume as resumeAccount, cloudGet, cloudPut, syncInfo, setSync, friendList, ping, addFriend, acceptFriend, removeFriend, testerList, setTester, playerList, staffPlayer, staffRename, staffEmail, staffConfirm, staffBan, staffSignout, staffClearScores, staffAct, staffLog, myStaffActions, mailInfo, mailSend, mailCancel, giveRole, kick as kickPlayer, mute as mutePlayer, muteInfo, submitScore, topScores, clearScores, rank, ROLE_NAME, roleOf } from './account_v0.99.14.js';
-import { MODS, modById, doorOffers, CHARS, charById, charUnlocked, PERK, UPGRADES, upgCost, upgPoints, ACH, todayKey, dailySeed, mulberry, paintGoal } from './run_v0.99.14.js';
-import { parseChangelog, toHtml, highlights, newer, noteText } from './updates_v0.99.14.js';
+import { SUPPORT, support, hctx, buySupport, buyCharge, setSupport, useScan, slv, supById, supNextPrice, owned, deployTurret, launchStriker, updateSupport, floorChange, clearSupport } from './helpers_v0.99.15.js';
+import { ABILITIES, abById, abNextPrice, abMax, AB } from './abilities_v0.99.15.js';
+import { MUTATIONS, mutById, MUT_STEPS, nextStep, applyMuts, offers, MV, mutDesc, ROMAN, MAX_MLV } from './mutations_v0.99.15.js';
+import { levelInfo, levelPerks, LEVEL_REWARDS, nextReward, XP_FOR, xpForFloor, ensureDaily, questById, markPlayed, streakXp, questTick, recordRun } from './meta_v0.99.15.js';
+import { ACTIONS, NOBIND, setBinds, bindIn, rebind, keyLabel } from './controls_v0.99.15.js';
+import { makeTouch, TOUCH_DEV, PHONE, IOS, STANDALONE } from './touch_v0.99.15.js';
+import { PLATFORM, allowed, enforce, sdkInit, sdkLoaded, playState, midAd, happy, audioGate, adBusy } from './platform_v0.99.15.js';
+import * as NET from './net_v0.99.15.js';
+import { submitRange, topRange, championRuns, account, staff, played, saveSig, progressSig, signIn, signUp, resendSignUp, sendMagicLink, sendReset, setPassword, signInWith, pickName, PROVIDERS, GOOGLE_CLIENT_ID, googleButton, changeEmail, refreshUser, confirmsEmail, finishLink, signOut, resume as resumeAccount, cloudGet, cloudPut, syncInfo, setSync, friendList, ping, addFriend, acceptFriend, removeFriend, testerList, setTester, playerList, staffPlayer, staffRename, staffEmail, staffConfirm, staffBan, staffSignout, staffClearScores, staffAct, staffLog, myStaffActions, mailInfo, mailSend, mailCancel, giveRole, kick as kickPlayer, mute as mutePlayer, muteInfo, submitScore, topScores, clearScores, rank, ROLE_NAME, roleOf } from './account_v0.99.15.js';
+import { MODS, modById, doorOffers, CHARS, charById, charUnlocked, PERK, UPGRADES, upgCost, upgPoints, ACH, todayKey, dailySeed, mulberry, paintGoal } from './run_v0.99.15.js';
+import { parseChangelog, toHtml, highlights, newer, noteText } from './updates_v0.99.15.js';
 
-import { ARMOUR, UGEAR, armourById, ugearById, unlocked, unlockText, uniquePool, rollChest } from './uniques_v0.99.14.js';
-import { chests, OPEN_TIME, spawnChests, clearChests, openedChests, updateChests, allies, summonAlly, clearAllies, updateAllies } from './loot_v0.99.14.js';
-import { makeChampion } from './champion_v0.99.14.js';
+import { ARMOUR, UGEAR, armourById, ugearById, unlocked, unlockText, uniquePool, rollChest } from './uniques_v0.99.15.js';
+import { chests, OPEN_TIME, spawnChests, clearChests, openedChests, updateChests, allies, summonAlly, clearAllies, updateAllies } from './loot_v0.99.15.js';
+import { makeChampion } from './champion_v0.99.15.js';
 
 const $ = id => document.getElementById(id);
 const V3 = THREE.Vector3, lerp = THREE.MathUtils.lerp;
@@ -49,24 +49,26 @@ let frozenDrawn = false; // solo menus show one still frame (see the end of fram
 const stats = { kills: 0, fired: 0, hit: 0, heads: 0, earned: 0, bestStreak: 0 };
 const runXP = {};
 
-// version shown at the bottom of Settings, taken from this file's name (game_v0.99.14.js -> v0.97.0) so it can't go out of date
+// version shown at the bottom of Settings, taken from this file's name (game_v0.99.15.js -> v0.97.0) so it can't go out of date
 const GAME_VERSION = (import.meta.url.match(/_(v\d+\.\d+\.\d+)(?:-r\d+)?\.js/) || [, 'dev'])[1]; // -r1, -r2…: a quiet re-release of the same version
 // ---------- settings (saved) ----------
 const SET_KEY = 'pastelSiegeSettings12';
 const SET_DEFAULT = { font: 'futura', sens: 1, adsSens: 1, fov: 80, vol: .8, music: .55, blood: 'oil', dmgNums: true, shake: true, fps: false,
-  quality: 'high', rt: 'auto', rtRefl: true, sunRays: true, mblur: 'off', bloom: true, grain: true, vignette: true, hud: 1, hitmarkers: true, hmColor: '#fffaf0', spatial: 'hrtf', gore: 'extreme', autoRes: true, res: 'auto', sharpen: .35, wobble: 1, fpsCap: '0', padSens: 1, invertY: false, toggleAds: false, crouchHold: false, bob: 1, hurtFx: 1, minimap: true, killfeed: true, toasts: true, xh: { ...XH_DEFAULT } };
+  quality: 'high', rt: 'auto', rtRefl: true, sunRays: true, mblur: 'auto', killcam: true, bloom: true, grain: true, vignette: true, hud: 1, hitmarkers: true, hmColor: '#fffaf0', spatial: 'hrtf', gore: 'extreme', autoRes: true, res: 'auto', sharpen: .35, wobble: 1, fpsCap: '0', padSens: 1, invertY: false, toggleAds: false, crouchHold: false, bob: 1, hurtFx: 1, minimap: true, killfeed: true, toasts: true, touchSens: 1, touchAssist: true, autoFire: false, touchAds: 'toggle', moveStick: 'float', lookStyle: 'float', tbLayout: {}, tbSize: 1, tbOpacity: .55, haptics: true, xh: { ...XH_DEFAULT } };
 const settings = (() => {
   let s = null; try { s = JSON.parse(localStorage.getItem(SET_KEY)); } catch (e) { }
   const out = Object.assign({}, SET_DEFAULT, s || {}); enforce(out); // game sites limit gore
   // edited settings can't go past what the sliders allow (a huge field of view sees around corners)
   const lim = (k, a, b) => { out[k] = Math.min(b, Math.max(a, Number.isFinite(+out[k]) ? +out[k] : SET_DEFAULT[k])); };
-  lim('fov', 65, 110); lim('sens', .2, 3); lim('adsSens', .3, 1.5); lim('padSens', .3, 2.5); lim('hud', .75, 1.25);
+  lim('fov', 65, 110); lim('sens', .2, 3); lim('adsSens', .3, 1.5); lim('padSens', .3, 2.5); lim('hud', .75, 1.25); lim('touchSens', .3, 3); lim('tbSize', .7, 1.4); lim('tbOpacity', .2, 1); out.tbLayout = { ...((s && s.tbLayout) || {}) };
   // first launch on a low-memory machine: start on Potato (or Low) so it runs; it can be changed in Settings
   // "Uncapped" used to be the default but it draws frames out of step with the screen; move old saves to Monitor once
   if (s && !s.fpsMig && s.fpsCap === 'uncapped') out.fpsCap = '0'; out.fpsMig = 1;
   if (s && !s.oilMig && s.blood === 'red') out.blood = 'oil'; out.oilMig = 1; // v0.99.3: robots bleed oil and spark by default (Red is still in Settings)
+  if (s && !s.mbMig && (s.mblur || 'off') === 'off') out.mblur = 'auto'; out.mbMig = 1;     // Auto motion blur covers dropped frames: on for everyone once
   // first launch on a Mac (Safari doesn't report memory): M-chip Macs start on High, Intel Macs on Medium
-  if (!s && IS_MAC) out.quality = APPLE_SI ? 'high' : 'medium';
+  if (!s && PHONE) out.quality = (navigator.deviceMemory || 4) <= 3 ? 'potato' : 'low'; // phones and tablets: light and cool to start
+  else if (!s && IS_MAC) out.quality = APPLE_SI ? 'high' : 'medium';
   else if (!s && navigator.deviceMemory) out.quality = navigator.deviceMemory <= 2 ? 'potato' : navigator.deviceMemory <= 4 ? 'low' : out.quality; out.xh = Object.assign({}, XH_DEFAULT, (s && s.xh) || {}); return out;
 })();
 const post = makePost(THREE, renderer, IS_MAC && RETINA);
@@ -118,6 +120,7 @@ function applySettings() {
   if (!settings.binds || typeof settings.binds !== 'object') settings.binds = {}; setBinds(settings.binds); refreshKeyHints();
   fxSettings.blood = settings.blood; fxSettings.gore = settings.gore; setVolume(settings.vol); setMusicVolume(settings.music); audioSettings.spatial = settings.spatial;
   $('fps').style.display = settings.fps ? 'block' : 'none';
+  document.documentElement.style.setProperty('--tbs', settings.tbSize); document.documentElement.style.setProperty('--tbo', settings.tbOpacity);
   if (settings.quality !== lastQuality) {
     lastQuality = settings.quality; const q = setQuality(settings.quality);
     post.enabled = q.post; if (post.samples !== q.samples) post.setSamples(q.samples);
@@ -127,7 +130,7 @@ function applySettings() {
   // ray tracing: the preset decides (on at Max for Super Ultra) unless you pick a level; it needs post effects (Medium and up)
   const Q = QUALITY[settings.quality] || QUALITY.high, rtMode = settings.rt === 'auto' || !settings.rt ? (Q.hq ? 'max' : 'off') : settings.rt;
   post.rt = post.enabled ? ({ off: 0, perf: 1, quality: 2, max: 3 })[rtMode] ?? 0 : 0;
-  post.refl = settings.rtRefl !== false; post.rays = settings.sunRays !== false; post.mblur = post.enabled ? ({ low: 1, high: 2 })[settings.mblur] || 0 : 0;
+  post.refl = settings.rtRefl !== false; post.rays = settings.sunRays !== false; post.mblur = post.enabled ? ({ low: 1, high: 2, auto: 3 })[settings.mblur] || 0 : 0; post.mbAmt = post.mblur === 3 ? 0 : null;
   setResPct(settings.res === 'auto' ? 0 : settings.res); post.uniforms.sharp.value = +settings.sharpen || 0;
   post.bloomOn = settings.bloom && post.enabled && (QUALITY[settings.quality] || {}).bloom !== false;
   applyGrade();
@@ -135,6 +138,7 @@ function applySettings() {
   document.documentElement.style.setProperty('--hm', settings.hmColor);
   mountCrosshair($('crosshair'), settings.xh);
   $('hud').classList.toggle('nomm', !settings.minimap); $('hud').classList.toggle('nokf', !settings.killfeed); document.body.classList.toggle('notoast', !settings.toasts);
+  try { TC.applyLayout(); } catch (e) { } // (not made yet on the very first call)
   try { localStorage.setItem(SET_KEY, JSON.stringify(settings)); } catch (e) { }
 }
 applySettings();
@@ -156,7 +160,8 @@ ctx.explode = (p, r, d, o) => explode(p, r, d, o);
 // new robots: the Mortar's shells land where a warning ring shows; the Arc Walker's zaps slow you for a moment
 ctx.mortar = (bot, p, dmg) => { if (coop?.role === 'guest') return; zapAt(p, false, { mortar: true, dmg, from: bot }); };
 ctx.zapped = t => { player.zapT = Math.max(player.zapT || 0, t); };
-onBreak.fn = i => { if (coop) NET.toFriends({ t: 'brk', i }); }; // glass and crates break for everyone in co-op
+onBreak.fn = i => { if (coop) NET.toFriends({ t: 'brk', i }); };
+onBreak.boom = p => setTimeout(() => explode(p, 4.5, 95, { name: 'Barrel' }), 90); // red barrels go up (and set off any others nearby) // glass and crates break for everyone in co-op
 ctx.whizz = s => at3(s.mesh.position.clone(), () => SND.whizz(0));
 hctx.player = player;
 hctx.damage = (bot, dmg, point, dir, name) => damageBot(bot, dmg, false, point, name, dir, { helper: true });
@@ -414,24 +419,7 @@ function updateKit(dt) {
   const A = suit(); if (A?.regen && !player.down && player.hp > 0 && player.hp < player.maxHp) player.hp = Math.min(player.maxHp, player.hp + A.regen * dt);
   updateAllies(dt);
   const { near, done } = updateChests(dt, player); if (done) openChest(done);
-  const br = updateBanana(dt, player, keys); bananaPrompt(br, keyLabel('leanL'), keyLabel('leanR')); if (br.done) bananaBlessing();
   const el = $('chestPrompt'); el.classList.toggle('on', !!near); if (near) el.querySelector('u').style.width = `${Math.min(100, near.hold / OPEN_TIME * 100)}%`;
-}
-// a full stroke of the banana (once a day): a cash multiplier for this run, then the wheel picks a rare gun
-function bananaBlessing() {
-  if (!bananaReady(prog, todayKey())) return;
-  prog.banana = todayKey(); saveProg();
-  bananaMul = pickMul(); SND.cash(); happy?.();
-  banner('SIDNEY KIRK IS PLEASED', `×${bananaMul} CASH FOR THIS WHOLE RUN · SPINNING THE WHEEL...`);
-  const names = BANANA_GUNS.map(id => byId(id)?.name || id);
-  spinWheel(names, { tick: () => SND.ui(), win: () => SND.code() }).then(i => {
-    if (state === 'menu' || state === 'dead') return;
-    const id = BANANA_GUNS[i]; if (!byId(id)) return;
-    if (!player.slots.primary) { player.slots.primary = inst(id); player.hadPrimary = true; player.prev = player.cur; player.cur = 'primary'; equipView(); }
-    else if (!player.locker[id]) player.locker[id] = inst(id);
-    banner(`THE WHEEL GIVES YOU: ${names[i].toUpperCase()}`, player.slots.primary?.base.id === id ? 'IN YOUR HANDS FOR THIS RUN' : 'IN YOUR RUN LOCKER (BUY MENU)');
-    lastSlotsKey = ''; saveRun();
-  });
 }
 let lastKit = '';
 function renderKit() {
@@ -616,7 +604,7 @@ const WX_TEXT = {
 };
 const wxMove = () => WX_FX[weather]?.move || 1, slippery = () => !!WX_FX[weather]?.slip;
 function rollWeather(fl, rnd = Math.random) {
-  if (fl < 2 || training || isTitanFloor(fl) || isRampage(fl)) return 'clear';
+  if (fl < 2 || training || isTitanFloor(fl) || isRampage(fl) || mapDef?.name === 'Underground Line') return 'clear'; // no weather down in the sealed metro
   const r = rnd(); return r < .1 ? 'rain' : r < .18 ? 'storm' : r < .25 ? 'snow' : r < .29 ? 'blizzard' : r < .36 ? 'fog' : r < .41 ? 'sand' : r < .45 ? 'hail' : 'clear';
 }
 let admWxLock = null; // admin panel: keep one weather on every floor
@@ -881,9 +869,7 @@ function comboTick(dt, hs) {
 }
 // ECON: everything you earn in a run is scaled by this. .6 = 40% less than before, so guns and upgrades take real saving up.
 const ECON = .6;
-// the banana (banana file): its cash multiplier lasts the run
-let bananaMul = 1;
-const cashMul = () => ECON * floorMod.cash * (perk().cash || 1) * (player.kit.own.coin ? 1.25 : 1) * bananaMul;
+const cashMul = () => ECON * floorMod.cash * (perk().cash || 1) * (player.kit.own.coin ? 1.25 : 1);
 // lifetime stats drive achievements
 // player XP and daily quests both feed off the same lifetime stats
 let runPXP = 0;
@@ -956,7 +942,7 @@ function damageBot(bot, dmg, head, point, weaponName, dir, o = {}) {
   if (!o.quiet && !bot.alt) addPaint(Math.min(dmg, 120) / 60);
   if (!died && o.ml && !o.chain) onMutHit(bot, dmg, dir, weaponName, o);
   if (!died && bot.t.titan) titanPhase(bot);
-  if (died) onKill(bot, head, weaponName, o);
+  if (died) onKill(bot, head, weaponName, o.dir ? o : { ...o, dir });
   return died;
 }
 // mutation effects when a shot lands (ml = { mutation: level })
@@ -1003,8 +989,73 @@ function mutKill(it, head, bot, o) {
   if (MUT_STEPS.includes(it.mk)) { it.pend++; medal(`${it.base.name.toUpperCase()} CAN MUTATE · ${keyLabel('mutate')}`, '✦', 0, 'lv'); SND.levelUp(); lastSlotsKey = ''; }
 }
 let hitStopT = 0;
+// ---------- the final kill ----------
+// The last robot of a wave goes down in slow motion: the camera swings round to watch, the bars come in, and how messy
+// it gets depends on where the last shot landed. A leg or arm: the limb tears off spraying. The body: it bursts.
+// The head: it blows apart, the body fountains from the neck and some of it lands on your screen. Explosions: all of it.
+// Solo only (in co-op the world can't slow down for one player), not on the range or in training, and it can be
+// switched off in Settings.
+let killScene = null;
+const killSceneOk = () => settings.killcam !== false && state === 'playing' && !coop && !NET.net.peers.size && !rangeC && !training && wave > 0 && !player.down;
+const KS_GORE = { limb: 1, body: 1.8, head: 3, blast: 3.4 };
+function startKillScene(bot, zone, o) {
+  const c = bot.center(), s = bot.t.scale, base = bot.t.color, dir = (o.dir || c.clone().sub(camera.position)).clone().setY(0).normalize(), g = KS_GORE[zone] || 1.5;
+  const hp = zone === 'head' ? bot.eye() : o.part?.getWorldPosition ? o.part.getWorldPosition(new V3()) : c.clone();
+  // the mess: more of everything the better the shot
+  goreBurst(zone === 'head' ? hp : c, dir, base, g * s, base); bloodFx(hp, dir, Math.round(14 * g), base);
+  if (zone === 'head' || zone === 'blast') { gibs(hp, dir, Math.round(18 * g), base, 9, base); for (let i = 0; i < 6; i++) setTimeout(() => bloodFx(hp.clone().add(new V3(rand(-.3, .3), rand(-.2, .3), rand(-.3, .3))), new V3(rand(-1, 1), rand(.2, 1), rand(-1, 1)), 18, base), i * 60); }
+  fountain(zone === 'head' ? c.clone().setY(s * 1.45) : hp, base, zone === 'limb' ? 1.6 : zone === 'body' ? 2.2 : 3.2, null, zone === 'limb' ? 110 : 170);
+  if (zone === 'head') screenBlood(.9); else if (zone === 'blast' || (zone === 'body' && c.distanceTo(camera.position) < 6)) screenBlood(.5);
+  // a camera spot beside the kill, looking back across it, that isn't inside a wall
+  const side = new V3(-dir.z, 0, dir.x), dist = (zone === 'head' ? 4.6 : zone === 'limb' ? 4.4 : 5.2) * Math.max(1, s * .8);
+  let pos = null;
+  for (const [a, b] of [[1, -.5], [-1, -.5], [1, .4], [-1, .4], [.5, -1.1], [-.5, -1.1]]) {   // off to the side, a little behind the bot so the spray flies away from the camera
+    const p = c.clone().addScaledVector(side, a * dist).addScaledVector(dir, -b * dist * .6).setY(Math.max(1.2, (zone === 'head' ? 1.75 : 1.3) * s));
+    if (!insideSolid(p) && lineOfSight(p, c)) { pos = p; break; }
+  }
+  killScene = { t: 0, dur: zone === 'head' ? 2.6 : 2.1, from: camera.position.clone(), fromQ: camera.quaternion.clone(), to: pos || camera.position.clone(), look: zone === 'head' ? hp.clone() : c.clone(), orbit: pos ? (Math.random() < .5 ? 1 : -1) : 0, k: 1, zone };
+  trigger = adsHeld = false; if (view) view.group.visible = false;
+  hitStopT = 0; $('hud').classList.add('killcam');
+}
+const _ksQ = new THREE.Quaternion(), _ksM = new THREE.Matrix4();
+// returns the time scale for this frame (raw = real seconds)
+function stepKillScene(raw) {
+  const K = killScene; if (!K) return 1;
+  K.t += raw; const f = K.t / K.dur;
+  if (f >= 1 || state !== 'playing') { endKillScene(); return 1; }
+  // slow down hard, hold, then speed back up at the end
+  K.k = f < .12 ? 1 - f / .12 * .88 : f < .78 ? .12 : .12 + (f - .78) / .22 * .88;
+  const e = Math.min(1, f / .22), ease = e * e * (3 - 2 * e), back = f > .82 ? (f - .82) / .18 : 0;
+  const p = K.from.clone().lerp(K.to, ease);
+  if (K.orbit) { const v = p.clone().sub(K.look); v.applyAxisAngle(new V3(0, 1, 0), K.orbit * f * .55); p.copy(K.look).add(v); }
+  p.lerp(K.from, back * back);
+  camera.position.copy(p);
+  _ksM.lookAt(camera.position, K.look, camera.up); _ksQ.setFromRotationMatrix(_ksM);
+  camera.quaternion.copy(K.fromQ).slerp(_ksQ, ease * (1 - back * back)); camera.updateMatrixWorld();
+  trigger = false;
+  return K.k;
+}
+function endKillScene() {
+  if (!killScene) return; killScene = null; $('hud').classList.remove('killcam');
+  camera.position.set(player.pos.x, player.pos.y + 1.7, player.pos.z); camera.rotation.set(player.pitch, player.yaw, 0);
+}
+// blood on the lens: a few splats over the screen that run and fade
+let screenBloodEl = null;
+function screenBlood(k) {
+  if (fxSettings.blood === 'off') return;
+  if (!screenBloodEl) { screenBloodEl = document.createElement('canvas'); screenBloodEl.id = 'lensBlood'; document.body.appendChild(screenBloodEl); }
+  const c = screenBloodEl, W = c.width = 640, H = c.height = 400, x = c.getContext('2d'), col = fxSettings.blood === 'oil' ? '16,17,24' : '120,14,14';
+  for (let i = 0; i < Math.round(5 + k * 10); i++) {
+    const cx = rand(0, W), cy = rand(0, H * .8), r = rand(8, 26) * (.6 + k);
+    x.fillStyle = `rgba(${col},${rand(.55, .85)})`; x.beginPath(); x.arc(cx, cy, r, 0, 7); x.fill();
+    for (let j = 0; j < 8; j++) { const a = rand(0, 7), d = r * rand(1.1, 2.2); x.beginPath(); x.arc(cx + Math.cos(a) * d, cy + Math.sin(a) * d, rand(1.5, 5), 0, 7); x.fill(); }
+    x.fillRect(cx - r * .15, cy, r * .3, rand(20, 90) * k);   // a run down the glass
+  }
+  c.style.transition = 'none'; c.style.opacity = '1'; void c.offsetWidth; c.style.transition = 'opacity 2.6s ease-in 1.4s'; c.style.opacity = '0';
+}
 function onKill(bot, head, weaponName, o) {
   stats.kills++; if (head) stats.heads++;
+  if (!o.helper && !o.quiet && killSceneOk() && !bots.some(b => b.alive)) startKillScene(bot, head ? 'head' : o.blast ? 'blast' : o.zone || 'body', o);
   // kill punch: hit-stop (longer for headshots, longest for bosses) and a small camera kick
   if (!o.helper) { hitStopT = Math.max(hitStopT, bot.t.boss ? .22 : head ? .065 : o.blast ? .03 : .045); player.shake += bot.t.boss ? 1.2 : head ? .35 : .2; }
   if (cheats.confetti) { const c = bot.center(); [0xff8fab, 0x7bd8b5, 0x8fb8ff, 0xffc86b, 0xc49bff].forEach(col => sparks(c, col, 10, 8)); }
@@ -1235,7 +1286,7 @@ function meleeHit(it, w) {
   if (w.slam) smoke(player.pos.clone().addScaledVector(fwd.setY(0).normalize(), 2).setY(.2), 5, .6, 1);
 }
 function meleeTick(it, w, dt) {
-  const T = trigger || (adm.auto && aimOnEnemy);
+  const T = trigger || ((adm.auto || touchAuto()) && aimOnEnemy);
   it.fireCd -= dt;
   if (it.hitT > 0 && (it.hitT -= dt) <= 0) meleeHit(it, w);
   if (!T || it.fireCd > 0 || player.switchT > 0 || player.mantle) return;
@@ -1255,7 +1306,7 @@ function handleFire(dt) {
   const it = cur(), w = it.w;
   if (w.melee) return meleeTick(it, w, dt);
   // admin auto-shoot: pulls the trigger for you while your crosshair is on a bot
-  const T = trigger || (adm.auto && aimOnEnemy); if (adm.auto && aimOnEnemy) player.semiReady = true;
+  const af = (adm.auto || touchAuto()) && aimOnEnemy, T = trigger || af; if (af) player.semiReady = true;
   if (!T) player.semiReady = true;
   it.fireCd -= dt;
   if (it.cycleT > 0) { it.cycleT -= dt; if (it.cycleT <= 0 && w.cycle) shell(ejectPos(), ejectVel(w), 0xd4a73a, caseKind(w), player.yaw); }
@@ -1419,7 +1470,7 @@ function trace(origin, dir, w, muzzle, pellet) {
     if (w.ramp) dmg *= 1 + player.ramp * (w.ramp - 1);
     if (w.lastShot && cur()?.mag === 0) dmg *= w.lastShot;
     if (w.execute && !bot.t.boss && bot.hp - dmg * (bot.t.dr || 1) < bot.t.hp * w.execute) { dmg = lethal(bot); sparks(h.point, 0xd6453d, 10, 5); }
-    damageBot(bot, dmg, head, h.point, w.name, dir, { weaponId: w.id, force, ml, core: !!h.object.userData.core });
+    damageBot(bot, dmg, head, h.point, w.name, dir, { weaponId: w.id, force, ml, core: !!h.object.userData.core, zone, part: h.object });
     if (w.lifesteal && floorMod.id !== 'blood') player.hp = Math.min(player.maxHp, player.hp + dmg * w.lifesteal);
     if (w.knock && pushable(bot)) bot.knock = { x: dir.x * w.knock, z: dir.z * w.knock, t: .22 };
     if (w.zap && pellet === 0) zapChain(bot, w, seen);
@@ -1579,8 +1630,9 @@ function updatePlayer(dt) {
     sliding = player.slideT > 0; if (sliding) { player.slideT -= dt; if ((slideMarkT -= dt) <= 0) { slideMarkT = .06; slideMark(player.pos, player.yaw); stepSplash(player.pos, .6); } }
     // backpedalling and strafing are a little slower than running forward, like a real body
     if (keys.KeyW) want.add(fwd); if (keys.KeyS) want.addScaledVector(fwd, -.78); if (keys.KeyD) want.addScaledVector(right, .9); if (keys.KeyA) want.addScaledVector(right, -.9);
+    if (TC.on && (TC.mx || TC.my)) { want.addScaledVector(fwd, -TC.my * (TC.my > 0 ? .78 : 1)); want.addScaledVector(right, TC.mx * .9); } // touch stick: how far you push is how fast you go
     const wasSprint = player.sprinting;
-    player.sprinting = !sliding && shift && keys.KeyW && !adsHeld && player.crouch < .3 && !(w.spin && trigger) && !player.tired && player.sta > 0;
+    player.sprinting = !sliding && ((shift && keys.KeyW) || (TC.on && TC.sprint)) && !adsHeld && player.crouch < .3 && !(w.spin && trigger) && !player.tired && player.sta > 0;
     if (wasSprint && !player.sprinting && !sliding) player.sprintRecover = .2;
     player.sprintRecover -= dt;
     // dash: a quick burst in the direction you're moving, also mid-air. Charges refill one at a time.
@@ -1628,7 +1680,7 @@ function updatePlayer(dt) {
       }
       player.jCharge = 0;
     }
-    if ((jp || keys.Space) && keys.KeyW && (jp || !player.onGround) && player.vel.y < 4) {
+    if ((jp || keys.Space) && fwdHeld() && (jp || !player.onGround) && player.vel.y < 4) {
       const land = ledgeAhead(p, fwd, player.onGround ? .9 : .3);
       if (land) { player.mantle = { a: p.clone(), b: land, t: 0, dur: .3 + (land.y - p.y) * .08, fast: player.sprinting || hsNow > 7 }; player.wallT = 0; climbed = true; SND.mantle(); }
     }
@@ -1667,7 +1719,7 @@ function updatePlayer(dt) {
     }
     // wall-run: airborne, holding forward and sprint, next to a wall
     const gBelow = groundAt(p.x, p.z, .42, p.y, .5);
-    const side = !player.onGround && keys.KeyW && player.wallBudget > 0 && p.y > gBelow + .5 ? wallSide(p, right) : 0;
+    const side = !player.onGround && fwdHeld() && player.wallBudget > 0 && p.y > gBelow + .5 ? wallSide(p, right) : 0;
     if (side && !player.tired && player.sta > 0 && (player.wallT > 0 || (shift && player.vel.y < 5 && side !== player.lastWall))) {
       if (player.wallT <= 0) { SND.wallrun(); player.vel.y = Math.max(player.vel.y, 2.5); moveCombo('WALL RUN'); }
       player.wallT = .2; player.wallSide = side; player.wallBudget -= dt;
@@ -2034,7 +2086,7 @@ function poseView(dt, it, w, speed, sliding) {
     view.group.quaternion.slerp(qd, e); gp.lerp(_dp.copy(DETAIL_POS).sub(c), e);
   }
   if (view.armsG) view.armsG.visible = view.detT < .5;
-  view.group.visible = !(magnified(w) && player.adsT > .9) && !bananaPetting(); // the gun goes down while you pet the banana
+  view.group.visible = !(magnified(w) && player.adsT > .9);
   if (view.spinner) view.spinner.rotation.z += dt * 40 * player.spin;
   // pistol slide blows back and locks open on an empty mag
   // Pistol slide, like the real thing: slams back its full travel (about a third of its length) in a few hundredths of
@@ -2504,9 +2556,9 @@ function drawRange() {
 }
 // home-network test hook (DEV only: localhost and LAN addresses): lets a headless browser play the range without a mouse
 let devHold = false; // DEV test hook: keeps a headless browser (no mouse lock) from pausing
-if (DEV) window.psDev = { state: () => state, play: () => { state = 'playing'; devHold = true; aimHint(false); }, range: () => rangeC && { ...rangeC }, targets: () => targets().map(t => ({ kind: t.kind, x: t.x, y: t.y, z: t.z, alive: t.alive, up: t.up })),
-  shoot: (x, y, z) => { const o = camera.position.clone(), d = new V3(x, y, z).sub(o).normalize(); return trace(o, d, cur().w, o, 0); }, key: (k, v) => { keys[k] = v; }, bless: () => bananaBlessing(), tp: (x, z, yaw = 0, pitch = 0) => { player.pos.set(x, 0, z); player.vel.set(0, 0, 0); player.yaw = yaw; player.pitch = pitch; }, banana: () => ({ mul: bananaMul, gun: player.slots.primary?.base.id, cash: player.cash }),
-  world: () => world, map: name => { const seed = seedFor(name, 3); if (seed == null) return null; clearBots(); forcedSeed = seed; enterFloor(3); clearBots(); return { name: mapDef.name, spawn: mapDef.spawn }; }, pos: () => [+player.pos.x.toFixed(2), +player.pos.y.toFixed(2), +player.pos.z.toFixed(2)], god: () => { player.hp = 1e9; player.maxHp = 1e9; }, bots: () => clearBots(), wave: n => { spawnWave(n); return bots.length; }, q: l => { settings.quality = l; applySettings(); return quality.level; }, drawlog: () => new Promise(res => { const orig = renderer.renderBufferDirect, C = {}; renderer.renderBufferDirect = function (cam, sc, geo, mat, obj, grp) { let o = obj, path = []; while (o && path.length < 4) { path.push(o.name || o.type); o = o.parent; } const k = (cam.isOrthographicCamera ? 'SHADOW ' : '') + path.reverse().join('>') + ' [' + mat.type + ']'; C[k] = (C[k] || 0) + 1; return orig.apply(this, arguments); }; setTimeout(() => { renderer.renderBufferDirect = orig; res(Object.entries(C).sort((a, b) => b[1] - a[1]).slice(0, 60)); }, +(window.__dlT || 60)); }), freeze: on => { adm.freeze = on; return on; }, botList: () => bots.map(b => { const h = b.head ? b.head.getWorldPosition(new V3()) : b.center(); return { kind: b.kind, alive: b.alive, hp: b.hp, x: +b.pos.x.toFixed(2), z: +b.pos.z.toFixed(2), hx: h.x, hy: h.y, hz: h.z, cy: b.center().y }; }), botParts: i => { const b = bots[i]; const L = []; b.group.traverse(o => { if (o.isMesh && o.visible) L.push((o.parent === b.group ? 'root' : o.parent === b.head ? 'head' : o.parent.userData.gun ? 'gun' : 'piv') + ' ' + o.material.type.slice(4, 8) + ' #' + o.material.color?.getHexString() + (o.userData.src ? ' J' + o.userData.src.length : '') + (o.userData.head ? ' H' : '') + (o.userData.limb ? ' L' : '') + (o.castShadow ? '' : ' ns')); }); return b.kind + ': ' + L.sort().join(' | '); }, bench: () => { benchStart(null); return !!bench; }, benchSim: (gapFn, workFn, n = 80) => { const log = []; for (let k = 0; k < n && bench; k++) { const B = bench; B.gaps = Array.from({ length: 60 }, () => gapFn(B.cq, B)); B.work = Array.from({ length: 60 }, () => workFn(B.cq, B)); B.t0 -= 9000; const before = B.phase + ':' + B.step; benchTick(); if (bench) log.push(before + ' -> ' + bench.phase + ':' + bench.step + ' ' + bench.label); } return log; }, benchInfo: () => bench ? { phase: bench.phase, step: bench.step, label: bench.label, target: +bench.target.toFixed(1), hz: bench.hz, last: bench.last, n: bench.gaps.length, t: +bench.t.toFixed(1), cam: camera.position.toArray().map(v => +v.toFixed(1)) } : { done: true, q: settings.quality, cq: settings.customQ, cap: settings.fpsCap }, holdSim: (gap, n) => { for (let i = 0; i < n; i++) holdTick(gap); return { holdBad, step: settings.customQ?.step }; }, holdInfo: () => ({ holdBad, holdT, step: settings.customQ?.step, probe: !!probe, capTold, capGpu }), perf: () => ({ botMeshes: bots.reduce((n, b) => { let k = 0; b.group.traverse(o => { if (o.isMesh && o.visible) k++; }); return n + k; }, 0), logic: +logicMs.toFixed(2), draw: +drawMs.toFixed(2), draws: drawCalls, work: +workMs.toFixed(2), tris: renderer.info.render.triangles, bots: bots.length, prog: renderer.info.programs?.length, geos: renderer.info.memory.geometries, tex: renderer.info.memory.textures }), look: () => { const L = []; scene.traverse(o => { if (o.isLight && o.intensity > 0) L.push(o.type + ":" + o.intensity.toFixed(2)); }); return { far: camera.far, fog: scene.fog?.density ?? scene.fog?.far, bg: scene.background?.getHexString?.(), env: scene.environmentIntensity, L, q: settings.quality }; } };
+if (DEV) window.psDev = { tedit: on => TC.edit(on), lay: () => JSON.stringify(settings.tbLayout), aim: (x, z) => { const b = bots.find(b => b.alive); if (!b) return 'no bot'; player.pos.set(b.pos.x + 12, b.pos.y + .05, b.pos.z); player.vel.set(0, 0, 0); b.update = () => true; const dx = b.pos.x - player.pos.x, dz = b.pos.z - player.pos.z; player.yaw = Math.atan2(-dx, -dz) + .05; player.pitch = 0; return Math.hypot(dx, dz); }, tc: () => ({ on: TC.on, run: { ...TC.run }, trusted: TC.trusted(), verdict: TC.verdict(), mx: TC.mx, my: TC.my, yaw: player.yaw, pos: [player.pos.x, player.pos.z], ads: adsHeld, auto: touchAuto() }), state: () => state, play: () => { state = 'playing'; devHold = true; aimHint(false); }, range: () => rangeC && { ...rangeC }, targets: () => targets().map(t => ({ kind: t.kind, x: t.x, y: t.y, z: t.z, alive: t.alive, up: t.up })),
+  shoot: (x, y, z) => { const o = camera.position.clone(), d = new V3(x, y, z).sub(o).normalize(); return trace(o, d, cur().w, o, 0); }, key: (k, v) => { keys[k] = v; }, tp: (x, z, yaw = 0, pitch = 0) => { player.pos.set(x, 0, z); player.vel.set(0, 0, 0); player.yaw = yaw; player.pitch = pitch; },
+  world: () => world, map: name => { const seed = seedFor(name, 3); if (seed == null) return null; clearBots(); forcedSeed = seed; enterFloor(3); clearBots(); return { name: mapDef.name, spawn: mapDef.spawn }; }, pos: () => [+player.pos.x.toFixed(2), +player.pos.y.toFixed(2), +player.pos.z.toFixed(2)], god: () => { player.hp = 1e9; player.maxHp = 1e9; }, bots: () => clearBots(), wave: n => { spawnWave(n); return bots.length; }, q: l => { settings.quality = l; applySettings(); return quality.level; }, drawlog: () => new Promise(res => { const orig = renderer.renderBufferDirect, C = {}; renderer.renderBufferDirect = function (cam, sc, geo, mat, obj, grp) { let o = obj, path = []; while (o && path.length < 4) { path.push(o.name || o.type); o = o.parent; } const k = (cam.isOrthographicCamera ? 'SHADOW ' : '') + path.reverse().join('>') + ' [' + mat.type + ']'; C[k] = (C[k] || 0) + 1; return orig.apply(this, arguments); }; setTimeout(() => { renderer.renderBufferDirect = orig; res(Object.entries(C).sort((a, b) => b[1] - a[1]).slice(0, 60)); }, +(window.__dlT || 60)); }), freeze: on => { adm.freeze = on; return on; }, botList: () => bots.map(b => { const h = b.head ? b.head.getWorldPosition(new V3()) : b.center(); return { kind: b.kind, alive: b.alive, hp: b.hp, x: +b.pos.x.toFixed(2), z: +b.pos.z.toFixed(2), hx: h.x, hy: h.y, hz: h.z, cy: b.center().y }; }), botParts: i => { const b = bots[i]; const L = []; b.group.traverse(o => { if (o.isMesh && o.visible) L.push((o.parent === b.group ? 'root' : o.parent === b.head ? 'head' : o.parent.userData.gun ? 'gun' : 'piv') + ' ' + o.material.type.slice(4, 8) + ' #' + o.material.color?.getHexString() + (o.userData.src ? ' J' + o.userData.src.length : '') + (o.userData.head ? ' H' : '') + (o.userData.limb ? ' L' : '') + (o.castShadow ? '' : ' ns')); }); return b.kind + ': ' + L.sort().join(' | '); }, bench: () => { benchStart(null); return !!bench; }, benchSim: (gapFn, workFn, n = 80) => { const log = []; for (let k = 0; k < n && bench; k++) { const B = bench; B.gaps = Array.from({ length: 60 }, () => gapFn(B.cq, B)); B.work = Array.from({ length: 60 }, () => workFn(B.cq, B)); B.t0 -= 9000; const before = B.phase + ':' + B.step; benchTick(); if (bench) log.push(before + ' -> ' + bench.phase + ':' + bench.step + ' ' + bench.label); } return log; }, benchInfo: () => bench ? { phase: bench.phase, step: bench.step, label: bench.label, target: +bench.target.toFixed(1), hz: bench.hz, last: bench.last, n: bench.gaps.length, t: +bench.t.toFixed(1), cam: camera.position.toArray().map(v => +v.toFixed(1)) } : { done: true, q: settings.quality, cq: settings.customQ, cap: settings.fpsCap }, holdSim: (gap, n) => { for (let i = 0; i < n; i++) holdTick(gap); return { holdBad, step: settings.customQ?.step }; }, holdInfo: () => ({ holdBad, holdT, step: settings.customQ?.step, probe: !!probe, capTold, capGpu }), perf: () => ({ botMeshes: bots.reduce((n, b) => { let k = 0; b.group.traverse(o => { if (o.isMesh && o.visible) k++; }); return n + k; }, 0), logic: +logicMs.toFixed(2), draw: +drawMs.toFixed(2), draws: drawCalls, work: +workMs.toFixed(2), tris: renderer.info.render.triangles, bots: bots.length, prog: renderer.info.programs?.length, geos: renderer.info.memory.geometries, tex: renderer.info.memory.textures }), wx: id => { applyWeather(id, true); return weather; }, brk: () => breakList.filter(e => e.alive && !e.glass).map(e => ({ i: e.i, kind: e.kind, x: +e.mid.x.toFixed(1), y: +e.mid.y.toFixed(2), z: +e.mid.z.toFixed(1), hp: Math.round(e.hp), boom: !!e.boom })), course: id => { rangeWant = id; start('range'); return id; }, rangeGo: () => { if (rangeC) rangeC.count = .001; return 1; }, ray: (x, y, z) => { const o = camera.position.clone(), d = new V3(x, y, z).sub(o).normalize(); raycaster.set(o, d); raycaster.far = 300; return raycaster.intersectObjects(bots.map(b => b.group), true).slice(0, 6).map(h => { const b = findBot(h.object); return [h.distance.toFixed(2), h.object.userData.head ? 'H' : h.object.userData.limb ? 'L' : '-', h.object.parent?.userData.gun ? 'gun' : '', b ? hitZone(b, h) : 'nobot', h.object.material.color?.getHexString()].join(' '); }); }, botTris: ids => { const out = {}; for (const id of ids) { const b = new Bot(id, new V3(0, 0, 0)); let t = 0, d = 0; b.group.traverse(o => { if (o.isMesh && !o.userData.ui) { d++; const g = o.geometry; t += (g.index ? g.index.count : g.attributes.position.count) / 3; } }); out[id] = [Math.round(t), d]; if (ids.length === 1) { const L = []; b.group.traverse(o => { if (o.isMesh && !o.userData.ui) L.push((o.parent === b.group ? 'root' : o.parent === b.head ? 'head' : b.legs.includes(o.parent) ? 'leg' : b.arms.includes(o.parent) ? 'arm' : o.parent.userData.gun ? 'gun' : 'other') + ':' + o.material.type.slice(4, 9) + ':' + (o.material.color?.getHexString()) + (o.userData.src ? '*' + o.userData.src.length : '')); }); out.list = L.sort(); } b.remove(); } return out; }, lineup: (ids, gap = 1.6, dist = 4, turn = 0) => { clearBots(); adm.freeze = true; const pl = ctx.playing; ctx.playing = () => false; const f = new V3(Math.sin(player.yaw), 0, Math.cos(player.yaw)).multiplyScalar(-1), r = new V3(f.z, 0, -f.x); ids.forEach((id, i) => { const p = player.pos.clone().addScaledVector(f, dist).addScaledVector(r, (i - (ids.length - 1) / 2) * gap); const b = new Bot(id, p); b.yaw = player.yaw + turn; b.group.rotation.y = player.yaw + turn; b.spawnT = 1; b.group.scale.setScalar(b.t.scale); bots.push(b); }); ctx.playing = pl; return bots.length; }, look: () => { const L = []; scene.traverse(o => { if (o.isLight && o.intensity > 0) L.push(o.type + ":" + o.intensity.toFixed(2)); }); return { far: camera.far, fog: scene.fog?.density ?? scene.fog?.far, bg: scene.background?.getHexString?.(), env: scene.environmentIntensity, L, q: settings.quality }; } };
 function updateTraining(dt) {
   const t = training; t.moved += player.pos.distanceTo(t.last); t.last.copy(player.pos);
   t.kills = stats.kills - t.k0;
@@ -2577,7 +2629,7 @@ function multiPop(n) {
   clearTimeout(multiPop.tm); multiPop.tm = setTimeout(() => el.classList.remove('go'), 1400);
   player.shake += .3 + Math.min(n, 8) * .08;
 }
-function hitmark(head, kill) { if (!settings.hitmarkers) return; const h = $('hitmarker'); h.className = (kill ? 'kill' : head ? 'head' : '') + ' pop'; h.style.opacity = 1; clearTimeout(hitmark.t); hitmark.t = setTimeout(() => { h.style.opacity = 0; h.classList.remove('pop'); }, kill ? 240 : 110); }
+function hitmark(head, kill) { if (TC.on) buzz(kill ? 28 : head ? 16 : 7); if (!settings.hitmarkers) return; const h = $('hitmarker'); h.className = (kill ? 'kill' : head ? 'head' : '') + ' pop'; h.style.opacity = 1; clearTimeout(hitmark.t); hitmark.t = setTimeout(() => { h.style.opacity = 0; h.classList.remove('pop'); }, kill ? 240 : 110); }
 
 // ---------- HUD ----------
 const mm = $('mm').getContext('2d');
@@ -2877,9 +2929,9 @@ const putS = (k, v) => {
   settings[k] = v;
 };
 const pctF = v => Math.round(v * 100) + '%', mulF = v => (+v).toFixed(2) + '×', numF = v => (+v).toFixed(1);
-const FMT = { 'cq.res': v => v + '%', sens: mulF, adsSens: mulF, padSens: mulF, bob: pctF, wobble: pctF, hurtFx: pctF, fov: v => v + '°', vol: pctF, music: pctF, hud: pctF, 'xh.size': numF, 'xh.thick': numF, 'xh.gap': numF, 'xh.opacity': pctF };
+const FMT = { 'cq.res': v => v + '%', touchSens: mulF, tbSize: pctF, tbOpacity: pctF, sens: mulF, adsSens: mulF, padSens: mulF, bob: pctF, wobble: pctF, hurtFx: pctF, fov: v => v + '°', vol: pctF, music: pctF, hud: pctF, 'xh.size': numF, 'xh.thick': numF, 'xh.gap': numF, 'xh.opacity': pctF };
 // ---------- graphics test: builds a Custom preset for this computer ----------
-// v0.99.14 rebuilt. The old test ran on the menu (a small map seen from the sky, nothing happening) and passed a setting
+// v0.99.15 rebuilt. The old test ran on the menu (a small map seen from the sky, nothing happening) and passed a setting
 // as soon as frames just kept up, and the setup it saved had more clouds, rain and ground detail than the one it tested.
 // So a Mac that only just held 60 on the menu dropped to 30 in a real fight. Now it:
 //  - loads a busy town map and walks a camera through the streets at eye height with your gun out, 22 bots and a
@@ -3134,7 +3186,7 @@ function cqParse(code) {
       const row = CQ.flatMap(([, r]) => r).find(r => r[0] === k), v = a[i];
       if (row[2] === 'onoff' || (Array.isArray(row[2]) && typeof row[2][0][0] === 'boolean')) out[k] = !!v;
       else if (row[2] === 'slider') out[k] = Math.max(40, Math.min(100, Math.round(+v / 5) * 5)) || 100;
-      else { const ok = row[2].find(o => o[0] === +v); if (!ok) return null; out[k] = ok[0]; }
+      else { if (!Number.isFinite(+v)) return null; out[k] = row[2].reduce((a, o) => Math.abs(o[0] - v) < Math.abs(a[0] - v) ? o : a)[0]; } // the nearest choice (Potato's 800 raindrops is between two)
     }
     return out;
   } catch (e) { return null; }
@@ -3164,6 +3216,20 @@ function customRows() {
     + `<div class="set"><span>Load code</span><div class="codebox"><input id="cqLoad" placeholder="PSG1-..." style="width:100%;text-transform:none"><button data-cq="load">LOAD</button></div><span class="cqmsg"></span></div>`;
 }
 $('benchCancel').onclick = () => benchEnd(false);
+// Graphics from a link (the Mac check script in tools/ makes one): asks first, then loads it as Custom with Hold FPS on
+function importLink() {
+  const m = location.hash.match(/[#&]cq=(PSG1-[A-Za-z0-9+/]+)(?:&fps=(\d+))?/); if (!m) return;
+  history.replaceState(null, '', location.pathname + location.search);
+  const c = cqParse(m[1]); if (!c) { toast('GRAPHICS', 'That settings link is broken', 'Try copying it again.', '⚙'); return; }
+  const fps = Math.min(240, Math.max(30, +m[2] || 60));
+  if (!confirm(`Load the graphics settings from your Mac check?\n\nThey replace your current graphics settings, aiming for ${fps} FPS. You can change them any time in Settings > Graphics.`)) return;
+  settings.customQ = { ...c, fps, hold: true, step: -1 }; QUALITY.custom = buildCustom(settings.customQ);
+  settings.quality = 'custom'; settings.res = 'auto'; settings.autoRes = true;
+  lastQuality = null; applySettings();
+  toast('GRAPHICS', 'Settings from your Mac check loaded', `Custom, aiming for ${fps} FPS with Hold FPS on. Fine-tune with Settings > Graphics > Test this Mac.`, '⚙');
+}
+setTimeout(() => { try { importLink(); } catch (e) { report('Settings link', e); } }, 1200);
+addEventListener('hashchange', () => { try { importLink(); } catch (e) { } });
 addEventListener('keydown', e => { if (bench && e.code === 'Escape') { e.stopImmediatePropagation(); e.preventDefault(); benchEnd(false); } }, true);
 const QUALITY_NOTE = { potato: 'For old or 1 GB laptops. Low resolution, no shadows or effects, simpler bots, less blood, and the HUD, minimap and far bots update less often.', low: 'No post effects or glow, lower resolution, shorter shadow range. HUD and far bots update a bit less often.', medium: 'Glow, colour grading and light anti-aliasing.', high: 'Recommended. Sharp image, smooth edges, detailed bots out to 90 m.', ultra: 'Full resolution, the sharpest shadows and detailed bots out to 120 m. Needs a strong GPU.', superultra: 'For screenshots, not for playing: drawn bigger than your screen, 8K soft shadows, ray tracing at Max (light that bounces colour off walls, soft shadows in every corner, reflections, sun rays), the most ground detail and cloud shadows. Expect a very low frame rate.' };
 const HM_COLORS = ['#fffaf0', '#ffe14d', '#4fd1c5', '#ff4fd8', '#ff3b30'];
@@ -3446,6 +3512,54 @@ begin
   delete from public.scores s where s.user_id = them.id;
 end $$;
 grant execute on function public.clear_scores(text) to authenticated;
+-- phone board (same as docs/mobile.sql)
+alter table public.scores add column if not exists input text not null default 'pc';
+create index if not exists scores_input_mode_score on public.scores (input, mode, score desc);
+
+create or replace function public.submit_score(score_ int, floor_ int, kills_ int, secs_ int, mode_ text, input_ text) returns void
+language plpgsql security definer set search_path = '' as $$
+begin
+  if auth.uid() is null then raise exception 'sign in first'; end if;
+  if mode_ not in ('easy', 'normal', 'hard', 'daily') then raise exception 'bad mode'; end if;
+  if input_ not in ('pc', 'touch') then raise exception 'bad input'; end if;
+  if score_ < 1 or score_ > 100000000 or floor_ < 1 or floor_ > 1000 or kills_ < 0 or secs_ < 0 then raise exception 'bad score'; end if;
+  if exists (select 1 from public.scores s where s.user_id = auth.uid() and s.created_at > now() - interval '15 seconds') then raise exception 'slow down'; end if;
+  insert into public.scores (user_id, score, floor, kills, secs, mode, input) values (auth.uid(), score_, floor_, kills_, secs_, mode_, input_);
+end $$;
+revoke execute on function public.submit_score(int, int, int, int, text, text) from public, anon;
+grant execute on function public.submit_score(int, int, int, int, text, text) to authenticated;
+
+-- the computer board: only mouse / keyboard / controller runs
+create or replace function public.top_scores(mode_ text default 'all')
+returns table (username text, role text, score int, floor int, kills int, mode text, created_at timestamptz)
+language plpgsql stable security definer set search_path = '' as $$
+begin
+  if auth.uid() is null then raise exception 'sign in first'; end if;
+  return query select t.username, t.role, t.score, t.floor, t.kills, t.mode, t.created_at from (
+    select distinct on (s.user_id) p.username, p.role, s.score, s.floor, s.kills, s.mode, s.created_at
+      from public.scores s join public.profiles p on p.id = s.user_id
+      where s.input = 'pc' and (mode_ = 'all' or s.mode = mode_)
+      order by s.user_id, s.score desc) t
+    order by t.score desc limit 100;
+end $$;
+revoke execute on function public.top_scores(text) from public, anon;
+grant execute on function public.top_scores(text) to authenticated;
+
+-- either board by name ('pc' or 'touch')
+create or replace function public.top_scores_by(mode_ text default 'all', input_ text default 'pc')
+returns table (username text, role text, score int, floor int, kills int, mode text, created_at timestamptz)
+language plpgsql stable security definer set search_path = '' as $$
+begin
+  if auth.uid() is null then raise exception 'sign in first'; end if;
+  return query select t.username, t.role, t.score, t.floor, t.kills, t.mode, t.created_at from (
+    select distinct on (s.user_id) p.username, p.role, s.score, s.floor, s.kills, s.mode, s.created_at
+      from public.scores s join public.profiles p on p.id = s.user_id
+      where s.input = input_ and (mode_ = 'all' or s.mode = mode_)
+      order by s.user_id, s.score desc) t
+    order by t.score desc limit 100;
+end $$;
+revoke execute on function public.top_scores_by(text, text) from public, anon;
+grant execute on function public.top_scores_by(text, text) to authenticated;
 notify pgrst, 'reload schema';`;
 // the yellow "run this in Supabase" box, used on the ADMIN page and the leaderboard
 const sqlBox = (title, sql = SETUP_SQL) => `<div class="admsql"><b>${title}</b> Open Supabase → SQL Editor → New query, paste this, and press Run (running it again later is fine):<pre>${sql.replace(/</g, '&lt;')}</pre><button class="go alt" data-copy="${sql === SETUP_SQL ? 1 : 'range'}">${ic('paste')}COPY SQL</button></div>`;
@@ -3454,13 +3568,13 @@ const roleTag = r => ROLE_NAME[r] ? `<em class="adm r-${r}">${ROLE_NAME[r]}</em>
 // ---------- the global leaderboard (Records page) ----------
 // Everyone's best runs. Only signed-in players can see it; finished runs go up when you die, unless you used cheats,
 // the admin panel or were in training.
-let lb = { tab: 'all', mode: 'all', rows: [], ready: true, err: '', msg: '', busy: false, at: 0, got: '' };
+let lb = { tab: 'all', mode: 'all', input: TOUCH_DEV && PHONE ? 'touch' : 'pc', rows: [], ready: true, err: '', msg: '', busy: false, at: 0, got: '' };
 const LB_MODES = [['all', 'ALL'], ['normal', 'NORMAL'], ['hard', 'HARD'], ['easy', 'EASY'], ['daily', 'DAILY']];
 async function loadBoard(force) {
   if (!account.user) return renderGlobalBoard();
-  if (!force && lb.got === lb.mode && Date.now() - lb.at < 20000) return renderGlobalBoard();
-  lb.busy = true; renderGlobalBoard(); const want = lb.mode;
-  try { const r = await topScores(want); if (want !== lb.mode) return; lb.rows = r.rows; lb.ready = r.ready; lb.err = ''; lb.at = Date.now(); lb.got = want; }
+  if (!force && lb.got === lb.mode + lb.input && Date.now() - lb.at < 20000) return renderGlobalBoard();
+  lb.busy = true; renderGlobalBoard(); const want = lb.mode + lb.input;
+  try { const r = await topScores(lb.mode, lb.input === 'touch' ? 'touch' : null); if (want !== lb.mode + lb.input) return; lb.old = !!r.old; lb.rows = r.rows; lb.ready = r.ready; lb.err = ''; lb.at = Date.now(); lb.got = want; }
   catch (e) { lb.err = e.message || 'Could not load the leaderboard.'; }
   lb.busy = false; renderGlobalBoard();
 }
@@ -3481,14 +3595,15 @@ document.querySelectorAll('#lbTabs [data-lb]').forEach(b => b.classList.toggle('
     wireCopy(el, () => { lb.msg = 'Copied. Paste it into the Supabase SQL Editor and press Run, then open this page again.'; renderGlobalBoard(); }); return;
   }
   const me = lb.rows.findIndex(r => r.username === account.name);
-  el.innerHTML = `<div class="lbmodes">${LB_MODES.map(([k, t]) => `<button class="tab${lb.mode === k ? ' sel' : ''}" data-lbm="${k}">${t}</button>`).join('')}<button class="tab" id="lbRe" title="Refresh">${ic('refresh')}</button></div>
-    <p class="palsmsg${lb.err ? ' err' : ''}">${lb.err || (lb.busy ? 'Loading...' : me >= 0 ? `You're #${me + 1} of ${lb.rows.length}.` : lb.rows.length ? 'Finish a run without cheats to get on the board.' : '')}</p>
+  el.innerHTML = `<div class="lbmodes">${[['pc', '💻 COMPUTER'], ['touch', '📱 PHONE']].map(([k, t]) => `<button class="tab${lb.input === k ? ' sel' : ''}" data-lbi="${k}">${t}</button>`).join('')}</div><div class="lbmodes">${LB_MODES.map(([k, t]) => `<button class="tab${lb.mode === k ? ' sel' : ''}" data-lbm="${k}">${t}</button>`).join('')}<button class="tab" id="lbRe" title="Refresh">${ic('refresh')}</button></div>
+    <p class="palsmsg${lb.err ? ' err' : ''}">${lb.err || (lb.input === 'touch' && lb.old ? 'The phone board opens soon.' : '') || (lb.busy ? 'Loading...' : me >= 0 ? `You're #${me + 1} of ${lb.rows.length}.` : lb.rows.length ? 'Finish a run without cheats to get on the board.' : '')}</p>
     <div class="board">${lb.rows.length ? lb.rows.map((r, i) => `<div class="brow g${i === 0 ? ' top' : ''}${r.username === account.name ? ' me' : ''}"><div class="rk">${['🥇', '🥈', '🥉'][i] || '#' + (i + 1)}</div>
       <div><b>${escT(r.username)} ${roleTag(r.role)}</b><span>${r.score.toLocaleString()} points · Floor ${r.floor} · ${r.kills} kills</span></div>
       <em>${String(r.mode).toUpperCase()}</em><em>${ago(new Date(r.created_at).getTime())}</em>
       ${account.admin && r.username !== account.name && rank(r.role) < rank(account.role) ? `<button class="x" data-wipe="${escT(r.username)}" title="Delete their scores">${ic('close')}</button>` : '<span></span>'}</div>`).join('')
       : lb.busy ? '' : '<p class="gnote">No runs yet. Be the first on the board!</p>'}</div>`;
   el.querySelectorAll('[data-lbm]').forEach(b => b.onclick = () => { SND.ui(); lb.mode = b.dataset.lbm; loadBoard(); });
+  el.querySelectorAll('[data-lbi]').forEach(b => b.onclick = () => { SND.ui(); lb.input = b.dataset.lbi; loadBoard(); });
   $('lbRe').onclick = () => { SND.ui(); loadBoard(true); };
   el.querySelectorAll('[data-wipe]').forEach(b => b.onclick = async () => {
     const n = b.dataset.wipe; if (!confirm(`Delete all of ${n}'s leaderboard scores? This can't be undone.`)) return;
@@ -3499,7 +3614,9 @@ document.querySelectorAll('#lbTabs [data-lb]').forEach(b => b.onclick = () => { 
 // sends a finished run to the global board
 function sendScore() {
   if (!account.user || score <= 0 || cheatRun || training || admOn()) return;
-  submitScore({ score: Math.floor(score), floor: floorN, kills: stats.kills, secs: Math.round(runTime), mode: dailyRun ? 'daily' : diffKey }).then(() => { lb.at = 0; }).catch(() => { });
+  const input = TC.verdict(); // 'touch', 'pc', or null: aim assist was used and then a mouse, keyboard or controller
+  if (!input) { toast('NOT ON THE LEADERBOARD', 'Touch aim assist + other controls', 'This run mixed touch aim assist with a mouse, keyboard or controller, so it can\'t go on either board.', '📱'); return; }
+  submitScore({ score: Math.floor(score), floor: floorN, kills: stats.kills, secs: Math.round(runTime), mode: dailyRun ? 'daily' : diffKey, input }).then(() => { lb.at = 0; }).catch(() => { });
 }
 // the menu button, and your username in co-op
 function renderAccount() {
@@ -4238,12 +4355,21 @@ function renderSettings(host) {
   const onoff = (k, label) => { const on = String(getS(k)) === 'true';
     return `<div class="set"><span>${label}</span><div><button class="switch${on ? ' on' : ''}" data-k="${k}" data-v="${!on}" role="switch" aria-checked="${on}" aria-label="${label}" title="${on ? 'On' : 'Off'}"></button></div><span></span></div>`; };
   const swatches = (k, label, cols, custom) => `<div class="set"><span>${label}</span><div class="swatches">${cols.map(c => `<button class="sw${getS(k) === c ? ' sel' : ''}" data-k="${k}" data-v="${c}" style="--c:${c}" title="${c}"></button>`).join('')}${custom ? `<label class="sw pick" title="Custom colour"><input type="color" data-color="${k}" value="${getS(k)}"></label>` : ''}</div><span></span></div>`;
+  const touchRows = () => `<div class="bindgrp">Touch screen</div>`
+    + choice('moveStick', 'Move stick', [['float', 'Follows thumb'], ['fixed', 'Stays put']])
+    + choice('lookStyle', 'Look with', [['float', 'Stick · follows thumb'], ['fixed', 'Stick · stays put'], ['drag', 'Swipe']])
+    + `<p class="shelp">Follows thumb: the stick appears wherever you touch. Stays put: it sits in one spot (move it with Edit buttons) and you can touch anywhere on its side to use it. Swipe: drag to turn, like a mouse. A look stick keeps turning while you hold it over, further = faster.</p>`
+    + `<div class="set"><span>Layout</span><div><button class="go" data-tedit="1">EDIT BUTTONS &amp; STICKS</button></div><span></span></div><p class="shelp">Drag any button or stick to move it and give each its own size. RESET in there puts them all back.</p>`
+    + range('touchSens', 'Touch look speed', .3, 3, .05)
+    + onoff('touchAssist', 'Aim assist') + `<p class="shelp">Touch only. While you move a thumb, the crosshair slows a little over bots and drifts gently toward the closest one you can see. It never snaps and never aims for the head. It switches on once you're moving and looking with two thumbs, is off in the aim trainers, and turns off for the rest of a run if you use a mouse, keyboard or controller.</p>`
+    + onoff('autoFire', 'Auto fire') + `<p class="shelp">Shoots by itself while the crosshair is on a bot you can see, so your right thumb only has to aim. Same rules as aim assist.</p>`
+    + choice('touchAds', 'AIM button', [['toggle', 'Tap'], ['hold', 'Hold']]) + range('tbSize', 'Button size', .7, 1.4, .05) + range('tbOpacity', 'Button see-through', .2, 1, .05) + onoff('haptics', 'Buzz on hits') + `<p class="shelp">Android only: iPhones don't let websites buzz.</p><div class="bindgrp">Mouse and controller</div>`;
   const tabs = [['game', 'Game'], ['controls', 'Keybinds'], ['hud', 'HUD'], ['graphics', 'Graphics'], ['crosshair', 'Crosshair'], ['audio', 'Audio']];
   // one tab's rows (setTab is shadowed so the same code can build any tab)
   const tabBody = setTab => { let body = '';
-  if (setTab === 'game') body = ruRow() + range('sens', 'Mouse sensitivity', .2, 3, .05) + range('adsSens', 'Aim sensitivity', .3, 1.5, .05) + range('padSens', 'Controller look', .3, 2.5, .05) + onoff('invertY', 'Invert look')
+  if (setTab === 'game') body = ruRow() + (TOUCH_DEV ? touchRows() : '') + range('sens', 'Mouse sensitivity', .2, 3, .05) + range('adsSens', 'Aim sensitivity', .3, 1.5, .05) + range('padSens', 'Controller look', .3, 2.5, .05) + onoff('invertY', 'Invert look')
     + choice('toggleAds', `Aim (${keyLabel('aim')})`, [[false, 'Hold'], [true, 'Toggle']]) + choice('crouchHold', `Crouch (${keyLabel('crouch')})`, [[false, 'Toggle'], [true, 'Hold']]) + range('fov', 'Field of view', 65, 110, 1)
-    + range('bob', 'Weapon bob', 0, 1, .05) + range('wobble', 'Weapon wobble', 0, 2, .05) + onoff('shake', 'Screen shake') + range('hurtFx', 'Damage flash', 0, 1, .05) + `<p class="shelp">How strongly the screen flashes red when you get hit. Lower it if it's too much.</p>`
+    + range('bob', 'Weapon bob', 0, 1, .05) + range('wobble', 'Weapon wobble', 0, 2, .05) + onoff('shake', 'Screen shake') + onoff('killcam', 'Final kill slow-mo') + range('hurtFx', 'Damage flash', 0, 1, .05) + `<p class="shelp">How strongly the screen flashes red when you get hit. Lower it if it's too much.</p>`
     + `<div class="set"><span>Your save</span><div class="savebtns"><button class="go" data-save="export"><span class="gol">${ic('download')}EXPORT SAVE</span></button><button class="go alt" data-save="import"><span class="gol">${ic('upload')}IMPORT SAVE</span></button></div><span></span></div><p class="shelp">Moves everything (levels, skins, badges, settings, keybinds and a run in progress) to another site or laptop. Export copies a save code and downloads a save file; Import takes either.</p>`;
   else if (setTab === 'hud') body = (FONTS.forEach(loadFont), `<div class="set"><span>Font</span><div class="seg-btn fontpick">${FONTS.map(f => `<button data-k="font" data-v="${f[0]}" class="${(settings.font || 'futura') === f[0] ? 'sel' : ''}" style='font-family:${fontFam(f)}'>${f[1]}</button>`).join('')}</div><span></span></div><p class="shelp">Changes every menu and the HUD straight away. Futura only exists on Macs; the others look the same on every computer.</p>`) + range('hud', 'HUD size', .75, 1.25, .05) + onoff('minimap', 'Minimap') + `<p class="shelp">M still opens the full map when it's off.</p>`
     + onoff('killfeed', 'Kill feed') + onoff('toasts', 'Pop-ups') + `<p class="shelp">Achievement and unlock banners at the top of the screen.</p>`
@@ -4258,7 +4384,7 @@ function renderSettings(host) {
     + choice('rt', 'Ray tracing', [['auto', 'Preset'], ['off', 'Off'], ['perf', 'Performance'], ['quality', 'Quality'], ['max', 'Max']])
     + `<p class="shelp">${post.enabled ? `Traces rays through the scene for soft shadows in every corner, light that bounces colour off nearby walls, and reflections, smoothed over a few frames. Performance and Quality work at half resolution; Max at full. Preset turns it on at Max for Super Ultra. ${post.rt ? `Now: ${['', 'Performance', 'Quality', 'Max'][post.rt]}.` : 'Now: off.'}` : 'Needs Medium graphics or higher.'}</p>`
     + onoff('rtRefl', 'Ray-traced reflections') + onoff('sunRays', 'Sun rays') + `<p class="shelp">Reflections make floors, metal and wet ground mirror what's around them. Sun rays stream through gaps when you look toward the sun. Both only work while ray tracing is on.</p>`
-    + choice('mblur', 'Motion blur', [['off', 'Off'], ['low', 'Low'], ['high', 'High']]) + `<p class="shelp">Smears the world a little when you turn fast. Your gun stays sharp.</p>`
+    + choice('mblur', 'Motion blur', [['off', 'Off'], ['auto', 'Auto'], ['low', 'Low'], ['high', 'High']]) + `<p class="shelp">Smears the world a little when you turn fast. Your gun stays sharp. Auto only blurs when your frame rate drops, so turning still looks smooth (Medium and up).</p>`
     + `<div class="bindgrp">Effects</div>`
     + onoff('bloom', 'Glow (bloom)') + onoff('vignette', 'Vignette') + onoff('grain', 'Film grain') + choice('blood', 'Robot insides', allowed('blood', [['oil', 'Oil & sparks'], ['red', 'Red blood'], ['paint', 'Paint'], ['off', 'Off']]))
     + choice('gore', 'Gore', allowed('gore', [['bath', 'Carnage'], ['extreme', 'Over the top'], ['normal', 'Normal']]))
@@ -4332,6 +4458,7 @@ function renderSettings(host) {
   host.querySelectorAll('[data-bind]').forEach(b => { stop(b); b.onclick = () => startRebind(b, host); });
   const br = host.querySelector('[data-bindreset]'); if (br) { stop(br); br.onclick = () => { settings.binds = {}; applySettings(); SND.ui(); renderSettings(host); }; }
   host.querySelectorAll('[data-save]').forEach(b => { stop(b); b.onclick = () => { SND.ui(); b.dataset.save === 'export' ? exportSave() : importSave(); }; });
+  host.querySelectorAll('[data-tedit]').forEach(b => { stop(b); b.onclick = () => { SND.ui(); TC.edit(true); }; });
   host.querySelectorAll('[data-bench]').forEach(b => { stop(b); b.disabled = state !== 'menu'; b.onclick = () => benchStart(host); });
   host.querySelectorAll('[data-preset]').forEach(b => { stop(b); b.onclick = () => { settings.xh = { ...XH_PRESETS[b.dataset.preset] }; applySettings(); SND.ui(); renderSettings(host); }; });
   host.querySelectorAll('input#xhLoad, input#xhCode').forEach(stop);
@@ -4512,7 +4639,7 @@ document.addEventListener('fullscreenchange', fsLabel); document.addEventListene
 if (!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen)) { $('fsBtn').hidden = true; $('pauseFs').hidden = true; }
 fsLabel(); menuTitle();
 // ---------- update notes: What's new on Play, the Updates page, and a box after each update ----------
-// CHANGELOG.md is the one place update notes are written (updates_v0.99.14.js reads it). The game fetches it fresh when it
+// CHANGELOG.md is the one place update notes are written (updates_v0.99.15.js reads it). The game fetches it fresh when it
 // starts (the saved copy when offline), so a release shows its notes with no extra step. A problem with the notes can
 // only hide them: everything here is wrapped so it can never break the menu.
 const upd = { list: null, loading: false, seen: null, want: false, box: null, timer: 0 };
@@ -5135,12 +5262,12 @@ let guestRun = false, reloading = false;
 function saveRun() {
   if (!['playing', 'paused', 'shop', 'mutate', 'elevator'].includes(state) || player.hp <= 0 || !mapDef || training || rangeC || coop || guestRun || reloading) return; // co-op runs can't be continued later
   const p = player, data = {
-    v: 1, when: Date.now(), kit: p.kit, chests: openedChests(), diff: diffKey, floorN, wave, breakT, seed: mapDef.seed, score, runTime, stragglerT, cheat: cheatRun, skill: skill.target, pipTier: player.pipTier || 0, stats: { ...stats }, runXP: { ...runXP }, runPXP, night: nightWave, floorHit: !!player.floorHit,
+    v: 1, when: Date.now(), kit: p.kit, chests: openedChests(), diff: diffKey, floorN, wave, breakT, seed: mapDef.seed, score, runTime, stragglerT, cheat: cheatRun, inp: { ...TC.run }, skill: skill.target, pipTier: player.pipTier || 0, stats: { ...stats }, runXP: { ...runXP }, runPXP, night: nightWave, floorHit: !!player.floorHit,
     p: { hp: p.hp, armor: p.armor, cash: p.cash, nades: p.nades, nvg: !!p.nvg, x: p.pos.x, y: p.pos.y, z: p.pos.z, yaw: p.yaw, pitch: p.pitch, cur: p.cur, prev: p.prev },
     slots: { primary: itemSave(p.slots.primary), secondary: itemSave(p.slots.secondary), melee: itemSave(p.slots.melee) },
     locker: Object.fromEntries(Object.entries(p.locker).map(([k, it]) => [k, itemSave(it)])), hadPrimary: !!p.hadPrimary,
     sup: { lv: { ...support.lv }, stock: { ...support.stock }, scanT: support.scanT }, ab: { ...player.ab },
-    mod: floorMod.id, wx: weather, modCash: floorMod.cash, paint, paintFills, char: runChar, daily: dailyRun ? todayKey() : null, banana: bananaMul,
+    mod: floorMod.id, wx: weather, modCash: floorMod.cash, paint, paintFills, char: runChar, daily: dailyRun ? todayKey() : null,
     bots: bots.filter(b => b.alive).map(b => ({ type: b.type, x: b.pos.x, z: b.pos.z, hp: b.hp, elite: b.elite, hpMul: b.hpMul, revealed: !!b.revealed, phase: b.phase || 0 })),
   };
   try { sealSave(RUN_KEY, data); } catch (e) { }
@@ -5196,9 +5323,9 @@ function continueRun() {
     clearSpellFx();
     if (!player.slots[player.cur]) player.cur = 'secondary';
     Object.keys(stats).forEach(k => stats[k] = d.stats?.[k] || 0); Object.keys(runXP).forEach(k => delete runXP[k]); Object.assign(runXP, d.runXP || {});
-    score = d.score || 0; wave = d.wave; runTime = d.runTime || 0; stragglerT = d.stragglerT || 0; if (d.cheat) cheatRun = true;
+    score = d.score || 0; wave = d.wave; runTime = d.runTime || 0; stragglerT = d.stragglerT || 0; if (d.cheat) cheatRun = true; TC.resetRun(d.inp);
     player.ab = { dash: 1, slam: 1, djump: 1, ...(d.ab || {}) }; player.dashCh = AB(player.ab, 'dash', 'charges');
-    floorMod = { ...modById(d.mod), cash: d.modCash ?? modById(d.mod).cash }; paint = d.paint || 0; paintFills = d.paintFills || 0; frenzyT = 0; runChar = 'rookie'; dailyRun = !!d.daily; bananaMul = d.banana || 1; training = null; renderModChip(); addPaint(0);
+    floorMod = { ...modById(d.mod), cash: d.modCash ?? modById(d.mod).cash }; paint = d.paint || 0; paintFills = d.paintFills || 0; frenzyT = 0; runChar = 'rookie'; dailyRun = !!d.daily; training = null; renderModChip(); addPaint(0);
     applyWeather(d.wx || 'clear', true);
     camera.position.set(player.pos.x, player.pos.y + 1.7, player.pos.z); camera.updateMatrixWorld();
     setSupport(d.sup?.lv || Object.fromEntries((d.sup?.drones || []).map(k => [k, 1])), d.sup?.stock || {}, d.sup?.scanT || 0);
@@ -5231,7 +5358,7 @@ const show = (id, on) => $(id).classList.toggle('on', on);
 // the mouse at all (or keeps refusing) do we fall back to plain mouse movement.
 let fallback = false, lockFails = 0, lockAsk = 0, lockRetry = 0, aimWait = false, lockAt = 0, mouseSkip = 0, mouseLast = 0;
 addEventListener("mousedown", e => { if (e.isTrusted) lockAsk = performance.now(); }, true); // the browser only lets a recent click grab the mouse
-const looking = () => document.pointerLockElement === renderer.domElement || fallback;
+const looking = () => document.pointerLockElement === renderer.domElement || fallback || TC.on;
 const report = (where, e) => { console.error(e); window.showErr?.(`${where}: ${e && e.message || e}${e && e.stack ? '\n' + e.stack.split('\n').slice(1, 4).join('\n') : ''}`); };
 function aimHint(on) { aimWait = on; $('aimhint').classList.toggle('on', on); }
 function lockFailed() {
@@ -5243,6 +5370,7 @@ function lockFailed() {
   lockRetry = setTimeout(() => { lockRetry = 0; if (aimWait && performance.now() - lockAsk < 4500) lock(); }, 1100); // still counts as your click for a few seconds
 }
 function lock() {
+  if (touchStart()) return; // touch: no mouse to grab
   if (fallback || looking()) return;
   const el = renderer.domElement;
   if (!el.requestPointerLock) { fallback = true; return; }
@@ -5257,10 +5385,11 @@ function lockGot() {
   if (aimWait) { aimHint(false); if (state === 'paused' && !$('pause').classList.contains('on')) { state = 'playing'; clock.getDelta(); } }
 }
 function clearAll() {
-  clearChests(); clearAllies(); $('chestPrompt').classList.remove('on'); clearBots(); clearMags(scene); pickups.forEach(p => scene.remove(p.mesh)); pickups.length = 0; nades.forEach(n => scene.remove(n.mesh)); nades.length = 0; clearStrikes(); clearSpellFx(); clearBanana(); clearWheel();
+  clearChests(); clearAllies(); $('chestPrompt').classList.remove('on'); clearBots(); clearMags(scene); pickups.forEach(p => scene.remove(p.mesh)); pickups.length = 0; nades.forEach(n => scene.remove(n.mesh)); nades.length = 0; clearStrikes(); clearSpellFx();
 }
 function reset(mode = 'run') {
-  dailyRun = mode === 'daily'; training = null; bananaMul = 1; clearTargets(); rangeC = mode === 'range' ? makeCourse(rangeWant) : null; renderRange(); runChar = charUnlocked(charById(prog.char), prog.life) ? prog.char : 'rookie';
+  TC.resetRun();
+  dailyRun = mode === 'daily'; training = null; clearTargets(); rangeC = mode === 'range' ? makeCourse(rangeWant) : null; renderRange(); runChar = charUnlocked(charById(prog.char), prog.life) ? prog.char : 'rookie';
   floorMod = MODS[0]; paint = paintFills = frenzyT = 0; $('hud').dataset.mod = 'calm'; $('hud').classList.remove('frenzy');
   guestRun = !!coopGuestStart; nightWave = false;
   // the difficulty is the one picked on Play (a Daily Tower or a friend's game must not leave theirs behind)
@@ -5282,7 +5411,6 @@ function reset(mode = 'run') {
     runPXP = 0; const sx = markPlayed(prog); life('daystreak', prog.dq?.streak || 0, true); if (sx) { addPXP(sx); toast(`DAY ${prog.dq.streak} STREAK`, 'Welcome back!', `+${sx} XP for playing today. Come back tomorrow for more.`, '🔥'); }
   }
   placePlayer(); placeChests(); camera.fov = settings.fov;
-  if (mode === 'run' && !coopGuestStart) spawnBanana(mapDef.spawn[0], mapDef.spawn[1] - 2.2, bananaReady(prog, todayKey()));
   Object.keys(stats).forEach(k => stats[k] = 0); Object.keys(runXP).forEach(k => delete runXP[k]);
   score = 0; wave = 0; runTime = 0; renderModChip(); addPaint(0);
   equipView();
@@ -5301,7 +5429,7 @@ function start(mode = 'run') {
   if (mode !== 'train' && mode !== 'range') played(coopGuestStart || coop?.role === 'guest' ? 'coop-join' : NET.isHost() && NET.net.peers.size ? 'coop-host' : mode); // friends on the Friends screen come along
 }
 function pause() {
-  if (state !== 'playing') return; endDetail(); stopCooking(); bananaPrompt(null); state = 'paused'; trigger = adsHeld = false; show('pause', true); saveRun();
+  if (state !== 'playing') return; endDetail(); stopCooking(); state = 'paused'; trigger = adsHeld = false; show('pause', true); saveRun();
   $('pauseInfo').textContent = `Floor ${floorN} · wave ${wave} · ${bots.filter(b => b.alive).length} bots left · $${Math.floor(player.cash).toLocaleString()} · playing as ${charById(runChar).name}${floorMod.id !== 'calm' ? ` · door: ${floorMod.name}` : ''}${training ? ' · training' : ''}. ${coop ? 'CO-OP: the game keeps going while you are paused, so find cover first!' : 'The bots are frozen too.'}`;
   if (rangeC) $('pauseInfo').textContent = `Shooting range · ${courseById(rangeC.id).name}. The clock is stopped while you're paused. Quitting ends this attempt.`;
   $('quit').querySelector('.gol').lastChild.textContent = rangeC ? 'QUIT TO MENU' : 'SAVE & QUIT TO MENU'; $('quit').nextElementSibling.hidden = !!rangeC;
@@ -5520,6 +5648,7 @@ function pollPad(dt) {
   const press = i => b(i) && !was(i), release = i => !b(i) && was(i);
   const dz = v => Math.abs(v) < .16 ? 0 : (v - Math.sign(v) * .16) / .84;
   if (state === 'playing') {
+    if (gp.buttons.some(x => x.pressed) || gp.axes.some(v => Math.abs(v) > .3)) TC.other(); // a controller was used this run
     const lx = dz(gp.axes[0] || 0), ly = dz(gp.axes[1] || 0), rx = dz(gp.axes[2] || 0), ry = dz(gp.axes[3] || 0);
     // only touch keys the pad is using, so the keyboard and mouse keep working with a controller plugged in
     const mv = Math.abs(lx) > .3 || Math.abs(ly) > .3;
@@ -5548,11 +5677,103 @@ function pollPad(dt) {
   padPrev = Object.assign(gp.buttons.map(x => x.pressed), { mv: padPrev.mv, rt: padPrev.rt, lt: padPrev.lt });
 }
 addEventListener('gamepadconnected', () => { padSeen = false; });
+// ---------- touch (phones and tablets) ----------
+// The controls live in touch_v*.js. Aim assist is only for real touch play: see the notes at the top of that file.
+let lastPtr = PHONE ? 'touch' : 'mouse', touchMoveT = 0;
+addEventListener('pointerdown', e => { if (e.isTrusted) lastPtr = e.pointerType || 'mouse'; }, true);
+const fwdHeld = () => keys.KeyW || (TC.on && TC.my < -.5);
+const buzz = ms => { if (settings.haptics) try { navigator.vibrate?.(ms); } catch (e) { } };
+// assist and auto-fire: touch only, after real two-thumb play, never in the aim trainers (they test your own aim)
+const assistOn = () => TC.on && settings.touchAssist && TC.trusted() && !rangeC && state === 'playing';
+const touchAuto = () => TC.on && settings.autoFire && TC.trusted() && !rangeC && state === 'playing' && !!(TC.run.assisted = true);
+function touchLook(dx, dy) {
+  if (state !== 'playing') return;
+  if (player.detail && view) { view.dYaw += dx * .01; view.dPitch = clamp(view.dPitch + dy * .01, -1.3, 1.3); view.dIdle = 0; return; }
+  let k = .0048 * settings.touchSens * (camera.fov / settings.fov) * (player.adsT > .5 ? settings.adsSens : 1);
+  if (assistOn() && aimOnEnemy) k *= .6; // a little friction while the crosshair is on a bot
+  const dp = -dy * k * (settings.invertY ? -1 : 1); player.pitch = clamp(player.pitch + dp, -1.5, 1.5);
+  if (dp < 0 && player.recoilDebt > 0) player.recoilDebt = Math.max(0, player.recoilDebt + dp);
+  player.yaw -= dx * k; if (Math.abs(dx) + Math.abs(dy) > .5) touchMoveT = performance.now();
+}
+// gentle pull: while you're moving your look thumb or the stick, the crosshair drifts toward the closest bot near it.
+// It never snaps, never helps through walls, aims at the body (headshots are still yours) and is stronger when aiming in.
+const _as = new V3(), _ad = new V3();
+function assistTick(dt) {
+  if (!assistOn() || player.down || player.detail) return;
+  const active = performance.now() - touchMoveT < 160 || TC.mx || TC.my; if (!active) return;
+  const ads = player.adsT, cone = (5 + 4 * ads) * Math.PI / 180, cam = camera.position, maxD = Math.min(70, (cur().w.range || 60) * 1.2);
+  let best = null, bestA = cone;
+  for (const b of bots) {
+    if (!b.alive || b.puppet) continue;
+    const hy = b.head ? b.head.getWorldPosition(_as).y : b.pos.y + 1.6;
+    _as.set(b.pos.x, b.pos.y + (hy - b.pos.y) * .62, b.pos.z); _ad.subVectors(_as, cam); const d = _ad.length(); if (d > maxD || d < 1) continue;
+    const yawT = Math.atan2(-_ad.x, -_ad.z), pitT = Math.asin(_ad.y / d);
+    const ey = Math.atan2(Math.sin(yawT - player.yaw), Math.cos(yawT - player.yaw)), ep = pitT - player.pitch, a = Math.hypot(ey, ep);
+    if (a >= bestA) continue;
+    _ad.divideScalar(d); if (rayWall(cam, _ad, d - .6)) continue; // can't see it: no help
+    bestA = a; best = { ey, ep };
+  }
+  if (!best) return;
+  const rate = (.35 + .75 * ads) * dt, a = Math.hypot(best.ey, best.ep), step = Math.min(a, rate) / a;
+  player.yaw += best.ey * step; player.pitch = clamp(player.pitch + best.ep * step * .7, -1.5, 1.5); TC.run.assisted = true;
+}
+const TC = makeTouch({
+  playing: () => state === 'playing' && !killScene,
+  press: c => { if (c === 'Mouse2' && settings.touchAds === 'toggle') { adsHeld = !adsHeld; return; } pressBound(c); },
+  release: c => { if (c === 'Mouse2' && settings.touchAds === 'toggle') return; releaseBound(c); },
+  pause: () => pause(), haptic: ms => buzz(ms), look: touchLook,
+  opts: () => ({ moveStick: settings.moveStick, look: settings.lookStyle, layout: settings.tbLayout }),
+  save: () => { try { localStorage.setItem(SET_KEY, JSON.stringify(settings)); } catch (e) { } },
+  editDone: () => { SND.ui(); },
+});
+// a real mouse or keyboard during the run: back to mouse controls, and the run stops counting as touch
+function notTouch(e) {
+  if (e && e.sourceCapabilities?.firesTouchEvents) return; // the browser's pretend mouse after a tap
+  TC.other(); if (TC.on && e && e.type !== 'keydown') { lastPtr = 'mouse'; TC.show(false); if (state === 'playing') lock(); }
+}
+addEventListener('mousedown', e => { if (e.isTrusted && state === 'playing') notTouch(e); }, true);
+addEventListener('mousemove', e => { if (e.isTrusted && state === 'playing' && TC.on && (Math.abs(e.movementX) + Math.abs(e.movementY) > 2)) notTouch(e); }, true);
+addEventListener('keydown', e => { if (e.isTrusted && state === 'playing') notTouch(e); }, true);
+let tcState = '';
+function touchTick(dt) {
+  const live = state === 'playing' && !killScene;
+  TC.tick(live ? dt : 0);
+  const st = { live, ads: adsHeld, gadget: player.kit && gadgetList().length, mutate: !!pendingItem(), next: breakT > 0 && !NET.isGuest() }, key = JSON.stringify(st);
+  if (key !== tcState) { tcState = key; TC.state(st); if (!live) TC.release(); }
+  if (live && (TC.lx || TC.ly)) {
+    // look stick: hold it over to keep turning, further = faster (curved, like a controller)
+    const k = 3.2 * settings.touchSens * (camera.fov / settings.fov) * (player.adsT > .5 ? settings.adsSens * .75 : 1) * (assistOn() && aimOnEnemy ? .6 : 1) * dt;
+    player.yaw -= Math.sign(TC.lx) * TC.lx * TC.lx * k; const dp = -Math.sign(TC.ly) * TC.ly * TC.ly * k * .75 * (settings.invertY ? -1 : 1);
+    player.pitch = clamp(player.pitch + dp, -1.5, 1.5); if (dp < 0 && player.recoilDebt > 0) player.recoilDebt = Math.max(0, player.recoilDebt + dp);
+    touchMoveT = performance.now();
+  }
+  if (live) assistTick(dt);
+}
+// phones: fill the screen, turn sideways and keep the screen awake while playing
+let wake = null;
+function touchStart() {
+  if (lastPtr !== 'touch') return false;
+  TC.show(true);
+  if (!document.fullscreenElement && !STANDALONE && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen({ navigationUI: 'hide' }).then(() => screen.orientation?.lock?.('landscape')).catch(() => { });
+  try { navigator.wakeLock?.request('screen').then(w => { wake = w; }).catch(() => { }); } catch (e) { }
+  if (IOS && !STANDALONE && !localStorage.getItem('psIosTip')) { try { localStorage.setItem('psIosTip', '1'); } catch (e) { } setTimeout(() => toast('PLAY FULL SCREEN', 'Tap Share, then Add to Home Screen', 'Open the game from your home screen and it fills the whole screen like an app.', '📱'), 2500); }
+  return true;
+}
 // ---------- loop ----------
 const clock = new THREE.Clock();
 let menuT = 0, loopErr = false, fpsT0 = 0, fpsLast = 0, fpsTimes = [], mmTick = 0, hudAcc = 0;
 // Auto resolution: if frames are slow for a second, render a little smaller (down to 60%); climb back when it runs smoothly.
 let arT = 0, arN = 0, arGood = 0;
+// Auto motion blur: covers for dropped frames. While the game holds its frame rate there's no blur at all; when it
+// falls behind, each frame is smeared along the way the camera moved, more the further it falls, so turning still
+// looks smooth instead of jumpy. It eases in and out so you never see it switch.
+let mbT = 0, mbFps = 60;
+function smoothBlur() {
+  if (post.mblur !== 3) return; const now = performance.now(), gap = Math.min(.2, (now - (mbT || now)) / 1000); mbT = now; if (!gap) return;
+  mbFps += (1 / gap - mbFps) * .08;
+  const want = Math.min(60, settings.customQ?.fps || 60), k = Math.max(0, Math.min(1, (want * .92 - mbFps) / (want * .45)));
+  post.mbAmt += (k * .8 - post.mbAmt) * .1;
+}
 function autoRes(dt) {
   if (!settings.autoRes || (QUALITY[quality.level] || {}).noAuto || (+settings.fpsCap && +settings.fpsCap < 60)) { if (getResScale() !== 1) setResScale(1); return; }
   if (probe) return; arT += dt; arN++; if (arT < 1) return;
@@ -5705,9 +5926,11 @@ function frame() {
   const raw = Math.max(Math.min(clock.getDelta(), .05), 1e-5);
   // hit-stop: a split-second near-freeze on kills so they land with a punch (solo only: in co-op the host's world can't pause for one player)
   let stopK = 1; if (hitStopT > 0) { hitStopT -= raw; if (state === 'playing' && !NET.net.peers.size && settings.shake) stopK = .08; }
-  const dt = raw * stopK * ((cheats.slow || adm.slow) && state === "playing" ? .5 : 1);
+  const ksK = killScene ? stepKillScene(raw) : 1;
+  const dt = raw * stopK * ksK * ((cheats.slow || adm.slow) && state === "playing" ? .5 : 1);
   lastDt = dt;
   try { pollPad(dt); } catch (e) { }
+  try { touchTick(dt); } catch (e) { if (!touchTick.err) { touchTick.err = 1; console.error(e); } }
   playState(state === 'playing');
   if (thumbQ.length) pumpThumbs();
   if (settings.fps) { fenceCheck(); fpsTick(); } else fpsLast = 0;
@@ -5718,7 +5941,7 @@ function frame() {
     // downed in co-op: you lie on the floor and can only look around until a friend revives you
     if (!me) { /* co-op: in the shop or a menu, the world keeps going around you */ }
     else if (player.down) { camera.position.set(player.pos.x, player.pos.y + .45, player.pos.z); camera.rotation.set(player.pitch, player.yaw, .35); if (view) view.group.visible = false; }
-    else updatePlayer(dt);
+    else if (!killScene) updatePlayer(dt);
     const Q = QUALITY[quality.level] || QUALITY.high, thinkN = Q.think || 2;
     // far-off bots that aren't fighting think every other frame (with twice the time step); Potato and Low also slow down near bots that haven't seen you
     for (let i = bots.length - 1; i >= 0; i--) {
@@ -5751,7 +5974,7 @@ function frame() {
     if (me) updateAim(); hudAcc += dt; if (!Q.hudHz || hudAcc >= 1 / Q.hudHz) { updateHUD(hudAcc); hudAcc = 0; }
     if (++mmTick % (Q.mm || 2) === 0) drawMinimap();
     if (fxSettings.lite < 1 && mmTick % 90 === 0) liteMats(scene, true); // new bots and pickups get the lighter surfaces too
-    autoRes(dt);
+    autoRes(dt); smoothBlur();
   } else if (state === 'menu') {
     if (!(bench && benchCam(dt))) { // the graphics test walks its own camera through the streets
       menuT += dt * .07; const r = Math.min(world.size * .9, 62);

@@ -194,7 +194,7 @@ export function makePost(THREE, renderer, cheap = false) {
   const size = new THREE.Vector2(), _sun = new THREE.Vector3();
   let P = null;
   P = {
-    enabled: true, bloomOn: true, gloss: .3, samples: 4, rt: 0, refl: true, rays: true, mblur: 0, sunDir: null, sunOn: 0, uniforms: compM.uniforms, rtUniforms: rtM.uniforms, litUniforms: litM.uniforms,
+    enabled: true, bloomOn: true, gloss: .3, samples: 4, rt: 0, refl: true, rays: true, mblur: 0, mbAmt: null, sunDir: null, sunOn: 0, uniforms: compM.uniforms, rtUniforms: rtM.uniforms, litUniforms: litM.uniforms,
     get hq() { return this.rt > 0; }, set hq(v) { this.rt = v ? 3 : 0; },
     get depth() { return this.rt > 0 || this.mblur > 0; },
     setGloss(g) { if (g === this.gloss) return; this.gloss = g; if (rtLevelBuilt) setLevel(rtLevelBuilt); },
@@ -231,7 +231,8 @@ export function makePost(THREE, renderer, cheap = false) {
       if (!main || main.width !== size.x || main.height !== size.y || mainHq !== dep || (dep && !fxRT) || this._key !== this.rt + '|' + this.mblur || (this.rt > 0 && !rtCur)) this.resize();
       renderer.setRenderTarget(main); renderer.clear(); draw();
       let scene = main;
-      if (dep && camera) {
+      // Auto blur with nothing to smear (frames are holding up): skip the extra passes and draw straight to the screen
+      if (dep && camera && !(this.rt === 0 && this.mbAmt != null && this.mbAmt < .02)) {
         _vp.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
         const pv = havePrev ? prevVP : _vp;
         let src = main;
@@ -259,7 +260,7 @@ export function makePost(THREE, renderer, cheap = false) {
         }
         if (this.mblur) {
           const M = mbM.uniforms; M.tColor.value = src ? src.texture : main.texture; M.tDepth.value = main.depthTexture; M.projInv.value.copy(camera.projectionMatrixInverse);
-          M.viewInv.value.copy(camera.matrixWorld); M.prevVP.value.copy(pv); M.amount.value = this.mblur === 2 ? .9 : .45;
+          M.viewInv.value.copy(camera.matrixWorld); M.prevVP.value.copy(pv); M.amount.value = this.mbAmt ?? (this.mblur === 2 ? .9 : .45);
           pass(mbM, fxRT);
         }
         prevVP.copy(_vp); havePrev = true;

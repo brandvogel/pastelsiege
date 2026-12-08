@@ -1,5 +1,5 @@
-import { THREE, scene, camera, world, quality, resolveCircle, lineOfSight, insideSolid, openPoint, openPointNear, rand, clamp, angDiff, tracer, beam, sparks, blood, pool, flashLight, SND, goreBurst, gibs, fountain, drip, fxSettings, explosionFx, arc, shortCircuit, smoke } from './world_v0.99.14.js';
-import { at3 } from './audio_v0.99.14.js';
+import { THREE, scene, camera, world, quality, resolveCircle, lineOfSight, insideSolid, openPoint, openPointNear, rand, clamp, angDiff, tracer, beam, sparks, blood, pool, flashLight, SND, goreBurst, gibs, fountain, drip, fxSettings, explosionFx, arc, shortCircuit, smoke } from './world_v0.99.15.js';
+import { at3 } from './audio_v0.99.15.js';
 
 // Set by game.js: player state, whether the game is live, difficulty, damage and explosion callbacks.
 export const ctx = { player: null, playing: () => false, diff: null, hurt: () => {}, explode: () => {} };
@@ -121,8 +121,10 @@ function buildBody(bot) {
   const visor = bot.visorMat = new THREE.MeshStandardMaterial({ color: 0x222233, emissive: new THREE.Color(VISOR.patrol), emissiveIntensity: 1.8 });
   bot.mats = [mat, dark, joint, trim, visor];
   const M = (geo, m, x = 0, y = 0, z = 0, parent = g, flag) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.castShadow = true; if (flag) o.userData[flag] = true; parent.add(o); return o; };
-  const cap = (r, len, seg = 10) => shared(`c${r},${len},${seg}`, () => new THREE.CapsuleGeometry(r, len, 4, seg));
-  const sph = (r, a = 16, b = 12, ...more) => shared(`s${r},${a},${b},${more}`, () => new THREE.SphereGeometry(r, a, b, ...more));
+  // smoother curves on Medium and up (rounder limbs, joints and heads), the same shapes as always
+  const smooth = !['potato', 'low'].includes(quality.level), SQ = smooth ? 1.35 : 1;
+  const cap = (r, len, seg = 10) => { seg = Math.round(seg * SQ); const cs = smooth ? 6 : 4; return shared(`c${r},${len},${seg},${cs}`, () => new THREE.CapsuleGeometry(r, len, cs, seg)); };
+  const sph = (r, a = 16, b = 12, ...more) => { a = Math.round(a * SQ); b = Math.round(b * SQ); return shared(`s${r},${a},${b},${more}`, () => new THREE.SphereGeometry(r, a, b, ...more)); };
   const box = (w, h, d) => shared(`b${w},${h},${d}`, () => new THREE.BoxGeometry(w, h, d));
   const cyl = (r, h, s = 14, r2 = r) => shared(`y${r},${h},${s},${r2}`, () => new THREE.CylinderGeometry(r2, r, h, s));
   const legs = bot.legs = [], arms = bot.arms = [];
@@ -130,17 +132,22 @@ function buildBody(bot) {
   const leg = (s, hipX, hipY, len, r, footW = .16) => {
     const p = new THREE.Group(); p.position.set(s * hipX, hipY, 0); g.add(p);
     M(cap(r, len * .4), mat, 0, -len * .25, 0, p, 'limb');
-    M(sph(r * 1.15, 10, 8), joint, 0, -len * .5, .02, p, 'limb');
-    M(cap(r * .9, len * .38), dark, 0, -len * .74, 0, p, 'limb');
-    M(box(footW, .07, footW * 1.7), dark, 0, -hipY + .035, .05, p, 'limb');
+    // the shin and foot hang from a knee joint, so the leg bends as they walk and run
+    const k = new THREE.Group(), ky = len * .5; k.position.set(0, -ky, .02); p.add(k); p.userData.knee = k;
+    M(sph(r * 1.15, 10, 8), joint, 0, 0, 0, k, 'limb');
+    M(cap(r * .9, len * .38), dark, 0, -len * .24, -.02, k, 'limb');
+    M(box(footW, .07, footW * 1.7), dark, 0, -hipY + .035 + ky, .03, k, 'limb');
+    M(box(footW * .9, .03, footW * .5), joint, 0, -hipY + .085 + ky, .03 + footW * .55, k, 'limb');   // a metal toe cap
     legs.push(p); return p;
   };
   const arm = (s, shX, shY, len, r, fist = r * 1.25, pose = -1.3) => {
     const p = new THREE.Group(); p.position.set(s * shX, shY, 0); p.rotation.x = pose; p.rotation.z = -s * .12; g.add(p);
     M(sph(r * 1.25, 10, 8), joint, 0, 0, 0, p, 'limb');
     M(cap(r, len * .4), mat, 0, -len * .25, 0, p, 'limb');
+    M(sph(r * .95, 10, 8), joint, 0, -len * .5, 0, p, 'limb');                // elbow
     M(cap(r * .9, len * .38), dark, 0, -len * .72, 0, p, 'limb');
     M(sph(fist, 10, 8), dark, 0, -len, 0, p, 'limb');
+    p.userData.pose = pose;
     arms.push(p); return p;
   };
   // gun held out front at chest height; returns muzzle position
@@ -262,7 +269,7 @@ function buildBody(bot) {
     else if (type === 'brawler') M(box(.34, .035, .03), visor, 0, L.ty + .18, .56);
     else { const seam = M(new THREE.TorusGeometry(L.tw * 1.01, .012, 6, 28), visor, 0, L.ty - L.th * .1, 0); seam.rotation.x = Math.PI / 2; seam.castShadow = false; }
     if (fine) {
-      legs.forEach(p => { M(box(L.legR * 2.2, .13, .06), trim, 0, -L.leg * .5, L.legR * 1.05, p, 'limb'); M(box(.17, .05, .07), trim, 0, -L.hip + .05, .2, p, 'limb'); });
+      legs.forEach(p => { const k = p.userData.knee || p, ky = k === p ? 0 : L.leg * .5; M(box(L.legR * 2.2, .13, .06), trim, 0, -L.leg * .5 + ky, L.legR * 1.05 - (k === p ? 0 : .02), k, 'limb'); M(box(.17, .05, .07), trim, 0, -L.hip + .05 + ky, .18, k, 'limb'); });   // knee pads and toe caps ride on the knee
       arms.forEach(p => M(sph(L.armR * 1.18, 10, 8), trim, 0, -L.arm * .5, 0, p, 'limb'));
       if (!['scout', 'medic', 'heavy', 'sniper'].includes(type)) [-1, 1].forEach(s => {
         M(cyl(.045, .1, 10), dark, s * .1, L.ty + .1, -(L.tw + .02)).rotation.x = Math.PI / 2;
@@ -735,9 +742,23 @@ export class Bot {
     else {
       g.position.set(this.pos.x, Math.abs(Math.cos(this.walk)) * .05 * (moving ? 1 : 0), this.pos.z);
       const stride = this.t.boss ? .45 : this.kind === "heavy" ? .5 : .75;
-      this.legs.forEach((l, i) => l.rotation.x = (moving ? sw * stride : 0) * (i ? 1 : -1));
+      this.legs.forEach((l, i) => {
+        l.rotation.x = (moving ? sw * stride : 0) * (i ? 1 : -1);
+        // the knee bends as the foot swings through, and both bend a little when crouching
+        const kn = l.userData.knee; if (kn) kn.rotation.x = (moving ? Math.max(0, Math.cos(this.walk + (i ? Math.PI : 0))) * stride * 1.2 : 0) + (this.crouchK || 0) * .5;
+      });
       if (this.body) this.body.rotation.z = sw * .04 * (moving ? 1 : 0);
-      g.rotation.x = -this.flinch * .15;
+      // more human: a forward lean and a hip sway when walking, breathing when still, arms that sway a little, and a
+      // head that turns to watch you when it can see you (or looks around while it patrols)
+      const now = performance.now() / 1000 + this.nid;
+      g.rotation.x = -this.flinch * .15 + (moving ? .07 : 0);
+      if (this.body && !this.t.boss) { this.body.userData.sy ??= this.body.scale.y; this.body.scale.y = this.body.userData.sy * (1 + (moving ? 0 : Math.sin(now * 2.2) * .018)); this.body.rotation.y = moving ? sw * .1 : 0; }
+      this.arms.forEach((a, i) => { const p0 = a.userData.pose; if (p0 !== undefined) a.rotation.x = p0 + (moving ? sw * .05 * (i ? 1 : -1) : Math.sin(now * 2.2 + 1) * .02); });
+      if (this.head && !this.t.boss) {
+        let want = Math.sin(now * .45) * .45;
+        if (this.sees || this.state === 'engage') { const P = ctx.player.pos; want = angDiff(this.yaw, Math.atan2(P.x - this.pos.x, P.z - this.pos.z)); }
+        this.headYaw = (this.headYaw || 0) + (clamp(want, -.75, .75) - (this.headYaw || 0)) * Math.min(1, dt * 6); this.head.rotation.y = this.headYaw;
+      }
       this.crouchT = (this.crouchT || 0) - dt; this.crouchK = (this.crouchK || 0) + ((this.crouchT > 0 ? 1 : 0) - (this.crouchK || 0)) * Math.min(1, dt * 14);
       if (this.spawnT >= 1 && !this.blinkTo) { g.scale.set(t.scale, t.scale * (1 - this.crouchK * .22), t.scale); }
       if (this.head) this.head.rotation.x = -this.flinch * .4;
@@ -927,7 +948,7 @@ export function puppetStep(b, dt) {
   if (b.state !== N.st) b.setState(N.st);
   b.walk += dt * speed * 2.2; const sw = Math.sin(b.walk) * Math.min(1, speed / 3) * .7;
   if (b.legs?.length) { b.legs[0].rotation.x = sw; b.legs[1] && (b.legs[1].rotation.x = -sw); }
-  if (b.arms?.length) b.arms.forEach((a, i) => { if (a) a.rotation.x = (i ? 1 : -1) * sw * .3; });
+  if (b.arms?.length) b.arms.forEach((a, i) => { if (a) a.rotation.x = (a.userData.pose ?? 0) + (i ? 1 : -1) * sw * .05; });
   g.rotation.y = b.yaw;
   if (b.alt) g.position.set(b.pos.x, b.alt + Math.sin(b.walk * .5) * .15, b.pos.z); else g.position.set(b.pos.x, 0, b.pos.z);
   if (N.hp !== b.hp) { b.hp = N.hp; b.bar.visible = b.hp < t.hp; b.setBar(); }

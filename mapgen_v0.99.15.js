@@ -39,7 +39,7 @@ export function makeBuilder(seed) {
       for (let i = 0; i < n; i++) { const o = i * run + run / 2; B.box(x + dx * o, z + dz * o, dx ? run : width, dz ? run : width, base + Math.min(height, (i + 1) * rise), color, base, tex); }
       return n * run;
     },
-    free(x, z, w, d, gap) { return !boxes.some(c => c.y0 < 2 && x + w / 2 + gap > c.x - c.w / 2 && x - w / 2 - gap < c.x + c.w / 2 && z + d / 2 + gap > c.z - c.d / 2 && z - d / 2 - gap < c.z + c.d / 2); },
+    free(x, z, w, d, gap) { const hit = c => (c.y0 || 0) < 2 && x + w / 2 + gap > c.x - c.w / 2 && x - w / 2 - gap < c.x + c.w / 2 && z + d / 2 + gap > c.z - c.d / 2 && z - d / 2 - gap < c.z + c.d / 2; return !boxes.some(hit) && !brks.some(hit); },   // breakables count too, so nothing is placed inside a crate or sandbag
     pick(a) { return a[Math.floor(r() * a.length)]; },
   };
   return B;
@@ -176,14 +176,14 @@ function buildFloor(B, T, S) {
     const x = (r() * 2 - 1) * (S - 4), z = (r() * 2 - 1) * (S - 4), w = 1 + r() * 1.6, d = 1 + r() * 1.6;
     if (nearSpawn(x, z, 6) || !B.free(x, z, w, d, 2.2) || (T.layout === 'rock' && inAvoid(x, z, 2)) || T.flora) continue;
     const kind = r();
-    if (kind < .26) B.box(x, z, w * 1.6, .7, 1.1, 0xc9b48a);                              // sandbags
-    else if (kind < .44) { B.box(x, z, .9, .9, 1.3, B.pick([C.rust, C.sky, C.mustard])); B.decor(x, 1.32, z, .9, .04, .9, C.ink, false); } // barrel
+    if (kind < .26) bags(B, x, z, w * 1.6, .7, 1.1);                                       // sandbags (they burst when shot)
+    else if (kind < .44) B.brk(x, z, .9, .9, 1.3, B.pick([C.rust, C.sky, C.mustard, 0xd6453d]), 'barrel'); // barrel (red ones explode)
     else if (kind < .54) { if (desert) cactus(B, x, z, r); else { B.box(x, z, .22, .22, 4.2, C.ink); B.decor(x, 4.3, z, .7, .25, .7, C.mustard, false); B.decor(x + .3, 4.1, z, .35, .2, .35, 0xfff1c0, false); } } // lamp post or cactus
     else if (kind < .62) { B.box(x, z, 2, .55, .5, C.wood); B.box(x, z - .22, 2, .12, 1, C.wood, .5); }          // bench
     else if (kind < .69) { for (let q = 0; q < 3; q++) B.decor(x + q * .6 - .6, .3, z, .4, .6, .4, C.coral, false, 'cyl'); } // traffic cones
     else if (kind < .75) { B.decor(x, .25, z, 1.1, .5, 1.1, C.ink, false, 'cyl'); B.decor(x + .5, .25, z + .9, 1.1, .5, 1.1, C.ink, false, 'cyl'); } // tyre pile
     else if (kind < .8) { B.box(x, z, .15, .15, 2.4, C.steel); B.decor(x, 2.3, z, 1.4, .9, .08, B.pick([C.coral, C.mustard, C.sky, C.paper])); } // sign
-    else B.box(x, z, w, d, B.pick([1.2, 1.2, 2]), col());
+    else { const hh = B.pick([1.2, 1.2, 2]); hh < 1.5 ? B.brk(x, z, w, d, hh, col(), 'stone') : B.box(x, z, w, d, hh, col()); }   // low blocks crumble when shot
     k++;
   }
   // jump pads sit at the foot of tall buildings, so each one clearly leads up onto a roof
@@ -199,6 +199,11 @@ function buildFloor(B, T, S) {
   }
 }
 
+// a sandbag wall, cut into short sections that each burst on their own when shot enough
+function bags(B, x, z, w, d, h) {
+  const along = w >= d, L = along ? w : d, n = Math.max(1, Math.round(L / 1.9)), seg = L / n;
+  for (let i = 0; i < n; i++) { const o = -L / 2 + seg * (i + .5); along ? B.brk(x + o, z, seg, d, h, 0xc9b48a, 'sand') : B.brk(x, z + o, w, seg, h, 0xc9b48a, 'sand'); }
+}
 function cactus(B, x, z, r) {
   const h = 2 + r() * 2.2, g = B.pick([0x6f9f6a, 0x5f8a6b, 0x81b29a]);
   B.box(x, z, .55, .55, h, g);
@@ -238,11 +243,11 @@ function wall(B, axis, at, a, b, h, t, color, openings, band, base = 0, tex) {
 
 // rock cells laid out on a grid: solid where blocked[i][j], a ceiling slab where open (unless skylit). Runs of solid
 // cells in a row are merged into one box so a cave costs a handful of boxes, not hundreds.
-function rockGrid(B, x0, z0, n, m, cs, solid, top, ceil, color, r, tex = 'rock') {
+function rockGrid(B, x0, z0, n, m, cs, solid, top, ceil, color, r, tex = 'rock', sealed = false) {
   // solid cells get their own height: the outer ring steps down and the corners sink, so the hill has a rough,
   // natural outline instead of a box; a few outer cells are left out altogether
   const hgt = Array.from({ length: n }, (_, i) => Array.from({ length: m }, (_, j) => {
-    if (!solid[i][j]) return top;
+    if (!solid[i][j] || sealed) return top;   // sealed (the metro): a full-height outer wall with no gaps
     const edge = i === 0 || j === 0 || i === n - 1 || j === m - 1, corner = (i === 0 || i === n - 1) && (j === 0 || j === m - 1);
     if (corner) return r() < .4 ? 0 : top * (.35 + r() * .25);
     if (edge) return r() < .12 ? 0 : top - .4 - Math.floor(r() * 3) * .6;
@@ -597,7 +602,7 @@ const FEATS = {
   },
   trench(B, cx, cz, L, r) {
     const bag = 0xc9b48a;
-    for (let k = 0; k < 3; k++) { const z = cz - L / 3 + k * L / 3, w = L * (.5 + r() * .4); B.box(cx + (r() - .5) * 4, z, w, 1, 1.15, bag); if (r() < .6) B.box(cx + w / 2, z + 1.2, 1, 3, 1.15, bag); }
+    for (let k = 0; k < 3; k++) { const z = cz - L / 3 + k * L / 3, w = L * (.5 + r() * .4); bags(B, cx + (r() - .5) * 4, z, w, 1, 1.15); if (r() < .6) bags(B, cx + w / 2, z + 1.2, 1, 3, 1.15); } void bag;
     for (let k = 0; k < 4; k++) { const x = cx + (r() - .5) * L, z = cz + (r() - .5) * L; B.box(x, z, 2, .45, .9, C.ink); B.box(x, z, .45, 2, .9, C.ink); }
   },
   overpass(B, cx, cz, L, r, col) {
@@ -958,9 +963,10 @@ function jungleFill(B, S, T, inAvoid, nearSpawn) {
 // One big rock mass over most of the map, carved out on a grid. Mines and the metro are a maze of corridors (with a few
 // loops so you're never trapped) opening into big chambers; caves and canyons grow naturally (cellular automaton),
 // then every pocket that can't be reached is filled in. Corridors are roofed; canyons are open to the sky.
+// The metro is sealed: it fills the whole map, every corridor and station has a roof, and there's no way outside.
 function rockLayout(B, T, S, info, spawn) {
   const r = B.r, mode = T.rock, caves = mode === 'caves', canyon = mode === 'canyon', maze = mode === 'mine' || mode === 'metro', metro = mode === 'metro';
-  const cs = caves ? 3 : 4, R = Math.min(S - 2, caves ? 60 : 72), n = Math.floor(2 * R / cs), x0 = -n * cs / 2, z0 = x0;
+  const cs = caves ? 3 : 4, R = metro ? S - 1 : Math.min(S - 2, caves ? 60 : 72), n = Math.floor(2 * R / cs), x0 = -n * cs / 2, z0 = x0;
   info.avoid.push({ x0, x1: -x0, z0, z1: -x0 });
   const G = v => Array.from({ length: n }, () => Array(n).fill(v)), solid = G(1), ceil = G(maze ? 3.6 : caves ? 3.4 : 0);
   const top = canyon ? 9 : maze ? 6.2 : 6, ok = (i, j) => i >= 0 && j >= 0 && i < n && j < n;
@@ -979,12 +985,12 @@ function rockLayout(B, T, S, info, spawn) {
     // big chambers, some open to the sky
     const nc = 3 + Math.floor(n / 10);
     for (let k = 0; k < nc; k++) {
-      const w = 3 + Math.floor(r() * 3), d = 3 + Math.floor(r() * 3), i0 = 1 + Math.floor(r() * (n - w - 2)), j0 = 1 + Math.floor(r() * (n - d - 2)), sky = r() < .3;
+      const w = 3 + Math.floor(r() * 3), d = 3 + Math.floor(r() * 3), i0 = 1 + Math.floor(r() * (n - w - 2)), j0 = 1 + Math.floor(r() * (n - d - 2)), sky = !metro && r() < .3;
       for (let i = i0; i < i0 + w; i++) for (let j = j0; j < j0 + d; j++) { solid[i][j] = 0; ceil[i][j] = sky ? 0 : 5.2; }
       info.chambers = (info.chambers || []).concat([{ i0, j0, w, d, sky }]);
     }
-    // ways in from outside on every side
-    for (const [i, j] of [[0, 1], [n - 1, 1], [1, 0], [1, n - 1]]) for (let k = 0; k < 2; k++) {
+    // ways in from outside on every side (not in the metro: it's all underground)
+    if (!metro) for (const [i, j] of [[0, 1], [n - 1, 1], [1, 0], [1, n - 1]]) for (let k = 0; k < 2; k++) {
       const p = 1 + 2 * Math.floor(r() * ((n - 2) / 2)); i === 0 || i === n - 1 ? (solid[i][p] = 0, ceil[i][p] = 0) : (solid[p][j] = 0, ceil[p][j] = 0);
     }
   } else {
@@ -1002,8 +1008,9 @@ function rockLayout(B, T, S, info, spawn) {
     }
   }
   // a clearing round the spawn point if it's inside the rock
-  if (spawnIn) for (let i = si - 1; i <= si + 1; i++) for (let j = sj - 2; j <= sj + 1; j++) if (ok(i, j)) { solid[i][j] = 0; ceil[i][j] = 0; }
+  if (spawnIn) for (let i = si - 1; i <= si + 1; i++) for (let j = sj - 2; j <= sj + 1; j++) if (ok(i, j)) { solid[i][j] = 0; ceil[i][j] = metro ? 3.6 : 0; }
   if (spawnIn) for (let j = sj; j >= 1 && solid[si][j - 1]; j--) solid[si][j - 1] = 0;  // and a passage from it into the rock
+  if (metro) for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) if (i === 0 || j === 0 || i === n - 1 || j === n - 1) solid[i][j] = 1;  // nothing open on the outer ring
   // join every open pocket to the main one (or fill tiny ones), so nothing is sealed off
   const comp = G(-1), comps = [];
   for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) if (!solid[i][j] && comp[i][j] < 0) {
@@ -1022,12 +1029,9 @@ function rockLayout(B, T, S, info, spawn) {
   // roofs: caves get higher roofs over wide spaces and the odd hole to the sky
   const openN = (i, j) => { let c = 0; for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) if (ok(i + a, j + b) && !solid[i + a][j + b]) c++; return c; };
   if (caves) for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) if (!solid[i][j] && ceil[i][j]) ceil[i][j] = r() < .05 ? 0 : openN(i, j) >= 9 ? 4.6 : 3.4;
-  if (maze) for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) if (!solid[i][j] && ceil[i][j] === 3.6 && r() < .025) ceil[i][j] = 0;   // collapsed bits of roof
+  if (maze && !metro) for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) if (!solid[i][j] && ceil[i][j] === 3.6 && r() < .025) ceil[i][j] = 0;   // collapsed bits of roof
   const color = metro ? 0xb9b4aa : canyon ? B.pick([0xc9785a, 0xd08a64, 0xb9684c]) : B.pick([0xa39a8a, 0x8a7f72, 0x9c8f7e]);
-  if (metro) { // the metro is built, not dug: concrete walls and roof
-    for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) if (solid[i][j] && (i === 0 || j === 0 || i === n - 1 || j === n - 1)) { /* rough outer edge stays rock */ }
-  }
-  rockGrid(B, x0, z0, n, n, cs, solid, top, ceil, color, r, metro ? 'concrete' : 'rock');
+  rockGrid(B, x0, z0, n, n, cs, solid, top, ceil, color, r, metro ? 'concrete' : 'rock', metro);
   // dressing
   const deadEnds = [];
   for (let i = 1; i < n - 1; i++) for (let j = 1; j < n - 1; j++) {

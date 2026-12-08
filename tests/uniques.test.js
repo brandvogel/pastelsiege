@@ -1,12 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { WEAPONS } from '../weapons_v0.99.14.js';
-import { ATTACH, compatible, computeWeapon, slotsFor } from '../attachments_v0.99.14.js';
-import { ARMOUR, UGEAR, unlocked, uniquePool, rollChest } from '../uniques_v0.99.14.js';
-import { generateMap, makeBuilder, MAP_NAMES, seedFor } from '../mapgen_v0.99.14.js';
-import { story } from '../champion_v0.99.14.js';
-import { setBinds, bindIn, keyOf } from '../controls_v0.99.14.js';
+import { WEAPONS } from '../weapons_v0.99.15.js';
+import { ATTACH, compatible, computeWeapon, slotsFor } from '../attachments_v0.99.15.js';
+import { ARMOUR, UGEAR, unlocked, uniquePool, rollChest } from '../uniques_v0.99.15.js';
+import { generateMap, makeBuilder, MAP_NAMES, seedFor } from '../mapgen_v0.99.15.js';
+import { story } from '../champion_v0.99.15.js';
+import { setBinds, bindIn, keyOf } from '../controls_v0.99.15.js';
 
 const uniques = uniquePool(WEAPONS);
 

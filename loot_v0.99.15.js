@@ -1,8 +1,8 @@
 // Treasure chests hidden in buildings, and the friendly bots that unique gear summons to your side.
-import { THREE, scene, world, lineOfSight, groundAt, rand, tracer, beam, sparks, flashLight, SND } from './world_v0.99.14.js';
-import { at3 } from './audio_v0.99.14.js';
-import { bots, Bot, puppetStep } from './bots_v0.99.14.js';
-import { hctx } from './helpers_v0.99.14.js';
+import { THREE, scene, world, lineOfSight, groundAt, rand, tracer, beam, sparks, flashLight, SND } from './world_v0.99.15.js';
+import { at3 } from './audio_v0.99.15.js';
+import { bots, Bot, puppetStep } from './bots_v0.99.15.js';
+import { hctx } from './helpers_v0.99.15.js';
 const V3 = THREE.Vector3;
 
 // ---------- chests ----------

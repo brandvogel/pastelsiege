@@ -1,5 +1,51 @@
 # Changelog
 
+## v0.99.15
+
+- **Play on your phone or tablet**: full touch controls. A move stick appears wherever your left thumb lands (push
+  it past the edge to sprint), drag anywhere on the right to look, and the FIRE button looks too while you hold
+  it, so one thumb can aim and shoot. Buttons for aim, jump, crouch, reload, frag, dash, swap, melee, grapple,
+  scan, shop, map and pause, plus gear, mutations and next wave when you can use them. Look with a second stick
+  (hold it over to keep turning) or by swiping, and pick for each stick whether it follows your thumb or stays in
+  one spot. **Edit buttons & sticks** lets you drag every button and both sticks wherever you like and give each
+  its own size. The HUD moves out of your
+  thumbs' way, phones start on lighter graphics, the game goes full screen and sideways on Android, and the screen
+  stays awake while you play. On iPhone, tap Share and then Add to Home Screen to play full screen.
+- **Touch aim assist**: while you move a thumb, the crosshair slows slightly over robots and drifts gently toward
+  the closest one you can see. It never snaps and never aims for the head. Optional **Auto fire** shoots for you
+  while your crosshair is on a robot. Both are touch only and are off in the aim trainers. Look speed, button size,
+  see-through buttons, tap or hold to aim, and buzz on hits (Android) are in Settings > Game.
+- **A phone leaderboard**: the Records page now has 💻 COMPUTER and 📱 PHONE boards. Touch runs go on the phone board,
+  so aim assist never competes with a mouse. The game checks how a run was really played, not what the device
+  claims to be. Aim assist only turns on after it sees two thumbs moving at once, and only ever helps a real finger.
+  Using a mouse, keyboard or controller turns it off for the rest of that run, and a run that mixes the two
+  doesn't count on either board.
+- **Underground Line is fully underground**: the metro now fills the whole map. Every tunnel and station has a roof,
+  there are no holes to the sky and no way outside, and no weather reaches you down there.
+- **Smoother when frames drop**: a new Auto motion blur (now the default) only switches on when your frame rate falls
+  behind, and smears the picture along the way you're turning, so it still looks smooth instead of jumpy. When the
+  game is keeping up, there's no blur at all. Works on Medium and up; you can change it in Settings.
+- **Lighter far away**: buildings far from you skip their fine surface bumps, which you can't see from there anyway.
+  Up close they're back to full detail.
+- **Aim trainers on the shooting range**: five new mini games next to the four courses, each with its own
+  leaderboard. **Gridshot** (pop orbs on a grid, keep a streak going), **Tracking** (keep your bullets on an orb that
+  zig-zags and drops), **Reflex** (your average reaction time over 10 rounds), **Micro** (tiny far-off orbs that
+  shrink away) and **Friend or Foe** (shoot the robots, never the blue civilians).
+- **The final kill**: the last robot of every wave goes down in slow motion, with the camera swinging round to
+  watch. The better the shot, the bigger the mess: an arm or leg tears off spraying, a body shot bursts it, and a
+  headshot blows the head apart, sets the body fountaining and splashes your screen. Explosions are the messiest
+  of all. Solo only; you can switch it off in Settings (Final kill slow-mo).
+- **More blood**: hits spray more and further, leave a mist, paint the walls behind in bigger splats, and deaths
+  burst harder with more chunks and bigger pools.
+- **More things break**: sandbag walls burst in sections, oil drums can be shot open (red ones explode and set off
+  any others nearby), and low concrete blocks crumble. Bits of wood, sand and stone now fly off in their own colours.
+- **Robots move more like people**: their legs have real knees now, so they bend as they walk and run. They
+  breathe when standing still, lean and sway as they walk, and turn their heads to watch you. Same robots, a bit
+  more polished: smoother rounder shapes, elbows and metal toe caps.
+- **Graffiti**: somebody has been busy. Every map now has one big wall near the start with "benis cool" sprayed
+  across it.
+- **The daily banana is gone.**
+
 ## v0.99.14
 
 - **Fire mode on the ammo counter**: a small badge next to your ammo shows how your gun fires. One bullet means
@@ -75,9 +121,6 @@
   rivers), Lost Temple, Green Highlands (hills and streams), Old Mine (a maze of timbered tunnels and caverns),
   Red Canyon and Maple Suburbs. Crystal Caverns is now one big cave system, and Underground Line a network of metro
   tunnels with stations and a wrecked train.
-- **The banana**: every new run starts with a banana in front of you, with Sidney Kirk's name written on it.
-  Tap your two lean keys left-right really fast to stroke it. Once a day a full stroke gives you a cash multiplier
-  (up to ×3) for the whole run, and a spin of the wheel for a rare gun.
 - **Kills hit harder**: a split-second freeze and a camera kick on every kill, longer for headshots and bosses.
   Turning off screen shake in Settings turns this off too.
 - **Fairer co-op bosses**: bosses and the Titan get tougher for each extra player, and a few more elites show up.
